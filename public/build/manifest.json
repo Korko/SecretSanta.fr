@@ -15,18 +15,18 @@
     "file": "assets/alertify-C5GWLzOB.js",
     "name": "alertify"
   },
-  "_dearSantaForm-CwzeVJlY.js": {
-    "file": "assets/dearSantaForm-CwzeVJlY.js",
+  "_dearSantaForm-Dug5Dkm7.js": {
+    "file": "assets/dearSantaForm-Dug5Dkm7.js",
     "name": "dearSantaForm",
     "imports": [
       "_ajaxForm-n0TA3QvZ.js",
       "_alertify-C5GWLzOB.js",
-      "_echo-0PBFmQxS.js",
+      "_echo-BxTKBXcz.js",
       "_form-C8tzs3Qp.js"
     ]
   },
-  "_echo-0PBFmQxS.js": {
-    "file": "assets/echo-0PBFmQxS.js",
+  "_echo-BxTKBXcz.js": {
+    "file": "assets/echo-BxTKBXcz.js",
     "name": "echo",
     "imports": [
       "_alertify-C5GWLzOB.js",
@@ -99,13 +99,13 @@
     ]
   },
   "resources/js/dearSanta.js": {
-    "file": "assets/dearSanta-BqLiZr-T.js",
+    "file": "assets/dearSanta-tySwdsQh.js",
     "name": "dearSanta",
     "src": "resources/js/dearSanta.js",
     "isEntry": true,
     "imports": [
       "_ajaxForm-n0TA3QvZ.js",
-      "_dearSantaForm-CwzeVJlY.js"
+      "_dearSantaForm-Dug5Dkm7.js"
     ]
   },
   "resources/js/fixOrganizer.js": {
@@ -144,27 +144,27 @@
     "isDynamicEntry": true
   },
   "resources/js/organizer.js": {
-    "file": "assets/organizer-Cccxkim-.js",
+    "file": "assets/organizer-d0KyR-Fe.js",
     "name": "organizer",
     "src": "resources/js/organizer.js",
     "isEntry": true,
     "imports": [
       "_ajaxForm-n0TA3QvZ.js",
       "_alertify-C5GWLzOB.js",
-      "_echo-0PBFmQxS.js",
-      "_dearSantaForm-CwzeVJlY.js",
+      "_echo-BxTKBXcz.js",
+      "_dearSantaForm-Dug5Dkm7.js",
       "_form-C8tzs3Qp.js"
     ]
   },
   "resources/js/randomForm.js": {
-    "file": "assets/randomForm-8vf3ydG4.js",
+    "file": "assets/randomForm-CO5CyO7V.js",
     "name": "randomForm",
     "src": "resources/js/randomForm.js",
     "isEntry": true,
     "imports": [
       "_ajaxForm-n0TA3QvZ.js",
       "_alertify-C5GWLzOB.js",
-      "_echo-0PBFmQxS.js",
+      "_echo-BxTKBXcz.js",
       "resources/js/kraftMenu.js",
       "resources/js/kraftMenu.js"
     ],

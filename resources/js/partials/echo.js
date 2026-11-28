@@ -9,13 +9,16 @@ const noop = { private: () => noop, listen: () => noop, subscribed: () => noop }
 // No accounts: each private channel is authorized by the signed URL its page was given (BroadcastAuthController)
 const authUrls = {};
 
-const echo = window.global.pusher.key ? new Echo({
+// Pages without websockets (e.g. the homepage form) don't pass any pusher config
+const pusher = window.global?.pusher || {};
+
+const echo = pusher.key ? new Echo({
     broadcaster: 'reverb',
-    key: window.global.pusher.key,
-    wsHost: window.global.pusher.host,
-    wsPort: window.global.pusher.port || 443,
-    wssPort: window.global.pusher.port || 443,
-    forceTLS: (window.global.pusher.scheme || 'https') === 'https',
+    key: pusher.key,
+    wsHost: pusher.host,
+    wsPort: pusher.port || 443,
+    wssPort: pusher.port || 443,
+    forceTLS: (pusher.scheme || 'https') === 'https',
     enabledTransports: ['ws', 'wss'],
     authorizer: channel => ({
         authorize: (socketId, callback) => {
