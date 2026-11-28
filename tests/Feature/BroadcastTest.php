@@ -17,15 +17,15 @@ test('mail statuses are broadcast on channels the URL hashes do not give away', 
 
     // Target emails: the organizer panel
     $channel = new MailStatusUpdated($participant->mail)->broadcastOn()[0]->name;
-    expect($channel)->toBe($draw->broadcastChannel())->not->toContain($draw->hash);
-    ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->assertJsonPath('channel', $channel);
+    expect($channel)->toBe('private-'.$draw->broadcastChannel())->not->toContain($draw->hash);
+    ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->assertJsonPath('channel', $draw->broadcastChannel());
 
     // Dear Santa messages: only their sender
     ajaxPost(URL::signedRoute('dearSanta.contact', ['participant' => $participant]), ['content' => 'Hello'])->assertSuccessful();
     $dearSanta = $participant->dearSantas()->firstOrFail();
     expect(new MailStatusUpdated($dearSanta->mail)->broadcastOn()[0]->name)
-        ->toBe($participant->broadcastChannel())
-        ->not->toBe($participant->santa->broadcastChannel());
+        ->toBe('private-'.$participant->broadcastChannel())
+        ->not->toBe('private-'.$participant->santa->broadcastChannel());
 
     ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))
         ->assertJsonPath('channel', $participant->broadcastChannel())
@@ -49,7 +49,7 @@ test('a gift idea pushes a content-free update to the sender and the santa, who 
 
         return $event->broadcastWith() === [];
     });
-    expect($channels)->toEqualCanonicalizing([$sender->broadcastChannel(), $recipient->santa->broadcastChannel()]);
+    expect($channels)->toEqualCanonicalizing(['private-'.$sender->broadcastChannel(), 'private-'.$recipient->santa->broadcastChannel()]);
 
     expect(ajaxGet(URL::signedRoute('dearSanta.fetchState', ['participant' => $recipient->santa]))->json('receivedSuggestions.0.mail_body'))->toBe('A scarf')
         ->and(ajaxGet(URL::signedRoute('dearSanta.fetchState', ['participant' => $sender]))->json('suggestions'))->toHaveCount(1);
