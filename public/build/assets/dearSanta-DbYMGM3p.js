@@ -1,1 +1,0 @@
-import{l as e}from"./ajaxForm-DAGmaJC9.js";import{t}from"./dearSantaForm-VGhSOxV4.js";e(`#form`,t);

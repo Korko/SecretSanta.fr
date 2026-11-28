@@ -1,6 +1,6 @@
 {
-  "_ajaxForm-DAGmaJC9.js": {
-    "file": "assets/ajaxForm-DAGmaJC9.js",
+  "_ajaxForm-n0TA3QvZ.js": {
+    "file": "assets/ajaxForm-n0TA3QvZ.js",
     "name": "ajaxForm",
     "imports": [
       "_alertify-C5GWLzOB.js"
@@ -15,29 +15,29 @@
     "file": "assets/alertify-C5GWLzOB.js",
     "name": "alertify"
   },
-  "_dearSantaForm-VGhSOxV4.js": {
-    "file": "assets/dearSantaForm-VGhSOxV4.js",
+  "_dearSantaForm-CwzeVJlY.js": {
+    "file": "assets/dearSantaForm-CwzeVJlY.js",
     "name": "dearSantaForm",
     "imports": [
-      "_ajaxForm-DAGmaJC9.js",
+      "_ajaxForm-n0TA3QvZ.js",
       "_alertify-C5GWLzOB.js",
-      "_echo-Bhk91SmI.js",
-      "_form-DGzyrGlD.js"
+      "_echo-0PBFmQxS.js",
+      "_form-C8tzs3Qp.js"
     ]
   },
-  "_echo-Bhk91SmI.js": {
-    "file": "assets/echo-Bhk91SmI.js",
+  "_echo-0PBFmQxS.js": {
+    "file": "assets/echo-0PBFmQxS.js",
     "name": "echo",
     "imports": [
       "_alertify-C5GWLzOB.js",
-      "_ajaxForm-DAGmaJC9.js"
+      "_ajaxForm-n0TA3QvZ.js"
     ]
   },
-  "_form-DGzyrGlD.js": {
-    "file": "assets/form-DGzyrGlD.js",
+  "_form-C8tzs3Qp.js": {
+    "file": "assets/form-C8tzs3Qp.js",
     "name": "form",
     "imports": [
-      "_ajaxForm-DAGmaJC9.js"
+      "_ajaxForm-n0TA3QvZ.js"
     ]
   },
   "node_modules/@fortawesome/fontawesome-free/webfonts/fa-solid-900.woff2": {
@@ -45,7 +45,7 @@
     "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-solid-900.woff2"
   },
   "resources/css/kraft.css": {
-    "file": "assets/kraft-CCy6-6px.css",
+    "file": "assets/kraft-Dj022idh.css",
     "name": "kraft",
     "names": [
       "kraft.css"
@@ -99,24 +99,24 @@
     ]
   },
   "resources/js/dearSanta.js": {
-    "file": "assets/dearSanta-DbYMGM3p.js",
+    "file": "assets/dearSanta-BqLiZr-T.js",
     "name": "dearSanta",
     "src": "resources/js/dearSanta.js",
     "isEntry": true,
     "imports": [
-      "_ajaxForm-DAGmaJC9.js",
-      "_dearSantaForm-VGhSOxV4.js"
+      "_ajaxForm-n0TA3QvZ.js",
+      "_dearSantaForm-CwzeVJlY.js"
     ]
   },
   "resources/js/fixOrganizer.js": {
-    "file": "assets/fixOrganizer-b-xNPA5r.js",
+    "file": "assets/fixOrganizer-ClhJSIju.js",
     "name": "fixOrganizer",
     "src": "resources/js/fixOrganizer.js",
     "isEntry": true,
     "imports": [
-      "_ajaxForm-DAGmaJC9.js",
+      "_ajaxForm-n0TA3QvZ.js",
       "_alertify-C5GWLzOB.js",
-      "_form-DGzyrGlD.js"
+      "_form-C8tzs3Qp.js"
     ]
   },
   "resources/js/kraftMenu.js": {
@@ -126,45 +126,45 @@
     "isEntry": true
   },
   "resources/js/langs/de.js": {
-    "file": "assets/de-BqOJGQwh.js",
+    "file": "assets/de--Z6UFQK0.js",
     "name": "de",
     "src": "resources/js/langs/de.js",
     "isDynamicEntry": true
   },
   "resources/js/langs/en.js": {
-    "file": "assets/en-CZ0kkZXE.js",
+    "file": "assets/en-CZNLjn7-.js",
     "name": "en",
     "src": "resources/js/langs/en.js",
     "isDynamicEntry": true
   },
   "resources/js/langs/fr.js": {
-    "file": "assets/fr-naFuonxY.js",
+    "file": "assets/fr-7ZpaWDvg.js",
     "name": "fr",
     "src": "resources/js/langs/fr.js",
     "isDynamicEntry": true
   },
   "resources/js/organizer.js": {
-    "file": "assets/organizer-BJ6uQ-rd.js",
+    "file": "assets/organizer-Cccxkim-.js",
     "name": "organizer",
     "src": "resources/js/organizer.js",
     "isEntry": true,
     "imports": [
-      "_ajaxForm-DAGmaJC9.js",
+      "_ajaxForm-n0TA3QvZ.js",
       "_alertify-C5GWLzOB.js",
-      "_echo-Bhk91SmI.js",
-      "_dearSantaForm-VGhSOxV4.js",
-      "_form-DGzyrGlD.js"
+      "_echo-0PBFmQxS.js",
+      "_dearSantaForm-CwzeVJlY.js",
+      "_form-C8tzs3Qp.js"
     ]
   },
   "resources/js/randomForm.js": {
-    "file": "assets/randomForm-NSmBdZEz.js",
+    "file": "assets/randomForm-8vf3ydG4.js",
     "name": "randomForm",
     "src": "resources/js/randomForm.js",
     "isEntry": true,
     "imports": [
-      "_ajaxForm-DAGmaJC9.js",
+      "_ajaxForm-n0TA3QvZ.js",
       "_alertify-C5GWLzOB.js",
-      "_echo-Bhk91SmI.js",
+      "_echo-0PBFmQxS.js",
       "resources/js/kraftMenu.js",
       "resources/js/kraftMenu.js"
     ],
