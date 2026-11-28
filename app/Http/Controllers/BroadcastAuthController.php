@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Draw;
 use App\Models\Participant;
+use Illuminate\Contracts\Broadcasting\Broadcaster;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
@@ -29,8 +30,11 @@ final class BroadcastAuthController extends Controller
         $request->validate(['socket_id' => ['required', 'string', 'regex:/^\d+\.\d+$/']]);
         $request->merge(['channel_name' => 'private-'.$channel]);
 
+        $broadcaster = Broadcast::driver();
+        assert($broadcaster instanceof Broadcaster);
+
         /** @var array<string, mixed> $auth */
-        $auth = Broadcast::driver()->validAuthenticationResponse($request, true);
+        $auth = $broadcaster->validAuthenticationResponse($request, true);
 
         return response()->json($auth);
     }
