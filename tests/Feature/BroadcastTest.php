@@ -5,10 +5,10 @@ declare(strict_types=1);
 use App\Events\MailStatusUpdated;
 use App\Events\ParticipantUpdated;
 use App\Models\Draw;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Facades\Broadcast;
 
 test('mail statuses are broadcast on channels the URL hashes do not give away', function (): void {
     Notification::fake();
