@@ -19,6 +19,9 @@
     import fetch from '../partials/fetch.js';
     import { follow } from '../partials/echo.js';
 
+    const DRAFT_KEY = 'randomFormDraft';
+    const DRAFT_TTL = 3600 * 1000;
+
     export default {
         setup: () => ({ v$: useVuelidate() }),
 
@@ -113,9 +116,15 @@
         },
 
         created: function() {
-            this.addParticipant();
-            this.addParticipant();
-            this.addParticipant();
+            if (!this.restoreDraft()) {
+                this.reset();
+            }
+            // Drafts survive a refresh for an hour; exclusions are object refs, stored as ids
+            this.$watch(
+                () => [this.participantOrganizer, this.organizer, this.participants, this.title, this.content, this.expiration, this.location, this.budget],
+                () => this.saveDraft(),
+                { deep: true }
+            );
         },
 
         // The "event name" field of the top of the page (outside Vue) fills the title, as long as it wasn't changed here
@@ -243,6 +252,10 @@
                     return;
                 }
                 this.drawState = data.state;
+                // The draft is kept until the draw is done, to send it again on failure
+                if (data.state !== 'pending' && data.state !== 'failed') {
+                    localStorage.removeItem(DRAFT_KEY);
+                }
 
                 // Nothing was kept: the form is still filled in, to fix and send again
                 if (data.state === 'failed') {
@@ -273,7 +286,16 @@
 
             // vuelidate 2 doesn't $touch child components: show participant errors on submit
             touchParticipants() {
-                [this.$refs.orgaRow, ...(this.$refs.participants || [])].filter(Boolean).forEach(participant => participant.v$.$touch());
+                // Blank extra rows (beyond the 3 required ones) are ignored rather than reported
+                for (let idx = this.participants.length - 1; idx >= 0 && this.participants.length > 3; idx--) {
+                    const participant = this.participants[idx];
+                    if (!participant.name?.trim() && !participant.email?.trim() && !(this.participantOrganizer && idx === 0)) {
+                        this.participants.splice(idx, 1);
+                    }
+                }
+                this.$nextTick(() =>
+                    [this.$refs.orgaRow, ...(this.$refs.participants || [])].filter(Boolean).forEach(participant => participant.v$.$touch())
+                );
             },
 
             // Props shared by the organizer's row and the others
@@ -289,6 +311,48 @@
                     all: this.participants,
                     required: idx < 3 && this.participants.length <= 3,
                 };
+            },
+
+            saveDraft() {
+                localStorage.setItem(DRAFT_KEY, JSON.stringify({
+                    at: Date.now(),
+                    participantOrganizer: this.participantOrganizer,
+                    organizer: this.organizer,
+                    participants: this.participants.map(p => ({ ...p, exclusions: p.exclusions.map(other => other.id) })),
+                    title: this.title,
+                    content: this.content,
+                    expiration: this.expiration,
+                    location: this.location,
+                    budget: this.budget,
+                }));
+            },
+
+            restoreDraft() {
+                let draft;
+                try {
+                    draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
+                } catch {
+                    return false;
+                }
+                if (!draft || Date.now() - draft.at > DRAFT_TTL || !draft.participants?.length) {
+                    return false;
+                }
+                const { at, participants, ...fields } = draft;
+                Object.assign(this, fields);
+                this.participants = participants;
+                this.participants.forEach(p => {
+                    p.exclusions = p.exclusions.map(id => this.participants.find(other => other.id === id)).filter(Boolean);
+                });
+                return true;
+            },
+
+            // "Start over": flush the draft and every field
+            restart() {
+                this.reset();
+                this.participantOrganizer = true;
+                this.organizer = { name: '', email: '' };
+                localStorage.removeItem(DRAFT_KEY);
+                this.v$.$reset();
             },
 
             reset() {
@@ -532,7 +596,8 @@
                 <div class="k-envoi">
                     <p v-show="sent" id="success-wrapper" class="k-succes" role="status" tabindex="-1">{{ drawState === 'pending' ? $t('form.k.solving') : $t('form.k.success') }}</p>
                     <span v-if="sent && drawState !== 'pending'" class="tag-wrap tag-wrap--kraft"><button type="button" class="tag-kraft" @click="onReset">{{ $t('form.k.newDraw') }}</button></span>
-                    <span v-else-if="!sent" class="tag-wrap" style="--hole: var(--color-papier)"><button type="submit" class="tag-action tag-action--grand" :disabled="sending || sent" :aria-busy="sending || sent">{{ sending ? $t('form.k.sending') : $t('form.k.submit') }}</button></span>
+                    <span v-if="!sent" class="tag-wrap tag-wrap--kraft"><button type="button" class="tag-kraft" :disabled="sending" @click="restart">{{ $t('form.k.restart') }}</button></span>
+                    <span v-if="!sent" class="tag-wrap" style="--hole: var(--color-papier)"><button type="submit" class="tag-action tag-action--grand" :disabled="sending" :aria-busy="sending">{{ sending ? $t('form.k.sending') : $t('form.k.submit') }}</button></span>
                     <p class="k-sceau"><img :src="logoIcon" alt="" width="28" height="30" />{{ $t('form.k.seal') }}</p>
                 </div>
             </template>

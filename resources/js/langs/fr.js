@@ -15,10 +15,6 @@ export default {
                 "sent": "Envoyé",
                 "reset": "Commencer un nouveau tirage"
             },
-            "confirm": {
-                "type": "Pour confirmer, tapez « {word} »",
-                "cancel": "Annuler"
-            },
             "modal": {
                 "close": "Fermer"
             },
@@ -42,6 +38,10 @@ export default {
             "csv": {
                 "generated": "Fichier généré le {date} sur {app} ({url})",
                 "usage": "Ce fichier peut être utilisé pour préremplir les participants ainsi que les exclusions associées"
+            },
+            "confirm": {
+                "type": "Pour confirmer, tapez « {word} »",
+                "cancel": "Annuler"
             }
         },
         "dearsanta": {
@@ -123,55 +123,6 @@ export default {
             }
         },
         "form": {
-            "k": {
-                "stepsNav": "Aller à une étape du formulaire",
-                "stepsShort": {
-                    "one": "Participants",
-                    "two": "Message",
-                    "three": "Jour J"
-                },
-                "steps": {
-                    "one": "Les participant(e)s",
-                    "two": "Le message",
-                    "three": "Le jour J"
-                },
-                "you": "Vous, l'organisateur·rice",
-                "person": "Personne {n}",
-                "participate": {
-                    "label": "Je participe moi aussi au tirage",
-                    "help": "Vous êtes alors tiré(e) au sort comme les autres. Décochez si vous organisez sans participer : vous recevrez seulement le récapitulatif."
-                },
-                "remove": "Enlever {name}",
-                "removeN": "Enlever le participant {n}",
-                "nameOf": "Nom ou pseudonyme du participant {n}",
-                "emailOf": "Adresse e-mail du participant {n}",
-                "exclusionsOf": "Exclusions du participant {n}",
-                "eventLabel": "Nom de votre événement",
-                "eventPlaceholder": "ex : Noël en famille chez Martin",
-                "messageLabel": "Message aux participant(e)s",
-                "messagePlaceholder": "Salut {SANTA} ! Pour Noël chez Martin, ta cible c'est {TARGET}. On a hâte de voir vos cadeaux !",
-                "insert": "Insérer :",
-                "insertSanta": "le nom de la personne qui reçoit le mail",
-                "insertTarget": "le nom de sa cible",
-                "inserted": "{word} inséré dans le message",
-                "date": "Date de l'évènement",
-                "location": "Lieu",
-                "budget": "Budget par cadeau, en €",
-                "optional": "(facultatif)",
-                "locationPlaceholder": "ex : chez Martin",
-                "dayHelp": "La date reste modifiable par la suite. Jusqu'à cette date, une page dédiée vous donne le récapitulatif des participant(e)s. Toutes les données stockées sont supprimées un mois après.",
-                "submit": "Lancer le tirage !",
-                "sending": "Tirage en cours…",
-                "solving": "Tirage en cours : vous serez prévenu(e) ici dès qu'il est fait.",
-                "failed": {
-                    "no_solution": "Les exclusions que vous avez choisies ne permettent pas d'attribuer une cible par participant(e). Modifiez-les puis relancez le tirage.",
-                    "limit": "Ce lien d'administration a déjà servi pour un autre tirage.",
-                    "error": "Le tirage n'a pas pu être fait. Réessayez dans quelques minutes."
-                },
-                "newDraw": "Organiser un autre tirage",
-                "seal": "Gardé secret par SecretSanta.fr : vos données sont chiffrées et ne sont jamais partagées.",
-                "success": "C'est parti ! Chaque participant(e) reçoit son e-mail dans les minutes qui suivent."
-            },
             "inputEdit": {
                 "update": "Modifier",
                 "updating": "Sauvegarde en cours",
@@ -293,7 +244,57 @@ export default {
             "paypal": {
                 "alt": "PayPal, le réflexe sécurité pour payer en ligne"
             },
-            "internalError": "Erreur interne"
+            "internalError": "Erreur interne",
+            "k": {
+                "stepsNav": "Aller à une étape du formulaire",
+                "stepsShort": {
+                    "one": "Participants",
+                    "two": "Message",
+                    "three": "Jour J"
+                },
+                "steps": {
+                    "one": "Les participant(e)s",
+                    "two": "Le message",
+                    "three": "Le jour J"
+                },
+                "you": "Vous, l'organisateur·rice",
+                "person": "Personne {n}",
+                "participate": {
+                    "label": "Je participe moi aussi au tirage",
+                    "help": "Vous êtes alors tiré(e) au sort comme les autres. Décochez si vous organisez sans participer : vous recevrez seulement le récapitulatif."
+                },
+                "remove": "Enlever {name}",
+                "removeN": "Enlever le participant {n}",
+                "nameOf": "Nom ou pseudonyme du participant {n}",
+                "emailOf": "Adresse e-mail du participant {n}",
+                "exclusionsOf": "Exclusions du participant {n}",
+                "eventLabel": "Nom de votre événement",
+                "eventPlaceholder": "ex : Noël en famille chez Martin",
+                "messageLabel": "Message aux participant(e)s",
+                "messagePlaceholder": "Salut {SANTA} ! Pour Noël chez Martin, ta cible c'est {TARGET}. On a hâte de voir vos cadeaux !",
+                "insert": "Insérer :",
+                "insertSanta": "le nom de la personne qui reçoit le mail",
+                "insertTarget": "le nom de sa cible",
+                "inserted": "{word} inséré dans le message",
+                "date": "Date de l'évènement",
+                "location": "Lieu",
+                "budget": "Budget par cadeau, en €",
+                "optional": "(facultatif)",
+                "locationPlaceholder": "ex : chez Martin",
+                "dayHelp": "La date reste modifiable par la suite. Jusqu'à cette date, une page dédiée vous donne le récapitulatif des participant(e)s. Toutes les données stockées sont supprimées un mois après.",
+                "submit": "Lancer le tirage !",
+                "sending": "Tirage en cours…",
+                "solving": "Tirage en cours : vous serez prévenu(e) ici dès qu'il est fait.",
+                "failed": {
+                    "no_solution": "Les exclusions que vous avez choisies ne permettent pas d'attribuer une cible par participant(e). Modifiez-les puis relancez le tirage.",
+                    "limit": "Ce lien d'administration a déjà servi pour un autre tirage.",
+                    "error": "Le tirage n'a pas pu être fait. Réessayez dans quelques minutes."
+                },
+                "restart": "Recommencer",
+                "newDraw": "Organiser un autre tirage",
+                "seal": "Gardé secret par SecretSanta.fr : vos données sont chiffrées et ne sont jamais partagées.",
+                "success": "C'est parti ! Chaque participant(e) reçoit son e-mail dans les minutes qui suivent."
+            }
         },
         "organizer": {
             "url": "Lien reçu par un participant par email",
@@ -530,7 +531,9 @@ export default {
                 "received_help": "Reçu = une réponse, une visite de sa page ou un accusé de réception.",
                 "tabs": "Vos deux rôles",
                 "tab_organization": "Organisation",
-                "tab_participation": "Ma participation (ma cible, mes messages)",
+                "tab_organization_sub": "Gérer le tirage : {received} / {total} e-mails reçus",
+                "tab_participation": "Ma participation",
+                "tab_participation_sub": "Ma cible, mes messages, mon Secret Santa",
                 "todo": "À traiter",
                 "todo_error": "L'e-mail de {name} n'a pas pu être remis à {email} : {reason}",
                 "todo_not_me": "{name} : la personne qui a reçu l'e-mail indique qu'il ne lui était pas destiné. Vérifiez son adresse.",
