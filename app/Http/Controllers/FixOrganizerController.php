@@ -91,10 +91,13 @@ final class FixOrganizerController extends Controller
                 }
             }
 
-            $draw->recapMail()->markAsCreated();
-            $draw->notify(new OrganizerRecap($draw));
-
-            $organizer?->notify(new TargetDrawn);
+            // Taking part, the organizer gets the recap within their own target email (TargetDrawn)
+            if ($organizer === null) {
+                $draw->recapMail()->markAsCreated();
+                $draw->notify(new OrganizerRecap($draw));
+            } else {
+                $organizer->notify(new TargetDrawn);
+            }
         });
 
         return response()->json([

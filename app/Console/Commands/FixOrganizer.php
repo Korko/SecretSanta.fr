@@ -58,18 +58,19 @@ final class FixOrganizer extends Command
             $draw->save();
         }
 
-        $draw->recapMail()->markAsCreated();
-        $draw->notify(new OrganizerRecap($draw));
-        $this->info('Organizer Recap sent');
-
-        if ($organizer !== null) {
+        // Taking part, the organizer gets the recap within their own target email (TargetDrawn)
+        if ($organizer === null) {
+            $draw->recapMail()->markAsCreated();
+            $draw->notify(new OrganizerRecap($draw));
+            $this->info('Organizer Recap sent');
+        } else {
             if ($changed) {
                 $organizer->email = $email;
                 $organizer->save();
             }
 
             $organizer->notifyNow(new TargetDrawn);
-            $this->info('Participant mail sent');
+            $this->info('Participant mail with the organizer recap sent');
 
             $organizer->forwardTargetMessages();
             $this->info('Target messages sent, if any');

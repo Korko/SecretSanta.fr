@@ -118,7 +118,8 @@ test('a participating organizer who received their email gets their target email
     fixOrganizer($draw->fresh(), $organizer->email)->assertSuccessful()->assertJsonPath('message', trans('message.resentOrganizer'));
     // Once at the draw, once now
     Notification::assertSentToTimes($organizer, TargetDrawn::class, 2);
-    Notification::assertSentToTimes($draw, OrganizerRecap::class, 1);
+    // The recap goes within the target email, not on its own
+    Notification::assertNotSentTo($draw, OrganizerRecap::class);
     Notification::assertSentOnDemandTimes(OrganizerEmailChanged::class, 0);
     expect($organizer->fresh()->email)->toBe($organizer->email);
 });
@@ -195,8 +196,9 @@ test('keeping the current address in the fix-organizer command only sends the em
     $this->artisan('secretsanta:fix-organizer', ['url' => $url, 'email' => $draw->organizer_email, '--force' => true])->assertSuccessful();
 
     expect($organizer->fresh()->email)->toBe('new-'.$draw->organizer_email);
-    Notification::assertSentToTimes($draw, OrganizerRecap::class, 1);
     Notification::assertSentToTimes($organizer, TargetDrawn::class, 2);
+    // The recap goes within the target email, not on its own
+    Notification::assertNotSentTo($draw, OrganizerRecap::class);
 });
 
 test('a link without its secret, of a removed participant or of a draw that ended is refused like an unknown one', function (): void {

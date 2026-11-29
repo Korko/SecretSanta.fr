@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Models\Participant;
-use App\Notifications\OrganizerRecap;
 use App\Notifications\TargetDrawn;
 use App\Services\EmailClient;
 use App\Services\URLParser;
@@ -73,11 +72,6 @@ final class PostBlacklist extends Command
         $domains = array_map(fn (string $domain): string => '@'.mb_ltrim(mb_strtolower($domain), '@'), $domains);
         if (! Str::endsWith(mb_strtolower($participant->email), $domains)) {
             return false;
-        }
-
-        if ($participant->isOrganizer()) {
-            $participant->draw->notify(new OrganizerRecap($participant->draw));
-            $this->info('Organizer Recap sent');
         }
 
         $participant->notifyNow(new TargetDrawn);
