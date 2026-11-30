@@ -8,7 +8,7 @@
         <link rel="preload" href="/fonts/happy-kids.woff2" as="font" type="font/woff2" crossorigin>
         <link rel="preload" href="/fonts/aileron-400.woff2" as="font" type="font/woff2" crossorigin>
 
-        {{-- Tailwind, propre à cette page : les autres gardent Bootstrap (templates/layout) --}}
+        {{-- Tailwind --}}
         @vite('resources/css/kraft.css')
     @show
 </head>

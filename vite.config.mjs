@@ -8,9 +8,6 @@ export default defineConfig(({ mode }) => ({
         laravel({
             input: [
                 'resources/css/kraft.css',
-                'resources/sass/404.scss',
-                'resources/sass/app.scss',
-                'resources/sass/vendor.scss',
                 'resources/js/common.js',
                 'resources/js/dearSanta.js',
                 'resources/js/fixOrganizer.js',
@@ -20,14 +17,7 @@ export default defineConfig(({ mode }) => ({
             ],
         }),
         vue(),
-        // Only processes the CSS importing it: resources/css/kraft.css (the other pages stay on Bootstrap)
+        // Only processes the CSS importing it: resources/css/kraft.css
         tailwindcss(),
     ],
-    resolve: {
-        alias: [
-            // Only bundle the translations of the site locale (APP_LOCALE)
-            // Webpack-style "~package" imports in scss
-            { find: /^~(.+)/, replacement: '$1' },
-        ],
-    },
 }));

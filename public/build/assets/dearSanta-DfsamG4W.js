@@ -1,0 +1,1 @@
+import{l as e}from"./ajaxForm-CzmGt48u.js";import{t}from"./dearSantaForm-3aIYyT9M.js";e(`#form`,t);

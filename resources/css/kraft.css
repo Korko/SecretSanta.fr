@@ -1,10 +1,9 @@
 /*
  * Design « cadeaux » : Tailwind 4, chargé par les pages du gabarit templates/kraft (accueil, participant, organisateur).
- * Les autres pages gardent Bootstrap (resources/sass).
  * Règle du propriétaire : des classes nommées (définies ici, en @apply), pas de suites d'utilitaires dans les gabarits.
  */
-@import 'alertifyjs/build/css/alertify.min.css';
-@import 'alertifyjs/build/css/themes/default.min.css';
+@import 'alertifyjs/build/css/alertify.min.css' layer(base);
+@import 'alertifyjs/build/css/themes/default.min.css' layer(base);
 @import 'tailwindcss';
 
 @theme {
@@ -454,6 +453,8 @@
     .pg-todo-a { @apply flex flex-wrap gap-2; }
     .pg-withdrawn { @apply flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] bg-creme px-3.5 py-3 text-[15px]; }
     .pg-actions { @apply flex flex-wrap items-center gap-x-5 gap-y-3; }
+    .pg-form { @apply flex flex-col gap-5; }
+    .pg-form__send { @apply mt-5 inline-block; }
     .pg-field { @apply flex flex-col gap-1.5; }
     .pg-field label { @apply text-sm font-bold; }
 
@@ -485,8 +486,19 @@
     .kt-foot__bas a { @apply text-brun-doux; }
 
     /* Alertify sur la palette du site */
-    .alertify .ajs-dialog { @apply rounded-2xl bg-papier font-aileron text-brun; }
-    .alertify .ajs-footer .ajs-buttons .ajs-button { @apply rounded-lg bg-sapin px-4 font-bold text-white; }
+    /* Same look as the site dialogs (components/kraft/dialog.vue: .pg-dlg) */
+    .alertify .ajs-dimmer { background: rgba(43, 26, 17, .65); opacity: 1; }
+    .alertify .ajs-dialog { @apply max-w-[calc(100%-2rem)] rounded-[22px] bg-papier px-8 pb-7 pt-[30px] font-aileron text-encre; width: 520px; box-shadow: 0 30px 60px rgba(20, 10, 5, .4); }
+    .alertify .ajs-header { @apply m-0 border-0 bg-transparent p-0 pr-8 font-happy text-[28px] font-normal leading-[1.15] text-encre; }
+    .alertify .ajs-header .k-icon { @apply inline-block align-[-3px]; }
+    .alertify .ajs-icon--error { @apply text-ruban; }
+    .alertify .ajs-icon--success { @apply text-sapin; }
+    .alertify .ajs-body { @apply p-0; }
+    .alertify .ajs-body .ajs-content { @apply px-0 py-4 text-base leading-[1.55]; }
+    .alertify .ajs-footer { @apply m-0 border-0 bg-transparent p-0; }
+    .alertify .ajs-footer .ajs-buttons { @apply flex flex-wrap items-center justify-end gap-x-5 gap-y-3; }
+    .alertify .ajs-footer .ajs-buttons .tag-action { filter: drop-shadow(0 4px 0 var(--color-sapin-ombre)); --hole: var(--color-papier); }
+    .alertify .ajs-footer .ajs-buttons .ajs-button { @apply m-0 min-w-0; }
     .alertify-notifier .ajs-message.ajs-success { @apply bg-sapin text-white; }
     .alertify-notifier .ajs-message.ajs-error { @apply bg-ruban text-white; }
 }

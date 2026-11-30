@@ -1,9 +1,12 @@
 import alertify from 'alertifyjs';
 
 alertify.defaults.transition = "slide";
-alertify.defaults.theme.ok = "btn btn-primary";
-alertify.defaults.theme.cancel = "btn btn-danger";
-alertify.defaults.theme.input = "form-control";
+alertify.defaults.theme.ok = "tag-action tag-action--petit";
+alertify.defaults.theme.cancel = "pg-link pg-link--ink";
+alertify.defaults.theme.input = "field";
+
+// Same line icons as components/kraft/icon.vue
+const icon = (paths, cls) => `<svg aria-hidden="true" focusable="false" class="k-icon ${cls}" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
 
 alertify.defaults.notifier.position = 'bottom-right'
 
@@ -43,9 +46,7 @@ if (!alertify.errorAlert) {
                 };
             },
             build() {
-                var errorHeader = '<span class="fa fa-times-circle fa-2x" '
-                +    'style="vertical-align:middle;color:#e10000;">'
-                + '</span> ' + labels.internal;
+                var errorHeader = icon('<path d="M6 6l12 12M18 6L6 18"/>', 'ajs-icon--error') + ' ' + labels.internal;
                 this.setHeader(errorHeader);
             }
         };
@@ -82,9 +83,7 @@ if (!alertify.confirmAlert) {
                 };
             },
             build() {
-                var successHeader = '<span class="fa fa-check fa-2x" '
-                +    'style="vertical-align:middle;color:#00e100;">'
-                + '</span> ' + labels.success;
+                var successHeader = icon('<path d="M5 12.5l4.5 4.5L19 7"/>', 'ajs-icon--success') + ' ' + labels.success;
                 this.setHeader(successHeader);
             }
         };

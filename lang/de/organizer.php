@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'url' => 'Link, den ein(e) Teilnehmer(in) per E-Mail erhalten hat',
     'fix' => 'Korrigieren',
+    'fix_title' => 'Adresse der Organisation korrigieren',
     // Taking part, the organizer's panel also holds their participant page
     'sections' => [
         'participation' => 'Ihre Teilnahme',

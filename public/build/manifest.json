@@ -1,9 +1,9 @@
 {
-  "_ajaxForm-n0TA3QvZ.js": {
-    "file": "assets/ajaxForm-n0TA3QvZ.js",
+  "_ajaxForm-CzmGt48u.js": {
+    "file": "assets/ajaxForm-CzmGt48u.js",
     "name": "ajaxForm",
     "imports": [
-      "_alertify-C5GWLzOB.js"
+      "_alertify-_-gVHMLT.js"
     ],
     "dynamicImports": [
       "resources/js/langs/de.js",
@@ -11,41 +11,37 @@
       "resources/js/langs/fr.js"
     ]
   },
-  "_alertify-C5GWLzOB.js": {
-    "file": "assets/alertify-C5GWLzOB.js",
+  "_alertify-_-gVHMLT.js": {
+    "file": "assets/alertify-_-gVHMLT.js",
     "name": "alertify"
   },
-  "_dearSantaForm-Dug5Dkm7.js": {
-    "file": "assets/dearSantaForm-Dug5Dkm7.js",
+  "_dearSantaForm-3aIYyT9M.js": {
+    "file": "assets/dearSantaForm-3aIYyT9M.js",
     "name": "dearSantaForm",
     "imports": [
-      "_ajaxForm-n0TA3QvZ.js",
-      "_alertify-C5GWLzOB.js",
-      "_echo-BxTKBXcz.js",
-      "_form-C8tzs3Qp.js"
+      "_ajaxForm-CzmGt48u.js",
+      "_alertify-_-gVHMLT.js",
+      "_echo-3xRpSInK.js",
+      "_form-CEL_C1RO.js"
     ]
   },
-  "_echo-BxTKBXcz.js": {
-    "file": "assets/echo-BxTKBXcz.js",
+  "_echo-3xRpSInK.js": {
+    "file": "assets/echo-3xRpSInK.js",
     "name": "echo",
     "imports": [
-      "_alertify-C5GWLzOB.js",
-      "_ajaxForm-n0TA3QvZ.js"
+      "_alertify-_-gVHMLT.js",
+      "_ajaxForm-CzmGt48u.js"
     ]
   },
-  "_form-C8tzs3Qp.js": {
-    "file": "assets/form-C8tzs3Qp.js",
+  "_form-CEL_C1RO.js": {
+    "file": "assets/form-CEL_C1RO.js",
     "name": "form",
     "imports": [
-      "_ajaxForm-n0TA3QvZ.js"
+      "_ajaxForm-CzmGt48u.js"
     ]
   },
-  "node_modules/@fortawesome/fontawesome-free/webfonts/fa-solid-900.woff2": {
-    "file": "assets/fa-solid-900-BUswJgRo.woff2",
-    "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-solid-900.woff2"
-  },
   "resources/css/kraft.css": {
-    "file": "assets/kraft-Dj022idh.css",
+    "file": "assets/kraft-CCFLExAF.css",
     "name": "kraft",
     "names": [
       "kraft.css"
@@ -57,26 +53,6 @@
       "assets/gifts-3-BoLO03El.webp"
     ]
   },
-  "resources/fonts/Cookie-Regular.ttf": {
-    "file": "assets/Cookie-Regular-DbKmepVV.ttf",
-    "src": "resources/fonts/Cookie-Regular.ttf"
-  },
-  "resources/fonts/Kreon-VariableFont_wght.ttf": {
-    "file": "assets/Kreon-VariableFont_wght-RgNRRZXg.ttf",
-    "src": "resources/fonts/Kreon-VariableFont_wght.ttf"
-  },
-  "resources/fonts/pricedownbl.ttf": {
-    "file": "assets/pricedownbl-DBgWJu69.ttf",
-    "src": "resources/fonts/pricedownbl.ttf"
-  },
-  "resources/images/404-1.webp": {
-    "file": "assets/404-1-Bd6IHWzP.webp",
-    "src": "resources/images/404-1.webp"
-  },
-  "resources/images/BMC Logo - Black.webp": {
-    "file": "assets/BMC Logo - Black-D0iseT07.webp",
-    "src": "resources/images/BMC Logo - Black.webp"
-  },
   "resources/images/gifts-1.webp": {
     "file": "assets/gifts-1-BjyNA4Fc.webp",
     "src": "resources/images/gifts-1.webp"
@@ -85,38 +61,34 @@
     "file": "assets/gifts-3-BoLO03El.webp",
     "src": "resources/images/gifts-3.webp"
   },
-  "resources/images/logo.webp": {
-    "file": "assets/logo-BYoL4Cfi.webp",
-    "src": "resources/images/logo.webp"
-  },
   "resources/js/common.js": {
-    "file": "assets/common-DZS0Qnzr.js",
+    "file": "assets/common-RF2G-LBw.js",
     "name": "common",
     "src": "resources/js/common.js",
     "isEntry": true,
     "imports": [
-      "_alertify-C5GWLzOB.js"
+      "_alertify-_-gVHMLT.js"
     ]
   },
   "resources/js/dearSanta.js": {
-    "file": "assets/dearSanta-tySwdsQh.js",
+    "file": "assets/dearSanta-DfsamG4W.js",
     "name": "dearSanta",
     "src": "resources/js/dearSanta.js",
     "isEntry": true,
     "imports": [
-      "_ajaxForm-n0TA3QvZ.js",
-      "_dearSantaForm-Dug5Dkm7.js"
+      "_ajaxForm-CzmGt48u.js",
+      "_dearSantaForm-3aIYyT9M.js"
     ]
   },
   "resources/js/fixOrganizer.js": {
-    "file": "assets/fixOrganizer-ClhJSIju.js",
+    "file": "assets/fixOrganizer-DL62ukLd.js",
     "name": "fixOrganizer",
     "src": "resources/js/fixOrganizer.js",
     "isEntry": true,
     "imports": [
-      "_ajaxForm-n0TA3QvZ.js",
-      "_alertify-C5GWLzOB.js",
-      "_form-C8tzs3Qp.js"
+      "_ajaxForm-CzmGt48u.js",
+      "_alertify-_-gVHMLT.js",
+      "_form-CEL_C1RO.js"
     ]
   },
   "resources/js/kraftMenu.js": {
@@ -144,75 +116,32 @@
     "isDynamicEntry": true
   },
   "resources/js/organizer.js": {
-    "file": "assets/organizer-d0KyR-Fe.js",
+    "file": "assets/organizer-DDZD5X-1.js",
     "name": "organizer",
     "src": "resources/js/organizer.js",
     "isEntry": true,
     "imports": [
-      "_ajaxForm-n0TA3QvZ.js",
-      "_alertify-C5GWLzOB.js",
-      "_echo-BxTKBXcz.js",
-      "_dearSantaForm-Dug5Dkm7.js",
-      "_form-C8tzs3Qp.js"
+      "_ajaxForm-CzmGt48u.js",
+      "_alertify-_-gVHMLT.js",
+      "_echo-3xRpSInK.js",
+      "_dearSantaForm-3aIYyT9M.js",
+      "_form-CEL_C1RO.js"
     ]
   },
   "resources/js/randomForm.js": {
-    "file": "assets/randomForm-CO5CyO7V.js",
+    "file": "assets/randomForm-BIRQ-E1W.js",
     "name": "randomForm",
     "src": "resources/js/randomForm.js",
     "isEntry": true,
     "imports": [
-      "_ajaxForm-n0TA3QvZ.js",
-      "_alertify-C5GWLzOB.js",
-      "_echo-BxTKBXcz.js",
+      "_ajaxForm-CzmGt48u.js",
+      "_alertify-_-gVHMLT.js",
+      "_echo-3xRpSInK.js",
       "resources/js/kraftMenu.js",
       "resources/js/kraftMenu.js"
     ],
     "css": [
       "assets/randomForm-ggzUdg2K.css"
-    ]
-  },
-  "resources/sass/404.scss": {
-    "file": "assets/404-v1RaA75j.css",
-    "name": "404",
-    "names": [
-      "404.css"
-    ],
-    "src": "resources/sass/404.scss",
-    "isEntry": true,
-    "assets": [
-      "assets/pricedownbl-DBgWJu69.ttf",
-      "assets/404-1-Bd6IHWzP.webp"
-    ]
-  },
-  "resources/sass/app.scss": {
-    "file": "assets/app-DNRzhvKg.css",
-    "name": "app",
-    "names": [
-      "app.css"
-    ],
-    "src": "resources/sass/app.scss",
-    "isEntry": true,
-    "assets": [
-      "assets/Kreon-VariableFont_wght-RgNRRZXg.ttf",
-      "assets/logo-BYoL4Cfi.webp",
-      "assets/Cookie-Regular-DbKmepVV.ttf",
-      "assets/BMC Logo - Black-D0iseT07.webp",
-      "assets/pricedownbl-DBgWJu69.ttf",
-      "assets/404-1-Bd6IHWzP.webp",
-      "assets/gifts-1-BjyNA4Fc.webp"
-    ]
-  },
-  "resources/sass/vendor.scss": {
-    "file": "assets/vendor-DeeFb7GS.css",
-    "name": "vendor",
-    "names": [
-      "vendor.css"
-    ],
-    "src": "resources/sass/vendor.scss",
-    "isEntry": true,
-    "assets": [
-      "assets/fa-solid-900-BUswJgRo.woff2"
     ]
   }
 }

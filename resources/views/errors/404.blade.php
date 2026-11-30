@@ -1,28 +1,10 @@
-@extends('templates/layout')
+@extends('templates/kraftPage')
 
-@section('header')
-    @parent
-
-    @vite('resources/sass/404.scss')
-@show
+@section('title', __('404.title'))
 
 @section('content')
-    <div class="polaroid-wrapper">
-
-        <div class="item">
-            <div class="polaroid">
-                <div class="caption"></div>
-            </div>
-            <p class="wasted">Wasted</p>
-        </div>
-
-    </div>
-    <div class="error-content">
-
-        <h1 class="section-title text-center">@lang('404.title')</h1>
-        <p class="lead text-center">@lang('404.subtitle')</p>
-
-        <p class="back text-center"><a href="/" class="btn btn-primary">@lang('404.back')</a></p>
-
-    </div>
+    <section class="pg-card">
+        <p class="pg-p">@lang('404.subtitle')</p>
+        <span class="tag-wrap"><a class="tag-action tag-action--petit" href="{{ url('/') }}">@lang('404.back')</a></span>
+    </section>
 @stop
