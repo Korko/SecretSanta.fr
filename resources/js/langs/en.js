@@ -58,6 +58,8 @@ export default {
                 "ended": "The event is over: the list of targets is now visible to the organizer"
             },
             "list": {
+                "more": "Read more",
+                "less": "Show less",
                 "date": "Sent on",
                 "body": "Message body",
                 "status": "Email delivery status",

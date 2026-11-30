@@ -1,18 +1,18 @@
 {
-  "_ajaxForm-CbxAzUAj.js": {
-    "file": "assets/ajaxForm-CbxAzUAj.js",
+  "_ajaxForm-CovBE7Q9.js": {
+    "file": "assets/ajaxForm-CovBE7Q9.js",
     "name": "ajaxForm",
     "imports": [
       "_alertify-CANg_1jz.js",
-      "_app-CT7Ywrs-.js"
+      "_app-DMxyy6Iw.js"
     ]
   },
   "_alertify-CANg_1jz.js": {
     "file": "assets/alertify-CANg_1jz.js",
     "name": "alertify"
   },
-  "_app-CT7Ywrs-.js": {
-    "file": "assets/app-CT7Ywrs-.js",
+  "_app-DMxyy6Iw.js": {
+    "file": "assets/app-DMxyy6Iw.js",
     "name": "app",
     "imports": [
       "_alertify-CANg_1jz.js"
@@ -23,35 +23,35 @@
       "resources/js/langs/fr.js"
     ]
   },
-  "_emailStatus-DRnxcjiZ.css": {
-    "file": "assets/emailStatus-DRnxcjiZ.css",
-    "src": "_emailStatus-DRnxcjiZ.css"
-  },
-  "_emailStatus-ntlntEyB.js": {
-    "file": "assets/emailStatus-ntlntEyB.js",
+  "_emailStatus-CEQUJDAE.js": {
+    "file": "assets/emailStatus-CEQUJDAE.js",
     "name": "emailStatus",
     "imports": [
       "_alertify-CANg_1jz.js",
-      "_app-CT7Ywrs-.js",
-      "_tooltip-Buz3IqT8.js"
+      "_app-DMxyy6Iw.js",
+      "_tooltip-B1GME7y6.js"
     ],
     "css": [
       "assets/emailStatus-DRnxcjiZ.css"
     ]
   },
-  "_form-bPTaFzZI.js": {
-    "file": "assets/form-bPTaFzZI.js",
+  "_emailStatus-DRnxcjiZ.css": {
+    "file": "assets/emailStatus-DRnxcjiZ.css",
+    "src": "_emailStatus-DRnxcjiZ.css"
+  },
+  "_form-Bw4Rrb_B.js": {
+    "file": "assets/form-Bw4Rrb_B.js",
     "name": "form",
     "imports": [
-      "_ajaxForm-CbxAzUAj.js",
-      "_app-CT7Ywrs-.js"
+      "_ajaxForm-CovBE7Q9.js",
+      "_app-DMxyy6Iw.js"
     ]
   },
-  "_tooltip-Buz3IqT8.js": {
-    "file": "assets/tooltip-Buz3IqT8.js",
+  "_tooltip-B1GME7y6.js": {
+    "file": "assets/tooltip-B1GME7y6.js",
     "name": "tooltip",
     "imports": [
-      "_app-CT7Ywrs-.js"
+      "_app-DMxyy6Iw.js"
     ],
     "css": [
       "assets/tooltip-CknrHklv.css"
@@ -143,76 +143,76 @@
     ]
   },
   "resources/js/dearSanta.js": {
-    "file": "assets/dearSanta-DlvWpDyI.js",
+    "file": "assets/dearSanta-gHaU0YsF.js",
     "name": "dearSanta",
     "src": "resources/js/dearSanta.js",
     "isEntry": true,
     "imports": [
-      "_app-CT7Ywrs-.js",
-      "_ajaxForm-CbxAzUAj.js",
+      "_app-DMxyy6Iw.js",
+      "_ajaxForm-CovBE7Q9.js",
       "_alertify-CANg_1jz.js",
-      "_emailStatus-ntlntEyB.js",
-      "_tooltip-Buz3IqT8.js",
-      "_form-bPTaFzZI.js"
+      "_emailStatus-CEQUJDAE.js",
+      "_tooltip-B1GME7y6.js",
+      "_form-Bw4Rrb_B.js"
     ],
     "css": [
-      "assets/dearSanta-DADU95hL.css"
+      "assets/dearSanta-Dj3eyVim.css"
     ]
   },
   "resources/js/faq.js": {
-    "file": "assets/faq-DNpWbRvk.js",
+    "file": "assets/faq-EozTw1LW.js",
     "name": "faq",
     "src": "resources/js/faq.js",
     "isEntry": true,
     "imports": [
-      "_app-CT7Ywrs-.js"
+      "_app-DMxyy6Iw.js"
     ],
     "css": [
       "assets/faq-QuG1mctG.css"
     ]
   },
   "resources/js/fixOrganizer.js": {
-    "file": "assets/fixOrganizer-CNs_XKRE.js",
+    "file": "assets/fixOrganizer-bJxubndN.js",
     "name": "fixOrganizer",
     "src": "resources/js/fixOrganizer.js",
     "isEntry": true,
     "imports": [
-      "_app-CT7Ywrs-.js",
-      "_ajaxForm-CbxAzUAj.js",
+      "_app-DMxyy6Iw.js",
+      "_ajaxForm-CovBE7Q9.js",
       "_alertify-CANg_1jz.js",
-      "_form-bPTaFzZI.js"
+      "_form-Bw4Rrb_B.js"
     ]
   },
   "resources/js/langs/de.js": {
-    "file": "assets/de-DGCGmKru.js",
+    "file": "assets/de-nbQLmPCg.js",
     "name": "de",
     "src": "resources/js/langs/de.js",
     "isDynamicEntry": true
   },
   "resources/js/langs/en.js": {
-    "file": "assets/en-DY9bRQNh.js",
+    "file": "assets/en-0kFPV5PT.js",
     "name": "en",
     "src": "resources/js/langs/en.js",
     "isDynamicEntry": true
   },
   "resources/js/langs/fr.js": {
-    "file": "assets/fr-CcCULEPa.js",
+    "file": "assets/fr-DUUva-X4.js",
     "name": "fr",
     "src": "resources/js/langs/fr.js",
     "isDynamicEntry": true
   },
   "resources/js/organizer.js": {
-    "file": "assets/organizer-BqdR-wfi.js",
+    "file": "assets/organizer-CkgeheQm.js",
     "name": "organizer",
     "src": "resources/js/organizer.js",
     "isEntry": true,
     "imports": [
-      "_app-CT7Ywrs-.js",
-      "_ajaxForm-CbxAzUAj.js",
+      "_app-DMxyy6Iw.js",
+      "_ajaxForm-CovBE7Q9.js",
       "_alertify-CANg_1jz.js",
-      "_emailStatus-ntlntEyB.js",
-      "_tooltip-Buz3IqT8.js",
-      "_form-bPTaFzZI.js"
+      "_emailStatus-CEQUJDAE.js",
+      "_tooltip-B1GME7y6.js",
+      "_form-Bw4Rrb_B.js"
     ],
     "css": [
       "assets/organizer-DwHgcRbY.css"
@@ -223,15 +223,15 @@
     ]
   },
   "resources/js/randomForm.js": {
-    "file": "assets/randomForm-7iAui_MH.js",
+    "file": "assets/randomForm-CI4K3oB_.js",
     "name": "randomForm",
     "src": "resources/js/randomForm.js",
     "isEntry": true,
     "imports": [
-      "_app-CT7Ywrs-.js",
-      "_ajaxForm-CbxAzUAj.js",
+      "_app-DMxyy6Iw.js",
+      "_ajaxForm-CovBE7Q9.js",
       "_alertify-CANg_1jz.js",
-      "_tooltip-Buz3IqT8.js"
+      "_tooltip-B1GME7y6.js"
     ],
     "css": [
       "assets/randomForm-AXgegaw_.css"
@@ -279,7 +279,7 @@
     ]
   },
   "resources/sass/vendor.scss": {
-    "file": "assets/vendor-CfpxNiMb.css",
+    "file": "assets/vendor-Dz4llnch.css",
     "name": "vendor",
     "names": [
       "vendor.css"

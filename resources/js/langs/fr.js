@@ -58,6 +58,8 @@ export default {
                 "ended": "L'évènement est terminé : la liste des cibles est maintenant visible par l'organisateur/organisatrice"
             },
             "list": {
+                "more": "Lire la suite",
+                "less": "Réduire",
                 "date": "Date d'envoi",
                 "body": "Corps du message",
                 "status": "Status de réception de l'email",

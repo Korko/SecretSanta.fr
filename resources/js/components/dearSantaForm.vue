@@ -41,7 +41,9 @@
                 pendingEmail: this.data.pendingEmail,
                 showEmailChange: !!this.data.pendingEmail,
                 newEmail: '',
-                emailCode: ''
+                emailCode: '',
+                expanded: {},
+                clamped: {}
             };
         },
         computed: {
@@ -84,7 +86,18 @@
                 required
             }
         },
+        mounted() { this.measure(); },
+        updated() { this.measure(); },
         methods: {
+            // Only offer "read more" on bodies actually cut by the line clamp
+            measure() {
+                (this.$refs.bodies || []).forEach(p => {
+                    if (!p.classList.contains('expanded')) {
+                        const cut = p.scrollHeight > p.clientHeight;
+                        if (this.clamped[p.dataset.id] !== cut) this.clamped[p.dataset.id] = cut;
+                    }
+                });
+            },
             success(data) {
                 if(!data.email.updated_at) {
                     data.email.updated_at = new Date();
@@ -208,7 +221,12 @@
             <tbody>
                 <tr v-for="email in emailsByDate" :key="email.mail.id" class="email">
                     <td>{{ email.created_at }}</td>
-                    <td><p v-html="nl2br(e(email.mail_body))"></p></td>
+                    <td>
+                        <p ref="bodies" :data-id="email.mail.id" :class="{ expanded: expanded[email.mail.id] }" v-html="nl2br(e(email.mail_body))"></p>
+                        <button v-if="clamped[email.mail.id]" type="button" class="btn btn-link btn-sm p-0" :aria-expanded="!!expanded[email.mail.id]" @click="expanded[email.mail.id] = !expanded[email.mail.id]">
+                            {{ $t(expanded[email.mail.id] ? 'dearsanta.list.less' : 'dearsanta.list.more') }}
+                        </button>
+                    </td>
                     <td><email-status :delivery_status="email.mail.delivery_status" :last_update="email.mail.updated_at" @redo="resend(email.mail.id)"/></td>
                 </tr>
                 <tr v-if="Object.keys(emails).length === 0" class="no-email">
@@ -292,53 +310,14 @@
     }
 
     .email td p {
-        overflow: auto;
-        --lines:  5;
-        max-height: calc(var(--lines)*1.5em);
+        --lines: 5;
+        overflow: hidden;
         display: -webkit-box;
         -webkit-line-clamp: var(--lines);
         -webkit-box-orient: vertical;
-
-        background-color: rgba(255,255,255,0);
-        background:
-            /* Shadow covers */
-            linear-gradient(white 30%, rgba(255,255,255,0)),
-            linear-gradient(rgba(255,255,255,0), white 70%) 0 100%,
-
-            /* Shadows */
-            radial-gradient(50% 0, farthest-side, rgba(0,0,0,.2), rgba(0,0,0,0)),
-            radial-gradient(50% 100%, farthest-side, rgba(0,0,0,.2), rgba(0,0,0,0)) 0 100%;
-        background:
-            /* Shadow covers */
-            linear-gradient(white 30%, rgba(255,255,255,0)),
-            linear-gradient(rgba(255,255,255,0), white 70%) 0 100%,
-
-            /* Shadows */
-            radial-gradient(farthest-side at 50% 0, rgba(0,0,0,.2), rgba(0,0,0,0)),
-            radial-gradient(farthest-side at 50% 100%, rgba(0,0,0,.2), rgba(0,0,0,0)) 0 100%;
-        background-repeat: no-repeat;
-        background-size: 100% 40px, 100% 40px, 100% 14px, 100% 14px;
-
-        /* Opera doesn't support this in the shorthand */
-        background-attachment: local, local, scroll, scroll;
     }
 
-    .email:hover td p {
-        background-color: rgba(0, 0, 0, 0.075);
-        background:
-            /* Shadow covers */
-            linear-gradient(white 30%, rgba(0, 0, 0, 0.075)),
-            linear-gradient(rgba(0, 0, 0, 0.075), white 70%) 0 100%,
-
-            /* Shadows */
-            radial-gradient(50% 0, farthest-side, rgba(0,0,0,.2), rgba(0,0,0,0)),
-            radial-gradient(50% 100%, farthest-side, rgba(0,0,0,.2), rgba(0,0,0,0)) 0 100%;
-        background:
-            linear-gradient(white 30%, rgba(0, 0, 0, 0.075)),
-            linear-gradient(rgba(0, 0, 0, 0.075), white 70%) 0 100%,
-
-            /* Shadows */
-            radial-gradient(farthest-side at 50% 0, rgba(0,0,0,.2), rgba(0,0,0,0)),
-            radial-gradient(farthest-side at 50% 100%, rgba(0,0,0,.2), rgba(0,0,0,0)) 0 100%;
+    .email td p.expanded {
+        display: block;
     }
 </style>

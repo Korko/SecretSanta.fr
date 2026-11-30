@@ -58,6 +58,8 @@ export default {
                 "ended": "Die Veranstaltung ist vorbei: die Liste der Empfänger ist jetzt für den Organisator sichtbar"
             },
             "list": {
+                "more": "Weiterlesen",
+                "less": "Weniger anzeigen",
                 "date": "Versanddatum",
                 "body": "Nachrichtentext",
                 "status": "Empfangsstatus",
