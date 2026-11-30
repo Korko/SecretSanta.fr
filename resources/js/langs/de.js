@@ -293,6 +293,7 @@ export default {
         "organizer": {
             "url": "Link, den ein(e) Teilnehmer(in) per E-Mail erhalten hat",
             "fix": "Korrigieren",
+            "fix_title": "Adresse der Organisation korrigieren",
             "sections": {
                 "participation": "Ihre Teilnahme",
                 "organization": "Organisation der Veranstaltung"
@@ -308,15 +309,15 @@ export default {
                 "help": "Die Daten der Veranstaltung werden am {deleted_at} gelöscht."
             },
             "reveal": {
-                "button": "Empfänger anzeigen",
-                "done": "Empfänger angezeigt am {date}. Die Teilnehmer sehen, dass die Liste eingesehen wurde.",
+                "button": "Empfänger nur mir anzeigen",
+                "done": "Empfänger am {date} nur Ihnen angezeigt. Die Teilnehmer sehen nur, dass Sie die Liste eingesehen haben.",
                 "expired": "Die Veranstaltung ist vorbei: der Empfänger jedes Teilnehmers ist jetzt sichtbar.",
                 "confirm": {
-                    "title": "Anzeigen, wer wen beschenkt?",
-                    "body": "Sie sehen den Empfänger jedes Teilnehmers, nützlich bei Zustellproblemen oder für weitere Veranstaltungen. Das ist endgültig, und die Teilnehmer sehen auf ihrer Seite, dass die Liste dem Organisator angezeigt wurde.",
+                    "title": "Nur Ihnen anzeigen, wer wen beschenkt?",
+                    "body": "Nur Sie sehen den Empfänger jedes Teilnehmers, nützlich bei Zustellproblemen oder für weitere Veranstaltungen. Die Teilnehmer sehen die Empfänger nicht, aber ihre Seite zeigt, dass Sie die Liste eingesehen haben. Das ist unwiderruflich.",
                     "ok": "Anzeigen",
                     "cancel": "Abbrechen",
-                    "value": "Ziele anzeigen",
+                    "value": "Ziele nur mir anzeigen",
                     "help": "Bitte geben Sie \"[+:verification]\" unten ein, um zu bestätigen."
                 }
             },
