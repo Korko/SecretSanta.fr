@@ -63,6 +63,7 @@ return [
     'target_drawn.intro' => 'Here is the message that comes with your draw:',
     'target_drawn.ask_title' => 'A question for your Secret Santa?',
     'target_drawn.ask' => 'A gift idea, a size, an allergy? From your page, write to the person who drew you. Your message reaches them by email, and you will not know who they are.',
+    'target_drawn.suggest' => 'A gift idea for someone else? Suggest it from the same page: it reaches their Secret Santa anonymously, and you will not know who they are.',
     'target_drawn.write_button' => 'Write to my Secret Santa',
     'organizer.eyebrow' => 'You organize this draw',
     'organizer.title' => 'Your dashboard',
