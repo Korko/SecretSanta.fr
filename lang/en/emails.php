@@ -35,6 +35,7 @@ return [
     'target_drawn.heading' => 'Message to the participants',
     'target_drawn.write' => 'You can write to your Secret Santa! It happens here: :link',
     'target_drawn.report' => 'This email is not for you, or you are not taking part? Tell the organizer at the bottom of that same page.',
+    'target_drawn.organizer_notice' => 'You are the organizer: your administration links and information are at the bottom of this email.',
     'target_drawn.as_organizer' => 'As the organizer',
     'target_drawn.do_not_forward' => '(do not forward this email, it contains your administration link):',
     'target_changed.heading' => 'Target change',
