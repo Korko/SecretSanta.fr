@@ -1,4 +1,4 @@
-        <title>@lang('headers.title')</title>
+        <title>@yield('page_title', __('headers.title'))</title>
 
         <link rel="canonical" href="{{ url('/') }}">
 
