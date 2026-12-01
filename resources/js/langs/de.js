@@ -2,7 +2,6 @@ export default {
     "de": {
         "common": {
             "internal": "Ein Fehler ist aufgetreten",
-            "success": "Erfolg",
             "copy_failed": "Kopieren nicht möglich: Kopieren Sie {text} von Hand",
             "copied": "In die Zwischenablage kopiert",
             "fetcher": {
@@ -42,6 +41,28 @@ export default {
             "confirm": {
                 "type": "Zur Bestätigung „{word}“ eingeben",
                 "cancel": "Abbrechen"
+            },
+            "notify": {
+                "noted": "Alles klar",
+                "home": "Zurück zur Startseite",
+                "close": "Schließen",
+                "fix": "Korrigieren",
+                "understood": "Verstanden",
+                "enter_code": "Code eingeben",
+                "fixed_organizer": "Adresse korrigiert",
+                "resent_organizer": "E-Mail erneut gesendet",
+                "code_sent": "Code gesendet",
+                "email_changed": "Adresse geändert",
+                "idea_sent": "Ihre Idee ist unterwegs",
+                "withdrawn": "Sie nehmen nicht mehr teil",
+                "deleted": "Daten gelöscht",
+                "edited": "Änderungen gespeichert",
+                "link_used": "Dieser Link wurde schon verwendet",
+                "good_to_know": "Gut zu wissen",
+                "error": {
+                    "title": "Das hat nicht geklappt",
+                    "body": "Bei uns ist ein Fehler aufgetreten. Versuchen Sie es in ein paar Minuten erneut."
+                }
             }
         },
         "dearsanta": {
@@ -84,15 +105,15 @@ export default {
                 "send_code": "Code erhalten",
                 "code": "An {email} gesendeter Code:",
                 "confirm": "Bestätigen",
-                "code_sent": "Ein Code wurde gerade an {email} gesendet. Geben Sie ihn hier ein, um die Änderung zu bestätigen.",
-                "changed": "Ihre E-Mails gehen ab jetzt an {email}. Der Name Ihres Empfängers wurde gerade dorthin erneut gesendet.",
+                "code_sent": "Ein Code wurde gerade an **{email}** gesendet. Geben Sie ihn hier ein, um die Änderung zu bestätigen.",
+                "changed": "Ihre E-Mails gehen ab jetzt an **{email}**. Der Name Ihres Empfängers wurde gerade dorthin erneut gesendet.",
                 "wrong_code": "Dieser Code ist nicht richtig.",
                 "expired": "Dieser Code ist nicht mehr gültig, fordern Sie einen neuen an.",
                 "same": "Das ist bereits Ihre Adresse."
             },
             "withdraw": {
                 "button": "Ich möchte nicht mehr teilnehmen",
-                "done": "Sie nehmen nicht mehr an dieser Veranstaltung teil. Ihr geheimer Weihnachtsmann hat einen neuen Empfänger erhalten und die Organisation wurde benachrichtigt.",
+                "done": "Ihr geheimer Weihnachtsmann hat einen neuen Empfänger erhalten und **{organizer}**, der/die die Veranstaltung organisiert, wurde benachrichtigt. Diese Seite funktioniert nicht mehr.",
                 "confirm": {
                     "title": "Von der Veranstaltung abmelden?",
                     "body": "Sie verlassen die Auslosung: Ihr geheimer Weihnachtsmann erhält einen neuen Empfänger, {organizer} wird per E-Mail benachrichtigt und diese Seite funktioniert nicht mehr. Nur {organizer} kann Sie wieder aufnehmen. Wenn diese E-Mail nicht für Sie bestimmt war oder Sie nie teilnehmen wollten, nutzen Sie stattdessen die Meldung.",
@@ -217,8 +238,11 @@ export default {
                 "warning": "Achtung, der Import dieser Daten löscht bereits eingegebene Teilnehmer.",
                 "cancel": "Abbrechen",
                 "import": "Importieren",
-                "importError": "Beim Import ist ein Fehler aufgetreten.",
-                "importSuccess": "Der Import war erfolgreich.",
+                "importError": {
+                    "title": "Import nicht möglich",
+                    "body": "Die Datei konnte nicht importiert werden. Überprüfen Sie ihr Format und versuchen Sie es dann erneut."
+                },
+                "importSuccess": "Liste importiert",
                 "analyzing": "Lädt..."
             },
             "mail": {
@@ -244,8 +268,13 @@ export default {
             "paypal": {
                 "alt": "PayPal, der sichere Zahlungsweg online"
             },
-            "internalError": "Interner Fehler",
             "k": {
+                "failed": {
+                    "title": "Die Auslosung konnte nicht durchgeführt werden",
+                    "no_solution": "Keine Auslosung erfüllt alle Ausschlüsse. Entfernen Sie einige davon und starten Sie die Auslosung erneut.",
+                    "limit": "Die Auslosung hat mit so vielen Teilnehmern und Ausschlüssen zu lange gedauert. Entfernen Sie einige Ausschlüsse und starten Sie die Auslosung erneut.",
+                    "error": "Bei uns ist ein Fehler aufgetreten. Ihre Teilnehmer sind noch da: Starten Sie die Auslosung in ein paar Minuten erneut."
+                },
                 "stepsNav": "Zu einem Schritt des Formulars",
                 "stepsShort": {
                     "one": "Teilnehmer",
@@ -302,7 +331,7 @@ export default {
                 "location": "Ort (optional)",
                 "locationPlaceholder": "Z. B. bei Oma",
                 "budget": "Budget pro Geschenk, in € (optional)",
-                "saved": "Gespeichert"
+                "saved": "Angaben zum großen Tag gespeichert"
             },
             "date": {
                 "label": "Datum der Veranstaltung",
@@ -357,7 +386,7 @@ export default {
                 "cancel": "Abbrechen",
                 "done": "{name} nimmt wieder teil"
             },
-            "deleted": "Alle Daten wurden gelöscht",
+            "deleted": "Alle Daten der Veranstaltung wurden gelöscht.",
             "download": {
                 "button": "Zusammenfassung herunterladen",
                 "button-tooltip": {
@@ -407,7 +436,7 @@ export default {
                 "multi": "Mehrere Teilnehmer auf einmal ändern",
                 "validate": "Bestätigen ({add} hinzugefügt, {remove} entfernt)",
                 "cancel": "Änderungen verwerfen",
-                "done": "Änderungen gespeichert, die betroffenen Teilnehmer wurden benachrichtigt.",
+                "done": "Die betroffenen Teilnehmer wurden per E-Mail benachrichtigt.",
                 "confirm_add": {
                     "title": "{name} zur Veranstaltung hinzufügen?",
                     "body": "{name} erhält das Ziel per E-Mail, und eine andere Person bekommt ein neues Ziel (sie wird benachrichtigt). {name} hat keine Ausschlüsse. Diese Aktion kann nicht rückgängig gemacht werden."
@@ -551,7 +580,7 @@ export default {
             "menu": {
                 "rename": "Umbenennen",
                 "resend": "E-Mail erneut senden",
-                "resent": "E-Mail erneut gesendet",
+                "resent": "E-Mail erneut an {name} gesendet",
                 "remove": "Aus der Ziehung entfernen"
             },
             "fix": {

@@ -119,7 +119,7 @@ return [
     'menu' => [
         'rename' => 'Renommer',
         'resend' => 'Renvoyer l\'e-mail',
-        'resent' => 'E-mail renvoyé',
+        'resent' => 'E-mail renvoyé à {name}',
         'remove' => 'Retirer du tirage',
     ],
     'fix' => [

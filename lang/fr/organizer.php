@@ -15,7 +15,7 @@ return [
         'location' => 'Lieu (facultatif)',
         'locationPlaceholder' => 'Par exemple : chez Mamie',
         'budget' => 'Budget par cadeau, en € (facultatif)',
-        'saved' => 'Enregistré',
+        'saved' => 'Infos du jour J enregistrées',
     ],
     'date' => [
         'label' => 'Date de l\'évènement',
@@ -60,7 +60,7 @@ return [
     'cannot_withdraw' => 'Impossible de retirer :name sans donner à quelqu\'un une personne qu\'il ou elle a exclue',
     'cannot_restore' => 'Impossible de réintégrer :name sans donner à quelqu\'un une personne qu\'il ou elle a exclue',
     'withdrawn' => ':name ne participe plus à l\'évènement.',
-    'deleted' => 'Toutes les données ont été supprimées',
+    'deleted' => 'Toutes les données de l\'évènement ont été supprimées.',
     'download' => [
         'button' => 'Télécharger le récapitulatif',
         'button-tooltip' => [
@@ -115,7 +115,7 @@ return [
         'multi' => 'Modifier plusieurs participant(e)s à la fois',
         'validate' => 'Valider ({add} ajout(s), {remove} retrait(s))',
         'cancel' => 'Abandonner les modifications',
-        'done' => 'Modifications enregistrées, les participant(e)s concerné(e)s ont été prévenu(e)s.',
+        'done' => 'Les participant(e)s concerné(e)s ont été prévenu(e)s par e-mail.',
         'confirm_add' => [
             'title' => 'Ajouter {name} à l\'évènement ?',
             'body' => '{name} recevra sa cible par email, et une autre personne changera de cible (elle sera prévenue). {name} n\'aura aucune exclusion. Cette action ne peut être annulée.',

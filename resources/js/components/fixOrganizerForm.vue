@@ -4,7 +4,7 @@
 
     import { required, email } from '@vuelidate/validators'
 
-    import alertify from '../partials/alertify.js';
+    import { success } from '../partials/notify.js';
     import DefaultForm from './form.vue';
 
     export default {
@@ -37,8 +37,7 @@
         },
         methods: {
             success(response) {
-                alertify.confirmAlert(response.message);
-                console.debug(response);
+                success({ title: response.title, body: response.message, ok: this.$t('common.notify.noted') });
             },
             reset() {
                 this.url = '';

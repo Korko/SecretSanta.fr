@@ -4,6 +4,6 @@ declare(strict_types=1);
 
 return [
     'sent' => 'Erfolgreich gesendet!',
-    'fixedOrganizer' => 'Adresse korrigiert, denken Sie daran, Ihre E-Mails zu überprüfen!',
-    'resentOrganizer' => 'E-Mail erneut gesendet, denken Sie daran, Ihre E-Mails zu überprüfen!',
+    'fixedOrganizer' => 'Eine neue E-Mail wurde gerade an **:email** gesendet. Denken Sie daran, Ihre E-Mails zu überprüfen, auch den Spam-Ordner.',
+    'resentOrganizer' => 'Eine neue E-Mail wurde gerade an **:email** gesendet. Denken Sie daran, Ihre E-Mails zu überprüfen, auch den Spam-Ordner.',
 ];

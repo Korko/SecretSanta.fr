@@ -119,7 +119,7 @@ return [
     'menu' => [
         'rename' => 'Umbenennen',
         'resend' => 'E-Mail erneut senden',
-        'resent' => 'E-Mail erneut gesendet',
+        'resent' => 'E-Mail erneut an {name} gesendet',
         'remove' => 'Aus der Ziehung entfernen',
     ],
     'fix' => [

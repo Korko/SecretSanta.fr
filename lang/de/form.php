@@ -128,8 +128,11 @@ Der Quellcode ist unter :link verfügbar.',
         'warning' => 'Achtung, der Import dieser Daten löscht bereits eingegebene Teilnehmer.',
         'cancel' => 'Abbrechen',
         'import' => 'Importieren',
-        'importError' => 'Beim Import ist ein Fehler aufgetreten.',
-        'importSuccess' => 'Der Import war erfolgreich.',
+        'importError' => [
+            'title' => 'Import nicht möglich',
+            'body' => 'Die Datei konnte nicht importiert werden. Überprüfen Sie ihr Format und versuchen Sie es dann erneut.',
+        ],
+        'importSuccess' => 'Liste importiert',
         'analyzing' => 'Lädt...',
     ],
 
@@ -162,8 +165,14 @@ via SecretSanta.fr',
         'alt' => 'PayPal, der sichere Zahlungsweg online',
     ],
 
-    'internalError' => 'Interner Fehler',
     'k' => [
+        // Why the draw failed (DrawTracking::REASON_*), shown by randomForm.vue
+        'failed' => [
+            'title' => 'Die Auslosung konnte nicht durchgeführt werden',
+            'no_solution' => 'Keine Auslosung erfüllt alle Ausschlüsse. Entfernen Sie einige davon und starten Sie die Auslosung erneut.',
+            'limit' => 'Die Auslosung hat mit so vielen Teilnehmern und Ausschlüssen zu lange gedauert. Entfernen Sie einige Ausschlüsse und starten Sie die Auslosung erneut.',
+            'error' => 'Bei uns ist ein Fehler aufgetreten. Ihre Teilnehmer sind noch da: Starten Sie die Auslosung in ein paar Minuten erneut.',
+        ],
         'stepsNav' => 'Zu einem Schritt des Formulars',
         'stepsShort' => [
             'one' => 'Teilnehmer',
