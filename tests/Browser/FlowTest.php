@@ -210,7 +210,7 @@ test('the full flow: draw, dearSanta report, organizer panel with their particip
         ->type('[role=dialog] input >> nth=1', 'dan@example.com')
         ->click('.k-dlg-ok')
         ->assertSee('Dan')
-        ->wait(0.5)->click('.ajs-footer .btn-primary:visible >> nth=-1')
+        ->wait(0.5)->click('.ajs-footer .tag-action:visible >> nth=-1')
         ->assertSeeIn('.received-count', '/ 4');
     $org->click('.multi-toggle');
     foreach (['eve', 'fred'] as $name) {
@@ -227,7 +227,7 @@ test('the full flow: draw, dearSanta report, organizer panel with their particip
         ->click('.multi-validate')
         ->click('.k-dlg-ok')
         ->assertSee('Fred')
-        ->wait(0.5)->click('.ajs-footer .btn-primary:visible >> nth=-1')
+        ->wait(0.5)->click('.ajs-footer .tag-action:visible >> nth=-1')
         ->assertCount('.pg-table tr.participant-row', 5)
         ->assertDontSee('Dan');
 
@@ -250,7 +250,7 @@ test('the full flow: draw, dearSanta report, organizer panel with their particip
         ->assertButtonDisabled('.k-dlg-ok')
         ->type('.k-dlg-word', 'supprimer')
         ->click('.k-dlg-ok')
-        ->assertPresent('.ajs-header:has(.fa-check)')
+        ->assertPresent('.ajs-header:has(.ajs-icon--success)')
         ->assertNoJavaScriptErrors();
 });
 
@@ -273,7 +273,7 @@ test('withdrawing takes typing your own name, and the organizer can bring them b
 
     $page->type('.k-dlg-word', $participant->name)
         ->click('.k-dlg-ok')
-        ->assertPresent('.ajs-header:has(.fa-check)')
+        ->assertPresent('.ajs-header:has(.ajs-icon--success)')
         ->assertNoJavaScriptErrors();
     expect($participant->fresh()->withdrawn_at)->not->toBeNull();
 
@@ -299,7 +299,7 @@ test('static pages and the fix form', function (): void {
     }
 
     visit('/faq')->click('#question0')->assertVisible('#answer0')->assertNoJavaScriptErrors();
-    visit('/nope')->assertPresent('h1.section-title');
+    visit('/nope')->assertPresent('h1.pg-h1');
     visit('/fix')->click('button[type=submit]')->assertPresent('.is-invalid')->assertNoJavaScriptErrors();
 });
 
