@@ -157,10 +157,9 @@
                         this.resetParticipants();
 
                         // Name, email, then the names this participant excludes
-                        let rows = results.data.filter(row => row[0] !== '' && row.length >= 2);
-                        // Over the limit, the server refuses the draw: keep the first rows and say so now
+                        const rows = results.data.filter(row => row[0] !== '' && row.length >= 2);
+                        // Over the limit, import every row anyway: the form then refuses to send, never a silently shortened draw
                         if (rows.length > this.maxParticipants) {
-                            rows = rows.slice(0, this.maxParticipants);
                             alertify.errorAlert(this.$t('validation.custom.randomform.participants.max', { max: this.maxParticipants, email: this.contact }));
                         }
                         rows.forEach(row => this.addParticipant(row[0], row[1]));
