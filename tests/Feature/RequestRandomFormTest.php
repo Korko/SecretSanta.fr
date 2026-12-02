@@ -347,3 +347,21 @@ it('deletes a used administrator link with its draw', function (): void {
 
     expect(ParticipantLimit::query()->find($id))->toBeNull();
 });
+
+it('refuses a draw of 98 participants with the default limit', function (): void {
+    Notification::fake();
+    config(['app.max_participants' => 50]);
+
+    ajaxPost('/', [
+        'participant-organizer' => '1',
+        'participants' => generateParticipants(98, false),
+        'title' => 'this is a test',
+        'content-email' => 'test mail {SANTA} => {TARGET}',
+        'data-expiration' => date('Y-m-d', strtotime('+2 days')),
+    ])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('participants');
+
+    assertEquals(0, Draw::query()->count());
+    Notification::assertNothingSent();
+});

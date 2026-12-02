@@ -157,7 +157,12 @@
                         this.resetParticipants();
 
                         // Name, email, then the names this participant excludes
-                        const rows = results.data.filter(row => row[0] !== '' && row.length >= 2);
+                        let rows = results.data.filter(row => row[0] !== '' && row.length >= 2);
+                        // Over the limit, the server refuses the draw: keep the first rows and say so now
+                        if (rows.length > this.maxParticipants) {
+                            rows = rows.slice(0, this.maxParticipants);
+                            alertify.errorAlert(this.$t('validation.custom.randomform.participants.max', { max: this.maxParticipants, email: this.contact }));
+                        }
                         rows.forEach(row => this.addParticipant(row[0], row[1]));
 
                         // Once every row is in: an exclusion may name someone further down the file
