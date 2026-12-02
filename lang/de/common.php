@@ -32,7 +32,8 @@ return [
             'sent' => 'Gesendet',
             'error' => 'Fehler',
             'delayed' => 'Verzögert, neuer Versuch läuft',
-            'received' => 'Empfangen',
+            'received' => 'Erhalten',
+            'read' => 'Gelesen',
         ],
         'recent' => 'Sie können dieselbe E-Mail nicht zu schnell erneut versenden',
         // Why it bounced, when the delivery report says (BounceReason)

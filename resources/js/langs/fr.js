@@ -25,7 +25,8 @@ export default {
                     "sent": "Envoyé",
                     "error": "Erreur",
                     "delayed": "Retardé, nouvel essai en cours",
-                    "received": "Reçu"
+                    "received": "Reçu",
+                    "read": "Lu"
                 },
                 "recent": "Vous ne pouvez pas relancer un même email trop rapidement",
                 "bounce": {
@@ -358,7 +359,7 @@ export default {
                 "caption": "Liste des participant(e)s",
                 "withdraw": "Retirer",
                 "resend_failed": "Renvoyer les emails en échec ({count})",
-                "received_count": "{received}/{total} participant(e)s ont bien reçu leur email (réponse, visite de leur page ou accusé de réception)",
+                "received_count": "{received}/{total} participant(e)s ont lu leur email (réponse, visite de leur page ou accusé de réception)",
                 "wrote_count": "{wrote}/{total} participant(e)s ont écrit à leur Père Noël secret",
                 "wrote": "A écrit à son Père Noël",
                 "wrote_help": "Cette personne a envoyé au moins un message à son Père Noël secret depuis sa page"
@@ -471,9 +472,11 @@ export default {
                 "waiting": "En attente",
                 "sent": "Envoyé",
                 "received": "Reçu",
+                "read": "Lu",
                 "error": "En échec",
                 "error_unknown": "Adresse à vérifier",
-                "not_opened": "pas encore ouvert"
+                "not_received": "pas encore confirmé par le serveur du destinataire",
+                "not_read": "pas encore lu"
             },
             "gift": {
                 "for": "Pour :",
@@ -550,12 +553,12 @@ export default {
             },
             "organizer": {
                 "eyebrow": "Votre tableau de bord d'organisateur·rice",
-                "received": "a bien reçu son e-mail | ont bien reçu leur e-mail",
-                "received_label": "E-mails bien reçus",
-                "received_help": "Reçu = une réponse, une visite de sa page ou un accusé de réception.",
+                "received": "a lu son e-mail | ont lu leur e-mail",
+                "received_label": "E-mails lus",
+                "received_help": "Reçu = aucune erreur 15 min après l'envoi. Lu = une réponse, une visite de sa page ou un accusé de réception.",
                 "tabs": "Vos deux rôles",
                 "tab_organization": "Organisation",
-                "tab_organization_sub": "Gérer le tirage : {received} / {total} e-mails reçus",
+                "tab_organization_sub": "Gérer le tirage : {received} / {total} e-mails lus",
                 "tab_participation": "Ma participation",
                 "tab_participation_sub": "Ma cible, mes messages, mon Secret Santa",
                 "todo": "À traiter",

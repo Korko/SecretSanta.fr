@@ -42,7 +42,7 @@ return [
         'caption' => 'Liste der Teilnehmer/innen',
         'withdraw' => 'Entfernen',
         'resend_failed' => 'Fehlgeschlagene E-Mails erneut senden (:count)',
-        'received_count' => ':received/:total Teilnehmer haben den Empfang ihrer E-Mail bestätigt (Antwort, Seitenbesuch oder Empfangsbestätigung)',
+        'received_count' => ':received/:total Teilnehmer haben ihre E-Mail gelesen (Antwort, Seitenbesuch oder Empfangsbestätigung)',
         'wrote_count' => ':wrote/:total Teilnehmer haben ihrem Wichtel geschrieben',
         'wrote' => 'Hat dem Wichtel geschrieben',
         'wrote_help' => 'Diese Person hat ihrem Wichtel über ihre Seite mindestens eine Nachricht geschickt',

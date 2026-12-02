@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Enums\DeliveryStatus;
+use App\Models\Mail;
 use App\Services\EmailClient;
 use App\Services\MailTracker;
+use Carbon\CarbonImmutable;
 use Exception;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -15,8 +18,13 @@ final class ParseBounces implements ShouldQueue
 {
     use Queueable;
 
+    // Most bounces come back within minutes (the inbox is read every minute): past that, no news means it got there
+    public const int RECEIVED_AFTER_MINUTES = 15;
+
     public function handle(EmailClient $emailClient, MailTracker $tracker): void
     {
+        // Taken before reading: a bounce arriving during the run is only vouched for by the next one
+        $startedAt = CarbonImmutable::now();
         $unseenMails = $emailClient->getUnseenMails(1000);
 
         foreach ($unseenMails as $unseenMail) {
@@ -39,5 +47,17 @@ final class ParseBounces implements ShouldQueue
                 rescue(fn () => $emailClient->markAsSeen($unseenMail));
             }
         }
+
+        $this->markReceived($startedAt);
+    }
+
+    // Only once the inbox was read through, here: a stalled or failing job leaves mails as sent, never received
+    private function markReceived(CarbonImmutable $checkedAt): void
+    {
+        Mail::query()
+            ->where('delivery_status', DeliveryStatus::Sent->value)
+            ->where('updated_at', '<=', $checkedAt->subMinutes(self::RECEIVED_AFTER_MINUTES))
+            ->lazyById()
+            ->each(fn (Mail $mail) => $mail->markAsReceived());
     }
 }

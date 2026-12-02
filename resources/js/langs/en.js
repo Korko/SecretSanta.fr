@@ -25,7 +25,8 @@ export default {
                     "sent": "Sent",
                     "error": "Error",
                     "delayed": "Delayed, retrying",
-                    "received": "Received"
+                    "received": "Received",
+                    "read": "Read"
                 },
                 "recent": "You cannot resend the same email so quickly",
                 "bounce": {
@@ -358,7 +359,7 @@ export default {
                 "caption": "List of participants",
                 "withdraw": "Remove",
                 "resend_failed": "Resend failed emails ({count})",
-                "received_count": "{received}/{total} participants confirmed receiving their email (reply, page visit or acknowledgement)",
+                "received_count": "{received}/{total} participants read their email (reply, page visit or acknowledgement)",
                 "wrote_count": "{wrote}/{total} participants wrote to their Secret Santa",
                 "wrote": "Wrote to their Santa",
                 "wrote_help": "This person sent at least one message to their Secret Santa from their page"
@@ -471,9 +472,11 @@ export default {
                 "waiting": "Waiting",
                 "sent": "Sent",
                 "received": "Received",
+                "read": "Read",
                 "error": "Failed",
                 "error_unknown": "Address to check",
-                "not_opened": "not opened yet"
+                "not_received": "not confirmed by the recipient's server yet",
+                "not_read": "not read yet"
             },
             "gift": {
                 "for": "For:",
@@ -550,12 +553,12 @@ export default {
             },
             "organizer": {
                 "eyebrow": "Your organizer dashboard",
-                "received": "received their email | received their email",
-                "received_label": "Emails received",
-                "received_help": "Received = a reply, a visit to their page or a delivery receipt.",
+                "received": "read their email | read their email",
+                "received_label": "Emails read",
+                "received_help": "Received = no error 15 min after sending. Read = a reply, a visit to their page or a delivery receipt.",
                 "tabs": "Your two roles",
                 "tab_organization": "Organization",
-                "tab_organization_sub": "Manage the draw: {received} / {total} emails received",
+                "tab_organization_sub": "Manage the draw: {received} / {total} emails read",
                 "tab_participation": "My participation",
                 "tab_participation_sub": "My target, my messages, my Secret Santa",
                 "todo": "To do",

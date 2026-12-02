@@ -49,7 +49,7 @@ final class OrganizerController extends Controller
 
         // The organizer got the panel link in their target email when taking part, in the recap otherwise:
         // opening the panel proves they received it
-        ($draw->organizer->mail ?? $draw->recapMail())->markAsReceived();
+        ($draw->organizer->mail ?? $draw->recapMail())->markAsRead();
 
         return response()->json([
             'draw' => $draw->hash,
