@@ -34,6 +34,7 @@ return [
             'error' => 'Error',
             'delayed' => 'Delayed, retrying',
             'received' => 'Received',
+            'read' => 'Read',
         ],
         'recent' => 'You cannot resend the same email so quickly',
         // Why it bounced, when the delivery report says (BounceReason)

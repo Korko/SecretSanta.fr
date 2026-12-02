@@ -39,15 +39,15 @@ it('does not overwrite a reception written meanwhile by another instance', funct
     $stale->markAsSending();
 
     // Meanwhile, the recipient opens their page
-    Mail::query()->findOrFail($participant->mail->id)->markAsReceived();
+    Mail::query()->findOrFail($participant->mail->id)->markAsRead();
 
     Event::fake([MailStatusUpdated::class]);
     $stale->markAsSent();
     $stale->markAsDelayed();
     $stale->markAsSending();
 
-    expect($participant->mail->fresh()->delivery_status)->toBe(DeliveryStatus::Received)
-        ->and($stale->delivery_status)->toBe(DeliveryStatus::Received);
+    expect($participant->mail->fresh()->delivery_status)->toBe(DeliveryStatus::Read)
+        ->and($stale->delivery_status)->toBe(DeliveryStatus::Read);
     Event::assertNotDispatched(MailStatusUpdated::class);
 });
 

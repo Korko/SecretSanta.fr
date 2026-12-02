@@ -67,7 +67,7 @@ test('a participating organizer whose email was received cannot be fixed', funct
     $draw = createServiceDraw(generateParticipants(3));
     $organizer = $draw->participants->first();
     $draw->update(['organizer_name' => $organizer->name, 'organizer_email' => $organizer->email]);
-    $organizer->mail->updateDeliveryStatus(DeliveryStatus::Received);
+    $organizer->mail->updateDeliveryStatus(DeliveryStatus::Read);
     $this->travel(10)->minutes();
 
     fixOrganizer($draw->fresh(), $organizer->email.'x')->assertStatus(422)->assertJsonValidationErrors('email');
@@ -95,7 +95,7 @@ test('an organizer whose recap was confirmed received cannot be fixed either', f
     $draw = createServiceDraw(generateParticipants(3));
     $draw->update(['organizer_name' => 'Orga', 'organizer_email' => 'orga@exampel.com']);
     // A read receipt or an auto-reply on the recap's tracked return path
-    $draw->recapMail()->markAsReceived();
+    $draw->recapMail()->markAsRead();
     $this->travel(10)->minutes();
 
     fixOrganizer($draw->fresh(), 'orga@example.com')->assertStatus(422)->assertJsonValidationErrors('email');
@@ -125,7 +125,7 @@ test('a participating organizer who received their email gets their target email
     $draw = createServiceDraw(generateParticipants(3));
     $organizer = $draw->participants->first();
     $draw->update(['organizer_name' => $organizer->name, 'organizer_email' => $organizer->email]);
-    $organizer->mail->updateDeliveryStatus(DeliveryStatus::Received);
+    $organizer->mail->updateDeliveryStatus(DeliveryStatus::Read);
     $this->travel(10)->minutes();
 
     fixOrganizer($draw->fresh(), $organizer->email)->assertSuccessful()->assertJsonPath('message', trans('message.resentOrganizer'));
@@ -160,7 +160,7 @@ test('sending the email again keeps the received address locked', function (): v
     Notification::fake();
     $draw = createOrganizedDraw('orga@example.com');
     // Only the recap's read receipt proves the address works, and sending it again resets its status
-    $draw->recapMail()->markAsReceived();
+    $draw->recapMail()->markAsRead();
     $this->travel(10)->minutes();
 
     fixOrganizer($draw->fresh(), 'orga@example.com')->assertSuccessful();
