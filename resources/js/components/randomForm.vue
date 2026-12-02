@@ -179,7 +179,9 @@
                             this.addParticipant();
                         }
 
-                        alertify.success(this.$t('form.csv.importSuccess'), 3);
+                        if (rows.length <= this.maxParticipants) {
+                            alertify.success(this.$t('form.csv.importSuccess'), 3);
+                        }
                     }
                 });
             },
