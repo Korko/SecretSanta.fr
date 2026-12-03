@@ -202,6 +202,7 @@ via SecretSanta',
         'restart' => 'Start over',
         'newDraw' => 'Organize another draw',
         'seal' => 'Kept secret by SecretSanta.fr: your data is encrypted and never shared.',
+        'solving' => 'Drawing in progress… Emails go out as soon as it is done.',
         'success' => 'Here we go! Every participant gets their email within the next few minutes.',
     ],
 ];

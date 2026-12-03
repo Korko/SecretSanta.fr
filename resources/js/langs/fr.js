@@ -287,6 +287,7 @@ export default {
                 "restart": "Recommencer",
                 "newDraw": "Organiser un autre tirage",
                 "seal": "Gardé secret par SecretSanta.fr : vos données sont chiffrées et ne sont jamais partagées.",
+                "solving": "Tirage en cours… Les e-mails partent dès qu'il est terminé.",
                 "success": "C'est parti ! Chaque participant(e) reçoit son e-mail dans les minutes qui suivent."
             }
         },
