@@ -212,6 +212,11 @@ via SecretSanta',
         'newDraw' => 'Organize another draw',
         'seal' => 'Kept secret by SecretSanta.fr: your data is encrypted and never shared.',
         'solving' => 'Drawing in progress… Emails go out as soon as it is done.',
+        'failed' => [
+            'no_solution' => 'The exclusions you chose make it impossible to assign a target to every participant.',
+            'limit' => 'This link for a bigger draw has already been used or is not valid. The usual participants limit applies.',
+            'error' => 'An internal error occurred. Please try again later.',
+        ],
         'success' => 'Here we go! Every participant gets their email within the next few minutes.',
     ],
 ];
