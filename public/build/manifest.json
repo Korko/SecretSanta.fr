@@ -41,7 +41,7 @@
     ]
   },
   "resources/css/kraft.css": {
-    "file": "assets/kraft-CCFLExAF.css",
+    "file": "assets/kraft-201SH7go.css",
     "name": "kraft",
     "names": [
       "kraft.css"
@@ -129,7 +129,7 @@
     ]
   },
   "resources/js/randomForm.js": {
-    "file": "assets/randomForm-C2t4vk5C.js",
+    "file": "assets/randomForm-C-ZHSP_y.js",
     "name": "randomForm",
     "src": "resources/js/randomForm.js",
     "isEntry": true,
@@ -141,7 +141,7 @@
       "resources/js/kraftMenu.js"
     ],
     "css": [
-      "assets/randomForm-ggzUdg2K.css"
+      "assets/randomForm-ClHMcMKx.css"
     ]
   }
 }
