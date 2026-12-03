@@ -1,3 +1,12 @@
+workflow:
+  auto_cancel:
+    # A new push cancels the pipelines still running for older commits of the same branch
+    on_new_commit: interruptible
+
+# Every job can be cancelled (needed by auto_cancel above: only interruptible jobs are stopped)
+default:
+  interruptible: true
+
 stages:
   - test
 
