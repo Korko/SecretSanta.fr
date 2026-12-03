@@ -1,4 +1,11 @@
 workflow:
+  # One pipeline per push: the MR pipeline when the branch has an open MR, the branch pipeline otherwise
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
   auto_cancel:
     # A new push cancels the pipelines still running for older commits of the same branch
     on_new_commit: interruptible
@@ -8,25 +15,36 @@ default:
   interruptible: true
 
 stages:
+  - build
   - test
 
-# PHP 8.4 like prod, from Ondřej Surý's repository (packages.sury.org, which replaced his Launchpad PPA), and
-# Composer. The repository key is in the repository: nothing to download before trusting it (DEB.SURY.ORG
-# Automatic Signing Key, fingerprint 15058500A0235D97F5D10063B188E2B695BD4743, expires 2028-02-04: renew
-# .gitlab/sury-php.gpg from https://packages.sury.org/php/apt.gpg by then). Fits the ubuntu:noble based images (php, e2e).
-.php84:
-  before_script:
-    - apt-get update -qq && apt-get install -yqq --no-install-recommends ca-certificates > /dev/null
-    - cp .gitlab/sury-php.gpg /usr/share/keyrings/sury-php.gpg
-    - echo "deb [signed-by=/usr/share/keyrings/sury-php.gpg] https://packages.sury.org/php/ noble main" > /etc/apt/sources.list.d/sury-php.list
-    - apt-get update -qq && apt-get install -yqq --no-install-recommends git unzip php8.4-cli php8.4-zip php8.4-intl php8.4-bcmath php8.4-sqlite3 php8.4-mbstring php8.4-xml php8.4-curl > /dev/null
-    - php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" && php composer-setup.php --quiet --install-dir=/usr/local/bin --filename=composer && rm composer-setup.php
-    - composer install --no-interaction --no-progress
+variables:
+  CI_IMAGE: $CI_REGISTRY_IMAGE/ci:php84-playwright
+
+# PHP 8.4 like prod (packages.sury.org, key in .gitlab/sury-php.gpg: DEB.SURY.ORG Automatic Signing Key,
+# fingerprint 15058500A0235D97F5D10063B188E2B695BD4743, expires 2028-02-04, renew from
+# https://packages.sury.org/php/apt.gpg by then), Composer, node and chromium, prebuilt once in the
+# project registry instead of apt-get in every job. Rebuilt when .gitlab/ci.Dockerfile changes.
+ci-image:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
+  rules:
+    - changes:
+        - .gitlab/ci.Dockerfile
+        - .gitlab/sury-php.gpg
+  script:
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - /kaniko/executor --context "$CI_PROJECT_DIR" --dockerfile "$CI_PROJECT_DIR/.gitlab/ci.Dockerfile" --destination "$CI_IMAGE"
 
 # Lint (Pint, Rector), PHPStan, type coverage and Pest, like `composer test` locally
 php:
   stage: test
-  image: ubuntu:noble
+  image: $CI_IMAGE
+  needs:
+    - job: ci-image
+      optional: true
   variables:
     COMPOSER_CACHE_DIR: "$CI_PROJECT_DIR/.composer-cache"
   # Shared by all branches, renewed when the lock file changes
@@ -38,7 +56,7 @@ php:
     paths:
       - .composer-cache/
   before_script:
-    - !reference [.php84, before_script]
+    - composer install --no-interaction --no-progress
     - cp .env.example .env && php artisan key:generate
   script:
     - composer audit --abandoned=ignore
@@ -57,6 +75,7 @@ php:
 assets:
   stage: test
   image: node:22
+  needs: []
   cache:
     key:
       prefix: npm
@@ -75,8 +94,10 @@ assets:
 # Pest browser tests (form, CSV import, organizer panel, dearSanta) on the committed public/build
 e2e:
   stage: test
-  # Ships node and chromium with its system deps; keep the tag in sync with playwright in package-lock.json
-  image: mcr.microsoft.com/playwright:v1.61.1-noble
+  image: $CI_IMAGE
+  needs:
+    - job: ci-image
+      optional: true
   variables:
     COMPOSER_CACHE_DIR: "$CI_PROJECT_DIR/.composer-cache"
   cache:
@@ -93,7 +114,7 @@ e2e:
       paths:
         - .npm/
   before_script:
-    - !reference [.php84, before_script]
+    - composer install --no-interaction --no-progress
     - cp .env.example .env && php artisan key:generate
     - npm ci --cache .npm --prefer-offline --no-audit --no-fund
   script:
