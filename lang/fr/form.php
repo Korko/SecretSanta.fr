@@ -207,6 +207,11 @@ via SecretSanta.fr',
         'newDraw' => 'Organiser un autre tirage',
         'seal' => 'Gardé secret par SecretSanta.fr : vos données sont chiffrées et ne sont jamais partagées.',
         'solving' => 'Tirage en cours… Les e-mails partent dès qu\'il est terminé.',
+        'failed' => [
+            'no_solution' => 'Les exclusions que vous avez choisies ne permettent pas d\'attribuer une cible par participant.',
+            'limit' => 'Ce lien pour un tirage plus grand a déjà été utilisé ou n\'est pas valide. La limite habituelle de participant(e)s s\'applique.',
+            'error' => 'Une erreur interne est survenue. Veuillez réessayer plus tard.',
+        ],
         'success' => 'C\'est parti ! Chaque participant(e) reçoit son e-mail dans les minutes qui suivent.',
     ],
 ];
