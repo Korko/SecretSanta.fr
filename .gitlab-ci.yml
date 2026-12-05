@@ -1,3 +1,19 @@
+workflow:
+  # One pipeline per push: the MR pipeline when the branch has an open MR, the branch pipeline otherwise
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+  auto_cancel:
+    # A new push cancels the pipelines still running for older commits of the same branch
+    on_new_commit: interruptible
+
+# Every job can be cancelled (needed by auto_cancel above: only interruptible jobs are stopped)
+default:
+  interruptible: true
+
 stages:
   - test
 
@@ -33,16 +49,24 @@ php:
     - cp .env.example .env && php artisan key:generate
   script:
     - composer audit --abandoned=ignore
-    - composer test
+    # composer test, with test:unit run directly to write the JUnit report shown in MRs
+    - php artisan config:clear --ansi
+    - php artisan test --log-junit junit.xml
+    - composer test:lint
+    - composer test:types
+    - composer test:type-coverage
     # resources/js/langs is generated from lang/*.php: fail if it wasn't regenerated (it drifted before)
     - php artisan vue-i18n:generate --multi-locales
     - git diff --exit-code resources/js/langs || (echo "resources/js/langs is outdated, run php artisan vue-i18n:generate --multi-locales and commit" && exit 1)
   artifacts:
+    # Test results in the MR widget and the pipeline Tests tab, logs and screenshots to debug failures
+    reports:
+      junit: junit.xml
     paths:
       - storage/logs
       - tests/Browser/Screenshots
     expire_in: 7 days
-    when: on_failure
+    when: always
 
 # public/build is committed (no node in prod): fail if it doesn't match the sources
 assets:
@@ -88,10 +112,13 @@ e2e:
     - cp .env.example .env && php artisan key:generate
     - npm ci --cache .npm --prefer-offline --no-audit --no-fund
   script:
-    - vendor/bin/pest --testsuite=Browser
+    - vendor/bin/pest --testsuite=Browser --log-junit junit.xml
   artifacts:
+    # Test results in the MR widget and the pipeline Tests tab, logs and screenshots to debug failures
+    reports:
+      junit: junit.xml
     paths:
       - storage/logs
       - tests/Browser/Screenshots
     expire_in: 7 days
-    when: on_failure
+    when: always
