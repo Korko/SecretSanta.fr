@@ -19,7 +19,7 @@ final class ParticipantFactory extends Factory
     {
         return [
             'draw_id' => Draw::factory(),
-            'name' => fake()->name(),
+            'name' => fake()->unique()->name(),
             'email' => fake()->email(),
             'santa_id' => null,
         ];
