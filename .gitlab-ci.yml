@@ -80,7 +80,7 @@ php:
     when: on_failure
 
 # npm audit, and check that the assets build
-assets:
+npm:
   stage: test
   image: node:22
   cache:
