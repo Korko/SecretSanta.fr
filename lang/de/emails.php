@@ -35,6 +35,7 @@ return [
     'target_drawn.heading' => 'Nachricht an die Teilnehmer',
     'target_drawn.write' => 'Sie können Ihrem geheimen Weihnachtsmann schreiben! Hier geht es lang: :link',
     'target_drawn.report' => 'Diese E-Mail ist nicht für Sie bestimmt, oder Sie nehmen nicht teil? Melden Sie es der Organisation unten auf derselben Seite.',
+    'target_drawn.organizer_notice' => 'Sie sind der Organisator: Ihre Verwaltungslinks und -informationen finden Sie am Ende dieser E-Mail.',
     'target_drawn.as_organizer' => 'Als Organisator',
     'target_drawn.do_not_forward' => '(leiten Sie diese E-Mail nicht weiter, sie enthält Ihren Verwaltungslink):',
     'target_changed.heading' => 'Empfängerwechsel',

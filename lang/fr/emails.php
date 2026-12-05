@@ -35,6 +35,7 @@ return [
     'target_drawn.heading' => 'Message aux participants',
     'target_drawn.write' => 'Vous pouvez écrire à votre Père Noël Secret ! Ça se passe ici : :link',
     'target_drawn.report' => 'Cet email ne vous est pas destiné, ou vous ne participez pas ? Signalez-le à l\'organisateur en bas de cette même page.',
+    'target_drawn.organizer_notice' => 'Vous êtes l\'organisateur : vos liens et informations d\'administration se trouvent en bas de cet email.',
     'target_drawn.as_organizer' => 'En tant qu\'organisateur',
     'target_drawn.do_not_forward' => '(ne transférez pas cet email, il contient votre lien d\'administration) :',
     'target_changed.heading' => 'Changement de cible',
