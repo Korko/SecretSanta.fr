@@ -155,8 +155,8 @@ final class Draw extends Model
     public function organizerReceived(): bool
     {
         return $this->organizer_received_at !== null
-            || $this->mail?->delivery_status === DeliveryStatus::Received
-            || $this->organizer?->mail->delivery_status === DeliveryStatus::Received;
+            || $this->mail?->delivery_status === DeliveryStatus::Read
+            || $this->organizer?->mail->delivery_status === DeliveryStatus::Read;
     }
 
     // Addresses that reported the target email ("not me" / "not taking part") can't be used again in this draw,

@@ -33,6 +33,7 @@ return [
             'error' => 'Erreur',
             'delayed' => 'Retardé, nouvel essai en cours',
             'received' => 'Reçu',
+            'read' => 'Lu',
         ],
         'recent' => 'Vous ne pouvez pas relancer un même email trop rapidement',
         // Why it bounced, when the delivery report says (BounceReason)

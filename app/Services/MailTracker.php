@@ -31,7 +31,7 @@ final class MailTracker
         $mail = $this->getMailFromEmail($unseenMail);
 
         if ($this->isEmailReceived($unseenMail)) {
-            $mail->markAsReceived();
+            $mail->markAsRead();
         } elseif ($this->isDeliveryDelayed($unseenMail)) {
             $mail->markAsDelayed();
         } elseif ($this->isBounce($unseenMail)) {

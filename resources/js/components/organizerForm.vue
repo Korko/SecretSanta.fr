@@ -121,7 +121,7 @@
                 return this.finalCsvAvailable && (this.expired || !!this.targetsRevealedAt);
             },
             receivedCount() {
-                return Object.values(this.participants).filter(p => p.mail.delivery_status === 'received').length;
+                return Object.values(this.participants).filter(p => p.mail.delivery_status === 'read').length;
             },
             wroteCount() {
                 return Object.values(this.participants).filter(p => p.wrote_to_santa).length;
@@ -178,7 +178,7 @@
                         this.participants[key].mail.updated_at = data.updated_at;
                     }
                 }
-            }, () => this.refreshMails(), () => Object.values(this.participants).some(p => p.mail.delivery_status !== 'received'));
+            }, () => this.refreshMails(), () => Object.values(this.participants).some(p => p.mail.delivery_status !== 'read'));
         },
         methods: {
             // Missed or unpushed status changes (see follow()): only the mails, the rest has its own updates

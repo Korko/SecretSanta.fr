@@ -25,7 +25,8 @@ export default {
                     "sent": "Gesendet",
                     "error": "Fehler",
                     "delayed": "Verzögert, neuer Versuch läuft",
-                    "received": "Empfangen"
+                    "received": "Erhalten",
+                    "read": "Gelesen"
                 },
                 "recent": "Sie können dieselbe E-Mail nicht zu schnell erneut versenden",
                 "bounce": {
@@ -364,7 +365,7 @@ export default {
                 "caption": "Liste der Teilnehmer/innen",
                 "withdraw": "Entfernen",
                 "resend_failed": "Fehlgeschlagene E-Mails erneut senden ({count})",
-                "received_count": "{received}/{total} Teilnehmer haben den Empfang ihrer E-Mail bestätigt (Antwort, Seitenbesuch oder Empfangsbestätigung)",
+                "received_count": "{received}/{total} Teilnehmer haben ihre E-Mail gelesen (Antwort, Seitenbesuch oder Empfangsbestätigung)",
                 "wrote_count": "{wrote}/{total} Teilnehmer haben ihrem Wichtel geschrieben",
                 "wrote": "Hat dem Wichtel geschrieben",
                 "wrote_help": "Diese Person hat ihrem Wichtel über ihre Seite mindestens eine Nachricht geschickt"
@@ -477,9 +478,11 @@ export default {
                 "waiting": "Wartet",
                 "sent": "Gesendet",
                 "received": "Erhalten",
+                "read": "Gelesen",
                 "error": "Fehlgeschlagen",
                 "error_unknown": "Adresse prüfen",
-                "not_opened": "noch nicht geöffnet"
+                "not_received": "vom Server des Empfängers noch nicht bestätigt",
+                "not_read": "noch nicht gelesen"
             },
             "gift": {
                 "for": "Für:",
@@ -556,12 +559,12 @@ export default {
             },
             "organizer": {
                 "eyebrow": "Ihre Übersicht als Organisator",
-                "received": "hat die E-Mail erhalten | haben die E-Mail erhalten",
-                "received_label": "Erhaltene E-Mails",
-                "received_help": "Erhalten = eine Antwort, ein Besuch der Seite oder eine Empfangsbestätigung.",
+                "received": "hat die E-Mail gelesen | haben die E-Mail gelesen",
+                "received_label": "Gelesene E-Mails",
+                "received_help": "Erhalten = kein Fehler 15 Min. nach dem Versand. Gelesen = eine Antwort, ein Besuch der Seite oder eine Empfangsbestätigung.",
                 "tabs": "Ihre zwei Rollen",
                 "tab_organization": "Organisation",
-                "tab_organization_sub": "Die Auslosung verwalten: {received} / {total} E-Mails erhalten",
+                "tab_organization_sub": "Die Auslosung verwalten: {received} / {total} E-Mails gelesen",
                 "tab_participation": "Meine Teilnahme",
                 "tab_participation_sub": "Mein Ziel, meine Nachrichten, mein Secret Santa",
                 "todo": "Zu erledigen",

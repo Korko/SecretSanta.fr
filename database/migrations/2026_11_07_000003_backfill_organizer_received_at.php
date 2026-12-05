@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Enums\DeliveryStatus;
 use App\Models\Participant;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +21,7 @@ return new class extends Migration
                     AND participants.email = draws.organizer_email
                     AND mails.delivery_status = ?
             ) WHERE organizer_received_at IS NULL',
-            [Participant::class, DeliveryStatus::Received->value],
+            [Participant::class, 'received'],
         );
     }
 };

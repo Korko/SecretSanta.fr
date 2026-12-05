@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\DeliveryStatus;
 use App\Events\MailStatusUpdated;
+use App\Jobs\ParseBounces;
 use App\Models\Draw;
 use App\Models\Participant;
 use App\Notifications\DearSanta;
@@ -77,7 +78,7 @@ it('refuses a message to the santa longer than 2000 characters', function (): vo
     Notification::assertNotSentTo($participant->santa, DearSanta::class);
 });
 
-it('only tells a message sender whether it was sent, never whether it was read or bounced', function (DeliveryStatus $status): void {
+it('never tells a message sender whether it was read or bounced', function (DeliveryStatus $status): void {
     Notification::fake();
 
     $draw = Draw::factory()->hasParticipants(3)->create();
@@ -95,7 +96,32 @@ it('only tells a message sender whether it was sent, never whether it was read o
     $emails = ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->json('emails');
     expect(array_values($emails)[0]['mail'])->toMatchArray(['delivery_status' => 'sent'])
         ->not->toHaveKey('error_code');
-})->with([DeliveryStatus::Received, DeliveryStatus::Error, DeliveryStatus::Delayed]);
+})->with([DeliveryStatus::Read, DeliveryStatus::Error, DeliveryStatus::Delayed]);
+
+// Received is what the bounce job says of any mail after a while: a read one reads the same, but not sooner
+it('tells a message sender it was received, a read one only once it could have been called received', function (): void {
+    Notification::fake();
+
+    $draw = Draw::factory()->hasParticipants(3)->create();
+    $participant = $draw->participants->first();
+
+    ajaxPost(URL::signedRoute('dearSanta.contact', ['participant' => $participant]), [
+        'content' => 'test dearSanta mail content',
+    ])->assertSuccessful();
+
+    $mail = $participant->dearSantas()->firstOrFail()->mail;
+    $fetch = fn (): array => array_values(ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->json('emails'))[0]['mail'];
+
+    $mail->updateDeliveryStatus(DeliveryStatus::Received);
+    expect(new MailStatusUpdated($mail->fresh())->broadcastWhen())->toBeTrue()
+        ->and($fetch())->toMatchArray(['delivery_status' => 'received']);
+
+    $mail->updateDeliveryStatus(DeliveryStatus::Read);
+    expect($fetch())->toMatchArray(['delivery_status' => 'sent']);
+
+    $this->travel(ParseBounces::RECEIVED_AFTER_MINUTES)->minutes();
+    expect($fetch())->toMatchArray(['delivery_status' => 'received']);
+});
 
 it('leaves resending a message to the organizer', function (): void {
     expect(Route::has('dearSanta.resend'))->toBeFalse();
@@ -455,7 +481,7 @@ it('only tells a gift idea sender whether it was sent, not when it was read', fu
     ajaxPost($suggest, ['recipient' => $recipient->hash, 'content' => 'A mug'])->assertSuccessful();
 
     $mail = $sender->sentSuggestions()->firstOrFail()->mail;
-    $mail->markAsReceived();
+    $mail->markAsRead();
 
     expect(new MailStatusUpdated($mail->fresh())->broadcastWhen())->toBeFalse();
 
