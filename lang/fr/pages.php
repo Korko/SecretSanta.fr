@@ -107,6 +107,7 @@ return [
         'participants' => 'Les participant(e)s',
         'targets_secret' => 'Les cibles restent secrètes tant que vous ne les révélez pas.',
         'targets_shown' => 'Les cibles sont visibles : la liste a été révélée, ou l\'évènement est passé.',
+        'targets_hidden' => 'Les cibles sont masquées sur cet écran (elles restent considérées comme consultées).',
         'number' => 'Numéro',
         'email' => 'Adresse e-mail',
         'reception' => 'Réception',
