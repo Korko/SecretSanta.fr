@@ -17,6 +17,8 @@
 
 {!! __('emails.target_drawn.ask') !!}
 
+{!! __('emails.target_drawn.suggest') !!}
+
 {!! __(($organizer['samePage'] ?? false) ? 'emails.page_button_organizer' : 'emails.page_button') !!} : {!! $dearSantaLink !!}
 @unless($organizer)
 

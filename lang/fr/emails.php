@@ -63,6 +63,7 @@ return [
     'target_drawn.intro' => 'Voici le message qui accompagne votre tirage :',
     'target_drawn.ask_title' => 'Une question pour votre Secret Santa ?',
     'target_drawn.ask' => 'Une idée de cadeau, une taille, une allergie ? Depuis votre page, écrivez à la personne qui vous a tiré(e) au sort. Votre message lui arrive par e-mail, et vous ne saurez pas qui c\'est.',
+    'target_drawn.suggest' => 'Une idée cadeau pour quelqu\'un d\'autre ? Proposez-la depuis la même page : elle arrivera anonymement à son Secret Santa, sans que vous sachiez qui c\'est.',
     'target_drawn.write_button' => 'Écrire à mon Secret Santa',
     'organizer.eyebrow' => 'Vous organisez ce tirage',
     'organizer.title' => 'Votre tableau de bord',
