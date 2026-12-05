@@ -25,6 +25,8 @@ return [
         'button' => 'Me révéler les cibles',
         'done' => 'Cibles révélées à vous seul(e) le :date. Les participant(e)s voient seulement que vous les avez consultées.',
         'expired' => 'Évènement terminé : la cible de chaque participant(e) est maintenant visible.',
+        'show' => 'Réafficher les cibles',
+        'hide' => 'Masquer les cibles',
         'confirm' => [
             'title' => 'Vous révéler qui offre à qui ?',
             'body' => 'Vous seul(e) verrez la cible de chaque participant(e), utile en cas de souci de réception ou pour organiser d\'autres évènements. Les participant(e)s ne verront pas les cibles, mais leur page indiquera que vous les avez consultées. C\'est irréversible.',

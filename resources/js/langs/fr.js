@@ -110,8 +110,6 @@ export default {
                 "changed": "Vos e-mails arriveront désormais à **{email}**. Le nom de votre cible vient d'y être renvoyé.",
                 "wrong_code": "Ce code n'est pas le bon.",
                 "expired": "Ce code n'est plus valable, demandez-en un nouveau.",
-                "show": "Réafficher les cibles",
-                "hide": "Masquer les cibles",
                 "same": "C'est déjà votre adresse."
             },
             "withdraw": {
@@ -350,6 +348,8 @@ export default {
                 "button": "Me révéler les cibles",
                 "done": "Cibles révélées à vous seul(e) le {date}. Les participant(e)s voient seulement que vous les avez consultées.",
                 "expired": "Évènement terminé : la cible de chaque participant(e) est maintenant visible.",
+                "show": "Réafficher les cibles",
+                "hide": "Masquer les cibles",
                 "confirm": {
                     "title": "Vous révéler qui offre à qui ?",
                     "body": "Vous seul(e) verrez la cible de chaque participant(e), utile en cas de souci de réception ou pour organiser d'autres évènements. Les participant(e)s ne verront pas les cibles, mais leur page indiquera que vous les avez consultées. C'est irréversible.",
