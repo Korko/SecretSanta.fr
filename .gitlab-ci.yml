@@ -67,7 +67,6 @@ php:
     - !reference [.php84, before_script]
     - cp .env.example .env && php artisan key:generate
   script:
-    - composer audit --abandoned=ignore
     - composer test
     # resources/js/langs is generated from lang/*.php: fail if it wasn't regenerated (it drifted before)
     - php artisan vue-i18n:generate --multi-locales
@@ -79,8 +78,8 @@ php:
     expire_in: 7 days
     when: on_failure
 
-# npm audit, and check that the assets build
-npm:
+# check that the assets build
+assets:
   stage: test
   image: node:22
   cache:
@@ -90,11 +89,32 @@ npm:
         - package-lock.json
     paths:
       - .npm/
-  script:
+  before_script:
     - cp .env.example .env
     - npm ci --cache .npm --prefer-offline --no-audit --no-fund
-    - npm audit --omit=dev
+  script:
     - npm run build
+
+# npm audit
+audit:
+  stage: test
+  image: node:22
+  cache:
+    key:
+      prefix: lock
+      files:
+        - package-lock.json
+        - composer.lock
+    paths:
+      - .npm/
+      - .composer-cache/
+  before_script:
+    - !reference [.php84, before_script]
+    - cp .env.example .env
+    - npm ci --cache .npm --prefer-offline --no-audit --no-fund
+  script:
+    - composer audit --abandoned=ignore
+    - npm audit --omit=dev
 
 # Pest browser tests (form, CSV import, organizer panel, dearSanta) on public/build built from the sources
 e2e:
