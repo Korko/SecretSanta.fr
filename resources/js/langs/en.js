@@ -110,8 +110,6 @@ export default {
                 "changed": "Your emails will now go to **{email}**. Your target's name has just been sent there again.",
                 "wrong_code": "This code is not the right one.",
                 "expired": "This code is no longer valid, ask for a new one.",
-                "show": "Show targets",
-                "hide": "Hide targets",
                 "same": "This is already your address."
             },
             "withdraw": {
@@ -577,7 +575,6 @@ export default {
                 "participants": "The participants",
                 "targets_secret": "The targets stay secret as long as you do not reveal them.",
                 "targets_shown": "The targets are visible: the list was revealed, or the event is over.",
-                "targets_hidden": "Targets are hidden on this screen (they still count as viewed).",
                 "number": "Number",
                 "email": "Email address",
                 "reception": "Delivery",

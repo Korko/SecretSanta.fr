@@ -388,7 +388,7 @@
 
                 <fieldset id="k-step-1" class="k-fieldset">
                     <legend class="k-legend"><span class="sticker sticker--red sticker--40" aria-hidden="true">1</span>{{ $t('form.k.steps.one') }}</legend>
-                    <div v-if="participantOrganizer" class="kt-phead" aria-hidden="true">
+                    <div class="kt-phead" aria-hidden="true">
                         <span /><span>{{ $t('form.participant.name.label') }}</span><span>{{ $t('form.participant.email.label') }}</span><span>{{ $t('form.participant.exclusions.label') }}</span><span />
                     </div>
 
@@ -451,10 +451,6 @@
                                 <span id="org-hint" class="org-check__aide">{{ $t('form.k.participate.help') }}</span>
                             </span>
                         </label>
-                    </div>
-
-                    <div v-if="!participantOrganizer" class="kt-phead kt-phead--apres-orga" aria-hidden="true">
-                        <span /><span>{{ $t('form.participant.name.label') }}</span><span>{{ $t('form.participant.email.label') }}</span><span>{{ $t('form.participant.exclusions.label') }}</span><span />
                     </div>
 
                     <transition-group tag="div" name="fade" class="k-lignes" id="participants">

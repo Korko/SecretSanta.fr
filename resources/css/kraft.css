@@ -222,7 +222,6 @@
     .k-fieldset { @apply m-0 flex min-w-0 flex-col gap-3.5 border-0 p-0; }
     .k-legend { @apply m-0 mb-[18px] flex items-center gap-3.5 p-0 font-happy text-[28px] font-normal text-encre; }
     .kt-phead { @apply grid gap-3 px-3 text-[13px] font-bold uppercase tracking-[0.06em] text-brun-gris; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr) 44px; }
-    .kt-phead--apres-orga { @apply mt-5; }
     .participant { @apply grid items-start gap-3 rounded-[18px] bg-[#FBF1E8] px-3 py-2.5; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr) 44px; }
     .participant > .kt-num { @apply mt-[9px]; }
     .participant__entete { @apply contents; }
@@ -231,11 +230,8 @@
     .participant__retirer { @apply grid h-11 w-11 cursor-pointer place-items-center rounded-xl border-0 bg-transparent text-[#8A715E] hover:bg-kraft/40 disabled:cursor-not-allowed disabled:opacity-35; }
     .participant--orga { @apply bg-transparent p-0; }
     .orga-bloc { @apply flex flex-col gap-3 rounded-[18px] border-2 border-[#EAD7C4] bg-white px-3 pb-4 pt-3.5; }
-    .orga-bloc__titre { @apply ml-1 text-[13px] font-bold uppercase tracking-[0.06em] text-[#A62729]; }
-    .orga-bloc__titre--bureau { @apply ml-14; }
+    .orga-bloc__titre { @apply ml-14 text-[13px] font-bold uppercase tracking-[0.06em] text-[#A62729]; }
     .orga-bloc__champs { @apply grid gap-3; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .orga-bloc__champs .participant__champ { @apply flex flex-col gap-1.5; }
-    .orga-bloc__champs .participant__champ > label { @apply not-sr-only px-1 text-[13px] font-bold uppercase tracking-[0.06em] text-brun-gris; }
     .k-lignes { @apply flex flex-col gap-3; }
     .org-check { @apply ml-14 flex cursor-pointer items-start gap-3.5 pt-0.5; }
     .org-box { @apply m-0 grid h-7 w-7 shrink-0 cursor-pointer appearance-none place-items-center rounded-[7px] border-2 border-encre bg-white; }
