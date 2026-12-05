@@ -119,7 +119,7 @@ return [
     'menu' => [
         'rename' => 'Rename',
         'resend' => 'Send the email again',
-        'resent' => 'Email sent again',
+        'resent' => 'Email sent again to {name}',
         'remove' => 'Remove from the draw',
     ],
     'fix' => [

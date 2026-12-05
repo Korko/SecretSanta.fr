@@ -129,8 +129,11 @@ Le code source est disponible sur :link',
         'warning' => 'Attention, l\'import de ces données supprimera les participant(e)s déjà renseignés.',
         'cancel' => 'Annuler',
         'import' => 'Importer',
-        'importError' => 'Une erreur est survenue lors de l\'import.',
-        'importSuccess' => 'L\'import a été effectué avec succès.',
+        'importError' => [
+            'title' => 'Import impossible',
+            'body' => 'Le fichier n\'a pas pu être importé. Vérifiez son format, puis réessayez.',
+        ],
+        'importSuccess' => 'Liste importée',
         'analyzing' => 'Chargement en cours...',
     ],
 
@@ -163,8 +166,14 @@ via SecretSanta.fr',
         'alt' => 'PayPal, le réflexe sécurité pour payer en ligne',
     ],
 
-    'internalError' => 'Erreur interne',
     'k' => [
+        // Why the draw failed (DrawTracking::REASON_*), shown by randomForm.vue
+        'failed' => [
+            'title' => 'Le tirage n\'a pas pu se faire',
+            'no_solution' => 'Aucun tirage ne respecte toutes les exclusions. Retirez-en quelques-unes, puis relancez le tirage.',
+            'limit' => 'Le tirage a pris trop de temps avec autant de participant(e)s et d\'exclusions. Retirez quelques exclusions, puis relancez le tirage.',
+            'error' => 'Une erreur est survenue de notre côté. Vos participant(e)s sont toujours là : relancez le tirage dans quelques minutes.',
+        ],
         'stepsNav' => 'Aller à une étape du formulaire',
         'stepsShort' => [
             'one' => 'Participants',

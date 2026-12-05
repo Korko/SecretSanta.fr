@@ -196,7 +196,7 @@ final class DearSantaController extends Controller
         $draw->notify(new ParticipantWithdrew($name));
 
         return response()->json([
-            'message' => trans('dearsanta.withdraw.done'),
+            'message' => trans('dearsanta.withdraw.done', ['organizer' => $draw->organizer_name]),
         ]);
     }
 

@@ -2,7 +2,6 @@ export default {
     "en": {
         "common": {
             "internal": "An error occurred",
-            "success": "Success",
             "copy_failed": "Could not copy: copy {text} by hand",
             "copied": "Copied to clipboard",
             "fetcher": {
@@ -42,6 +41,28 @@ export default {
             "confirm": {
                 "type": "To confirm, type “{word}”",
                 "cancel": "Cancel"
+            },
+            "notify": {
+                "noted": "Got it",
+                "home": "Back to the home page",
+                "close": "Close",
+                "fix": "Fix it",
+                "understood": "Understood",
+                "enter_code": "Enter the code",
+                "fixed_organizer": "Address fixed",
+                "resent_organizer": "Email sent again",
+                "code_sent": "Code sent",
+                "email_changed": "Address changed",
+                "idea_sent": "Your idea is on its way",
+                "withdrawn": "You no longer take part",
+                "deleted": "Data deleted",
+                "edited": "Changes saved",
+                "link_used": "This link was already used",
+                "good_to_know": "Good to know",
+                "error": {
+                    "title": "That didn't work",
+                    "body": "Something went wrong on our side. Please try again in a few minutes."
+                }
             }
         },
         "dearsanta": {
@@ -84,15 +105,15 @@ export default {
                 "send_code": "Get a code",
                 "code": "Code sent to {email}:",
                 "confirm": "Confirm",
-                "code_sent": "A code has just been sent to {email}. Type it here to confirm the change.",
-                "changed": "Your emails will now go to {email}. Your target's name has just been sent there again.",
+                "code_sent": "A code has just been sent to **{email}**. Type it here to confirm the change.",
+                "changed": "Your emails will now go to **{email}**. Your target's name has just been sent there again.",
                 "wrong_code": "This code is not the right one.",
                 "expired": "This code is no longer valid, ask for a new one.",
                 "same": "This is already your address."
             },
             "withdraw": {
                 "button": "I no longer want to take part",
-                "done": "You no longer take part in this event. Your secret santa got a new target and the organizer has been told.",
+                "done": "Your Secret Santa got a new target and **{organizer}**, who organizes the event, has been told. This page will no longer work.",
                 "confirm": {
                     "title": "Withdraw from the event?",
                     "body": "You will leave the draw: your secret santa will get a new target, {organizer} will be told by email and this page will stop working. Only {organizer} will be able to bring you back. If this email was not meant for you or you never asked to take part, use the report instead.",
@@ -217,8 +238,11 @@ export default {
                 "warning": "Warning, importing this data will remove the participants already entered.",
                 "cancel": "Cancel",
                 "import": "Import",
-                "importError": "An error occurred during the import.",
-                "importSuccess": "The import was successful.",
+                "importError": {
+                    "title": "Import failed",
+                    "body": "The file could not be imported. Check its format, then try again."
+                },
+                "importSuccess": "List imported",
                 "analyzing": "Loading..."
             },
             "mail": {
@@ -244,8 +268,13 @@ export default {
             "paypal": {
                 "alt": "PayPal, the safer way to pay online"
             },
-            "internalError": "Internal error",
             "k": {
+                "failed": {
+                    "title": "The draw could not be made",
+                    "no_solution": "No draw fits all the exclusions. Remove a few of them, then run the draw again.",
+                    "limit": "The draw took too long with that many participants and exclusions. Remove a few exclusions, then run the draw again.",
+                    "error": "Something went wrong on our side. Your participants are still here: run the draw again in a few minutes."
+                },
                 "stepsNav": "Go to a step of the form",
                 "stepsShort": {
                     "one": "Participants",
@@ -302,7 +331,7 @@ export default {
                 "location": "Location (optional)",
                 "locationPlaceholder": "E.g. at Grandma's",
                 "budget": "Budget per gift, in € (optional)",
-                "saved": "Saved"
+                "saved": "Event day details saved"
             },
             "date": {
                 "label": "Event date",
@@ -357,7 +386,7 @@ export default {
                 "cancel": "Cancel",
                 "done": "{name} takes part again"
             },
-            "deleted": "All data has been deleted",
+            "deleted": "All the event's data has been deleted.",
             "download": {
                 "button": "Download the summary",
                 "button-tooltip": {
@@ -407,7 +436,7 @@ export default {
                 "multi": "Change several participants at once",
                 "validate": "Confirm ({add} added, {remove} removed)",
                 "cancel": "Discard changes",
-                "done": "Changes saved, the participants concerned have been notified.",
+                "done": "The participants concerned have been notified by email.",
                 "confirm_add": {
                     "title": "Add {name} to the event?",
                     "body": "{name} will receive their target by email, and another person will change target (they will be notified). {name} will have no exclusions. This action cannot be undone."
@@ -551,7 +580,7 @@ export default {
             "menu": {
                 "rename": "Rename",
                 "resend": "Send the email again",
-                "resent": "Email sent again",
+                "resent": "Email sent again to {name}",
                 "remove": "Remove from the draw"
             },
             "fix": {

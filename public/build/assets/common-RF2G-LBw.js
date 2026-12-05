@@ -1,1 +1,0 @@
-import{t as e}from"./alertify-_-gVHMLT.js";window.global&&window.global.alert&&e.alert(window.global.alert);

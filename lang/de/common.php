@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 return [
     'internal' => 'Ein Fehler ist aufgetreten',
-    'success' => 'Erfolg',
 
     'copy_failed' => 'Kopieren nicht möglich: Kopieren Sie :text von Hand',
     'copied' => 'In die Zwischenablage kopiert',
@@ -51,5 +50,28 @@ return [
     'confirm' => [
         'type' => 'Zur Bestätigung „{word}“ eingeben',
         'cancel' => 'Abbrechen',
+    ],
+    // Die Popups (partials/notify.js): ein Titel, der sagt, was passiert ist, ein Etikett, das sagt, was es tut
+    'notify' => [
+        'noted' => 'Alles klar',
+        'home' => 'Zurück zur Startseite',
+        'close' => 'Schließen',
+        'fix' => 'Korrigieren',
+        'understood' => 'Verstanden',
+        'enter_code' => 'Code eingeben',
+        'fixed_organizer' => 'Adresse korrigiert',
+        'resent_organizer' => 'E-Mail erneut gesendet',
+        'code_sent' => 'Code gesendet',
+        'email_changed' => 'Adresse geändert',
+        'idea_sent' => 'Ihre Idee ist unterwegs',
+        'withdrawn' => 'Sie nehmen nicht mehr teil',
+        'deleted' => 'Daten gelöscht',
+        'edited' => 'Änderungen gespeichert',
+        'link_used' => 'Dieser Link wurde schon verwendet',
+        'good_to_know' => 'Gut zu wissen',
+        'error' => [
+            'title' => 'Das hat nicht geklappt',
+            'body' => 'Bei uns ist ein Fehler aufgetreten. Versuchen Sie es in ein paar Minuten erneut.',
+        ],
     ],
 ];

@@ -3,7 +3,7 @@
 
     import { required } from '@vuelidate/validators'
 
-    import alertify from '../partials/alertify.js';
+    import { success, info, toast, failed } from '../partials/notify.js';
     import fetch from '../partials/fetch.js';
     import { follow } from '../partials/echo.js';
 
@@ -170,7 +170,7 @@
                     .then(data => {
                         this.pendingEmail = data.pendingEmail;
                         this.emailCode = '';
-                        alertify.confirmAlert(data.message);
+                        info({ title: this.$t('common.notify.code_sent'), body: data.message, ok: this.$t('common.notify.enter_code'), focus: () => document.getElementById('emailCode') });
                     })
                     .catch(this.alertError);
             },
@@ -182,7 +182,7 @@
                         this.newEmail = '';
                         this.emailCode = '';
                         this.showEmailChange = false;
-                        alertify.confirmAlert(data.message);
+                        success({ title: this.$t('common.notify.email_changed'), body: data.message, ok: this.$t('common.notify.noted') });
                     })
                     .catch(this.alertError);
             },
@@ -192,7 +192,7 @@
                     .then(data => {
                         this.suggestions = { ...this.suggestions, [data.suggestion.mail.id]: data.suggestion };
                         this.suggestion = { recipient: '', content: '' };
-                        alertify.confirmAlert(data.message);
+                        toast(this.$t('common.notify.idea_sent'));
                     })
                     .catch(this.alertError);
             },
@@ -209,11 +209,16 @@
             },
             withdraw() {
                 return fetch(this.routes.withdrawUrl, 'POST')
-                    .then(data => alertify.confirmAlert(data.message, () => window.location.pathname = '/'))
+                    .then(data => success({ title: this.$t('common.notify.withdrawn'), body: data.message, ok: this.$t('common.notify.home') }))
+                    .then(() => window.location.pathname = '/')
                     .catch(this.alertError);
             },
             alertError(error) {
-                alertify.errorAlert(Object.values(error.errors || {})[0]?.[0] || error.message);
+                // The field the error is about, when the page shows it: "Corriger" leads there
+                const ids = { email: 'newEmail', code: 'emailCode', recipient: 'suggestionRecipient' };
+                const key = Object.keys(error.errors || {})[0];
+                const field = key ? document.getElementById(ids[key] || key) : null;
+                failed(this, Object.values(error.errors || {})[0]?.[0] || (error instanceof Error ? null : error.message), field);
             },
             resend_target() {
                 this.targetDearSantaLastUpdate = new Date().getTime();

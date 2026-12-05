@@ -4,6 +4,6 @@ declare(strict_types=1);
 
 return [
     'sent' => 'Sent successfully!',
-    'fixedOrganizer' => 'Address fixed, remember to check your emails!',
-    'resentOrganizer' => 'Email sent again, remember to check your emails!',
+    'fixedOrganizer' => 'A new email has just been sent to **:email**. Remember to check your emails, spam folder included.',
+    'resentOrganizer' => 'A new email has just been sent to **:email**. Remember to check your emails, spam folder included.',
 ];
