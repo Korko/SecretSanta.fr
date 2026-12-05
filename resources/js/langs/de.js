@@ -110,6 +110,8 @@ export default {
                 "changed": "Ihre E-Mails gehen ab jetzt an **{email}**. Der Name Ihres Empfängers wurde gerade dorthin erneut gesendet.",
                 "wrong_code": "Dieser Code ist nicht richtig.",
                 "expired": "Dieser Code ist nicht mehr gültig, fordern Sie einen neuen an.",
+                "show": "Empfänger wieder anzeigen",
+                "hide": "Empfänger ausblenden",
                 "same": "Das ist bereits Ihre Adresse."
             },
             "withdraw": {
@@ -575,6 +577,7 @@ export default {
                 "participants": "Die Teilnehmer",
                 "targets_secret": "Die Ziele bleiben geheim, solange Sie sie nicht aufdecken.",
                 "targets_shown": "Die Ziele sind sichtbar: Die Liste wurde aufgedeckt oder die Veranstaltung ist vorbei.",
+                "targets_hidden": "Die Empfänger sind auf diesem Bildschirm ausgeblendet (sie gelten weiterhin als eingesehen).",
                 "number": "Nummer",
                 "email": "E-Mail-Adresse",
                 "reception": "Zustellung",

@@ -55,6 +55,8 @@
                 changeNameUrls: this.data.changeNameUrls,
                 targetsRevealedAt: this.data.targetsRevealedAt,
                 targets: this.data.targets,
+                // Purely visual: the targets stay revealed server-side, only this screen hides them
+                targetsHidden: this.readTargetsHidden(),
                 validations: {
                     email: {
                         required,
@@ -76,6 +78,9 @@
             };
         },
         computed: {
+            shownTargets() {
+                return this.targetsHidden ? null : this.targets;
+            },
             // Adding or removing someone changes a random santa's target: the later, the more likely they already bought a gift
             changeWarning() {
                 // Calendar days, so a draw made yesterday evening reads "yesterday" this morning
@@ -181,6 +186,21 @@
             }, () => this.refreshMails(), () => Object.values(this.participants).some(p => p.mail.delivery_status !== 'read'));
         },
         methods: {
+            readTargetsHidden() {
+                try {
+                    return localStorage.getItem('ss-hide-targets-' + this.data.draw) === '1';
+                } catch (e) {
+                    return false;
+                }
+            },
+            toggleTargets() {
+                this.targetsHidden = !this.targetsHidden;
+                try {
+                    localStorage.setItem('ss-hide-targets-' + this.data.draw, this.targetsHidden ? '1' : '0');
+                } catch (e) {
+                    // Private browsing: shown again next time
+                }
+            },
             // Missed or unpushed status changes (see follow()): only the mails, the rest has its own updates
             refreshMails() {
                 return fetch(this.routes.fetchStateUrl).then(data => {
@@ -552,7 +572,7 @@
                             <button v-if="canEdit" type="button" class="pg-btn participant-add" :disabled="atLimit" @click="addParticipant"><icon name="plus" :size="16" />{{ $t('organizer.edit.add') }}</button>
                         </div>
                         <p v-if="atLimit && canEdit" class="k-alerte participants-max" role="status">{{ $t('validation.custom.randomform.participants.max', { max: maxParticipants, email: contact }) }}</p>
-                        <p class="pg-small">{{ targets ? $t('pages.organizer.targets_shown') : $t('pages.organizer.targets_secret') }}</p>
+                        <p class="pg-small">{{ targetsHidden && targets ? $t('pages.organizer.targets_hidden') : targets ? $t('pages.organizer.targets_shown') : $t('pages.organizer.targets_secret') }}</p>
 
                         <!-- From 900 px: a table; below, the same rows as cards -->
                         <table class="pg-table">
@@ -574,7 +594,7 @@
                                     <td class="pg-td-email">{{ p.email }}</td>
                                     <td><status :mail="p.mail" :report="p.report" detailed /></td>
                                     <td class="target">
-                                        <template v-if="targets">{{ targets[p.hash] }}</template>
+                                        <template v-if="shownTargets">{{ shownTargets[p.hash] }}</template>
                                         <span v-else class="pg-secret"><icon name="lock" :size="15" />{{ $t('pages.organizer.secret') }}</span>
                                     </td>
                                     <td class="pg-td-menu"><actions-menu :label="$t('pages.organizer.actions_for', { name: p.name })" :items="rowActions(p)" /></td>
@@ -596,7 +616,7 @@
                                 <span class="pg-sub">
                                     <status :mail="p.mail" :report="p.report" />
                                     <span>{{ p.email }}</span>
-                                    <span v-if="targets">→ {{ targets[p.hash] }}</span>
+                                    <span v-if="shownTargets">→ {{ shownTargets[p.hash] }}</span>
                                 </span>
                             </li>
                             <li v-for="(p, i) in pendingAdd" :key="'new' + i" class="pending-add">
@@ -663,6 +683,9 @@
                         </template>
                         <p v-else-if="targetsRevealedAt" class="pg-small">{{ $t('organizer.reveal.done', { date: new Date(targetsRevealedAt).toLocaleString($i18n.locale) }) }}</p>
                         <p v-else class="pg-small">{{ $t('organizer.reveal.expired') }}</p>
+                        <button v-if="targets" type="button" class="pg-btn pg-self-start targets-toggle" :aria-pressed="targetsHidden ? 'true' : 'false'" @click="toggleTargets">
+                            <icon :name="targetsHidden ? 'eye' : 'eyeOff'" :size="16" />{{ targetsHidden ? $t('organizer.reveal.show') : $t('organizer.reveal.hide') }}
+                        </button>
                     </section>
 
                     <section class="pg-card pg-card--side pg-card--danger purge">

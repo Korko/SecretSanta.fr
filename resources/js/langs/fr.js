@@ -110,6 +110,8 @@ export default {
                 "changed": "Vos e-mails arriveront désormais à **{email}**. Le nom de votre cible vient d'y être renvoyé.",
                 "wrong_code": "Ce code n'est pas le bon.",
                 "expired": "Ce code n'est plus valable, demandez-en un nouveau.",
+                "show": "Réafficher les cibles",
+                "hide": "Masquer les cibles",
                 "same": "C'est déjà votre adresse."
             },
             "withdraw": {
@@ -575,6 +577,7 @@ export default {
                 "participants": "Les participant(e)s",
                 "targets_secret": "Les cibles restent secrètes tant que vous ne les révélez pas.",
                 "targets_shown": "Les cibles sont visibles : la liste a été révélée, ou l'évènement est passé.",
+                "targets_hidden": "Les cibles sont masquées sur cet écran (elles restent considérées comme consultées).",
                 "number": "Numéro",
                 "email": "Adresse e-mail",
                 "reception": "Réception",
