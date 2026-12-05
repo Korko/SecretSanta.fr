@@ -110,8 +110,6 @@ export default {
                 "changed": "Vos e-mails arriveront désormais à **{email}**. Le nom de votre cible vient d'y être renvoyé.",
                 "wrong_code": "Ce code n'est pas le bon.",
                 "expired": "Ce code n'est plus valable, demandez-en un nouveau.",
-                "show": "Réafficher les cibles",
-                "hide": "Masquer les cibles",
                 "same": "C'est déjà votre adresse."
             },
             "withdraw": {
@@ -320,11 +318,6 @@ export default {
                 "newDraw": "Organiser un autre tirage",
                 "seal": "Gardé secret par SecretSanta.fr : vos données sont chiffrées et ne sont jamais partagées.",
                 "solving": "Tirage en cours… Les e-mails partent dès qu'il est terminé.",
-                "failed": {
-                    "no_solution": "Les exclusions que vous avez choisies ne permettent pas d'attribuer une cible par participant.",
-                    "limit": "Ce lien pour un tirage plus grand a déjà été utilisé ou n'est pas valide. La limite habituelle de participant(e)s s'applique.",
-                    "error": "Une erreur interne est survenue. Veuillez réessayer plus tard."
-                },
                 "success": "C'est parti ! Chaque participant(e) reçoit son e-mail dans les minutes qui suivent."
             }
         },
@@ -350,6 +343,8 @@ export default {
                 "button": "Me révéler les cibles",
                 "done": "Cibles révélées à vous seul(e) le {date}. Les participant(e)s voient seulement que vous les avez consultées.",
                 "expired": "Évènement terminé : la cible de chaque participant(e) est maintenant visible.",
+                "show": "Réafficher les cibles",
+                "hide": "Masquer les cibles",
                 "confirm": {
                     "title": "Vous révéler qui offre à qui ?",
                     "body": "Vous seul(e) verrez la cible de chaque participant(e), utile en cas de souci de réception ou pour organiser d'autres évènements. Les participant(e)s ne verront pas les cibles, mais leur page indiquera que vous les avez consultées. C'est irréversible.",

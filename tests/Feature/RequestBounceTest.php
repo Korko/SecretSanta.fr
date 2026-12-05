@@ -254,6 +254,7 @@ it('marks sent mails received once a successful check ran long enough after them
     foreach ([$old, $recent, $read] as $participant) {
         $participant->mail->updateDeliveryStatus(DeliveryStatus::Sent);
     }
+
     $read->mail->markAsRead();
 
     $this->travel(10)->minutes();

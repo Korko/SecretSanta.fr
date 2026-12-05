@@ -549,7 +549,8 @@ test('the organizer taking part whose target email was received is backfilled as
         $draw->update(['organizer_email' => $organizer->email]);
     }
 
-    $organizer->mail->markAsRead();
+    // Before the read status existed, a target email opened by its recipient was only marked as received
+    $organizer->mail->updateDeliveryStatus(DeliveryStatus::Received);
 
     // The backfill only concerns draws written before DrawEncrypter, when a fixed IV per draw made equal emails
     // give equal ciphertexts: store them in that legacy format

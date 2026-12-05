@@ -107,6 +107,7 @@ return [
         'participants' => 'The participants',
         'targets_secret' => 'The targets stay secret as long as you do not reveal them.',
         'targets_shown' => 'The targets are visible: the list was revealed, or the event is over.',
+        'targets_hidden' => 'Targets are hidden on this screen (they still count as viewed).',
         'number' => 'Number',
         'email' => 'Email address',
         'reception' => 'Delivery',

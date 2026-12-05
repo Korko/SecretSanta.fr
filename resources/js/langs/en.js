@@ -110,8 +110,6 @@ export default {
                 "changed": "Your emails will now go to **{email}**. Your target's name has just been sent there again.",
                 "wrong_code": "This code is not the right one.",
                 "expired": "This code is no longer valid, ask for a new one.",
-                "show": "Show targets",
-                "hide": "Hide targets",
                 "same": "This is already your address."
             },
             "withdraw": {
@@ -320,11 +318,6 @@ export default {
                 "newDraw": "Organize another draw",
                 "seal": "Kept secret by SecretSanta.fr: your data is encrypted and never shared.",
                 "solving": "Drawing in progress… Emails go out as soon as it is done.",
-                "failed": {
-                    "no_solution": "The exclusions you chose make it impossible to assign a target to every participant.",
-                    "limit": "This link for a bigger draw has already been used or is not valid. The usual participants limit applies.",
-                    "error": "An internal error occurred. Please try again later."
-                },
                 "success": "Here we go! Every participant gets their email within the next few minutes."
             }
         },
@@ -350,6 +343,8 @@ export default {
                 "button": "Reveal targets to me",
                 "done": "Targets revealed to you only on {date}. Participants only see that you viewed them.",
                 "expired": "The event is over: every participant's target is now visible.",
+                "show": "Show targets",
+                "hide": "Hide targets",
                 "confirm": {
                     "title": "Reveal who gives to whom, to you only?",
                     "body": "Only you will see each participant's target, useful in case of delivery issues or to organize other events. Participants won't see the targets, but their page will show that you viewed them. This is irreversible.",

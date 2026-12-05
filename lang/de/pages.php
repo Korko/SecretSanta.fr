@@ -107,6 +107,7 @@ return [
         'participants' => 'Die Teilnehmer',
         'targets_secret' => 'Die Ziele bleiben geheim, solange Sie sie nicht aufdecken.',
         'targets_shown' => 'Die Ziele sind sichtbar: Die Liste wurde aufgedeckt oder die Veranstaltung ist vorbei.',
+        'targets_hidden' => 'Die Empfänger sind auf diesem Bildschirm ausgeblendet (sie gelten weiterhin als eingesehen).',
         'number' => 'Nummer',
         'email' => 'E-Mail-Adresse',
         'reception' => 'Zustellung',

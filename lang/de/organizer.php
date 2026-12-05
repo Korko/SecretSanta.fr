@@ -25,6 +25,8 @@ return [
         'button' => 'Empfänger nur mir anzeigen',
         'done' => 'Empfänger am :date nur Ihnen angezeigt. Die Teilnehmer sehen nur, dass Sie die Liste eingesehen haben.',
         'expired' => 'Die Veranstaltung ist vorbei: der Empfänger jedes Teilnehmers ist jetzt sichtbar.',
+        'show' => 'Empfänger wieder anzeigen',
+        'hide' => 'Empfänger ausblenden',
         'confirm' => [
             'title' => 'Nur Ihnen anzeigen, wer wen beschenkt?',
             'body' => 'Nur Sie sehen den Empfänger jedes Teilnehmers, nützlich bei Zustellproblemen oder für weitere Veranstaltungen. Die Teilnehmer sehen die Empfänger nicht, aber ihre Seite zeigt, dass Sie die Liste eingesehen haben. Das ist unwiderruflich.',

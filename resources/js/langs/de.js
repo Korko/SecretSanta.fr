@@ -110,8 +110,6 @@ export default {
                 "changed": "Ihre E-Mails gehen ab jetzt an **{email}**. Der Name Ihres Empfängers wurde gerade dorthin erneut gesendet.",
                 "wrong_code": "Dieser Code ist nicht richtig.",
                 "expired": "Dieser Code ist nicht mehr gültig, fordern Sie einen neuen an.",
-                "show": "Empfänger wieder anzeigen",
-                "hide": "Empfänger ausblenden",
                 "same": "Das ist bereits Ihre Adresse."
             },
             "withdraw": {
@@ -320,11 +318,6 @@ export default {
                 "newDraw": "Eine weitere Ziehung organisieren",
                 "seal": "Geheim gehalten von SecretSanta.fr: Ihre Daten sind verschlüsselt und werden nie weitergegeben.",
                 "solving": "Auslosung läuft… Die E-Mails werden verschickt, sobald sie abgeschlossen ist.",
-                "failed": {
-                    "no_solution": "Die von Ihnen gewählten Ausschlüsse erlauben es nicht, jedem Teilnehmer ein Ziel zuzuweisen.",
-                    "limit": "Dieser Link für eine größere Auslosung wurde bereits verwendet oder ist ungültig. Es gilt die übliche Teilnehmergrenze.",
-                    "error": "Es ist ein interner Fehler aufgetreten. Bitte versuchen Sie es später noch einmal."
-                },
                 "success": "Los geht's! Alle Teilnehmer erhalten ihre E-Mail in den folgenden Minuten."
             }
         },
@@ -350,6 +343,8 @@ export default {
                 "button": "Empfänger nur mir anzeigen",
                 "done": "Empfänger am {date} nur Ihnen angezeigt. Die Teilnehmer sehen nur, dass Sie die Liste eingesehen haben.",
                 "expired": "Die Veranstaltung ist vorbei: der Empfänger jedes Teilnehmers ist jetzt sichtbar.",
+                "show": "Empfänger wieder anzeigen",
+                "hide": "Empfänger ausblenden",
                 "confirm": {
                     "title": "Nur Ihnen anzeigen, wer wen beschenkt?",
                     "body": "Nur Sie sehen den Empfänger jedes Teilnehmers, nützlich bei Zustellproblemen oder für weitere Veranstaltungen. Die Teilnehmer sehen die Empfänger nicht, aber ihre Seite zeigt, dass Sie die Liste eingesehen haben. Das ist unwiderruflich.",
