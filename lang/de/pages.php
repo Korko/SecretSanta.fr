@@ -10,9 +10,11 @@ return [
         'waiting' => 'Wartet',
         'sent' => 'Gesendet',
         'received' => 'Erhalten',
+        'read' => 'Gelesen',
         'error' => 'Fehlgeschlagen',
         'error_unknown' => 'Adresse prüfen',
-        'not_opened' => 'noch nicht geöffnet',
+        'not_received' => 'vom Server des Empfängers noch nicht bestätigt',
+        'not_read' => 'noch nicht gelesen',
     ],
     'gift' => [
         'for' => 'Für:',
@@ -89,12 +91,12 @@ return [
     ],
     'organizer' => [
         'eyebrow' => 'Ihre Übersicht als Organisator',
-        'received' => 'hat die E-Mail erhalten | haben die E-Mail erhalten',
-        'received_label' => 'Erhaltene E-Mails',
-        'received_help' => 'Erhalten = eine Antwort, ein Besuch der Seite oder eine Empfangsbestätigung.',
+        'received' => 'hat die E-Mail gelesen | haben die E-Mail gelesen',
+        'received_label' => 'Gelesene E-Mails',
+        'received_help' => 'Erhalten = kein Fehler 15 Min. nach dem Versand. Gelesen = eine Antwort, ein Besuch der Seite oder eine Empfangsbestätigung.',
         'tabs' => 'Ihre zwei Rollen',
         'tab_organization' => 'Organisation',
-        'tab_organization_sub' => 'Die Auslosung verwalten: {received} / {total} E-Mails erhalten',
+        'tab_organization_sub' => 'Die Auslosung verwalten: {received} / {total} E-Mails gelesen',
         'tab_participation' => 'Meine Teilnahme',
         'tab_participation_sub' => 'Mein Ziel, meine Nachrichten, mein Secret Santa',
         'todo' => 'Zu erledigen',
@@ -119,7 +121,7 @@ return [
     'menu' => [
         'rename' => 'Umbenennen',
         'resend' => 'E-Mail erneut senden',
-        'resent' => 'E-Mail erneut gesendet',
+        'resent' => 'E-Mail erneut an {name} gesendet',
         'remove' => 'Aus der Ziehung entfernen',
     ],
     'fix' => [

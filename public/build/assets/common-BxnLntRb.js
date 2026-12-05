@@ -1,0 +1,1 @@
+import{r as e}from"./notify-D_1XZqvG.js";window.global&&window.global.alert&&e({title:window.global.alertTitle,body:window.global.alert,ok:window.global.alertOk});

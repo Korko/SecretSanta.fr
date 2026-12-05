@@ -2,7 +2,7 @@
 
     import fetch from '../partials/fetch.js';
 
-    import alertify from '../partials/alertify.js';
+    import { failed } from '../partials/notify.js';
 
     export default {
         props: {
@@ -108,9 +108,9 @@
 
                             // The server's own message (validation...); a network failure or an HTML error page
                             // rejects with a JS Error whose message ("Failed to fetch", "Unexpected token <") means nothing to users
-                            alertify.errorAlert(response && response.message && !(response instanceof Error)
-                                ? response.message
-                                : this.$t('form.internalError'));
+                            // The field to fix, once showErrors() marked it
+                            this.$nextTick(() => failed(this, response && response.message && !(response instanceof Error) ? response.message : null,
+                                response && response.errors ? this.$el.querySelector('.is-invalid') : null));
 
                             this.$emit('error');
                         });

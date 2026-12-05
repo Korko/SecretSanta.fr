@@ -1,5 +1,40 @@
 stages:
+  - prepare
   - test
+  - publish
+
+# public/build is committed (no node in prod) but only the CI writes it: MRs leave it alone (strip-build) and
+# each merge rebuilds and commits it (publish-build), so it never makes MRs conflict.
+# Pushing needs CI_PUSH_TOKEN: a project access token (role Maintainer, scope write_repository), set as a
+# masked CI/CD variable. Its user must be allowed to push to the protected release branches.
+.git-push:
+  before_script:
+    - git config user.name "SecretSanta CI"
+    - git config user.email "ci@secretsanta.fr"
+    - git remote set-url origin "https://oauth2:${CI_PUSH_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+
+# In a MR, put public/build back as on the target branch: the build is the CI's job, after the merge
+strip-build:
+  stage: prepare
+  image: alpine/git
+  rules:
+    # Not for MRs from forks: their branch can't be pushed to
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_PROJECT_ID == $CI_PROJECT_ID && $CI_PUSH_TOKEN
+  before_script:
+    - !reference [.git-push, before_script]
+  script:
+    - git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"
+    - git checkout -B "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" "origin/$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"
+    - BASE=$(git merge-base HEAD "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME")
+    - |
+      if git diff --quiet "$BASE" HEAD -- public/build; then
+        echo "public/build untouched"
+      else
+        git rm -rq --ignore-unmatch public/build
+        git checkout "$BASE" -- public/build
+        git commit -m "Drop public/build changes: the CI builds it after the merge"
+        git push origin "HEAD:$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"
+      fi
 
 # PHP 8.4 like prod, from Ondřej Surý's repository (packages.sury.org, which replaced his Launchpad PPA), and
 # Composer. The repository key is in the repository: nothing to download before trusting it (DEB.SURY.ORG
@@ -32,7 +67,6 @@ php:
     - !reference [.php84, before_script]
     - cp .env.example .env && php artisan key:generate
   script:
-    - composer audit --abandoned=ignore
     - composer test
     # resources/js/langs is generated from lang/*.php: fail if it wasn't regenerated (it drifted before)
     - php artisan vue-i18n:generate --multi-locales
@@ -44,7 +78,7 @@ php:
     expire_in: 7 days
     when: on_failure
 
-# public/build is committed (no node in prod): fail if it doesn't match the sources
+# check that the assets build
 assets:
   stage: test
   image: node:22
@@ -55,15 +89,29 @@ assets:
         - package-lock.json
     paths:
       - .npm/
-  script:
+  before_script:
     - cp .env.example .env
     - npm ci --cache .npm --prefer-offline --no-audit --no-fund
-    - npm audit --omit=dev
+  script:
     - npm run build
-    - git status --porcelain public/build
-    - test -z "$(git status --porcelain public/build)" || (echo "public/build is outdated, run npm run build and commit" && exit 1)
 
-# Pest browser tests (form, CSV import, organizer panel, dearSanta) on the committed public/build
+# Known vulnerabilities in the locked dependencies: informative, a new advisory must not block MRs.
+# Both read only the lock files: no install needed.
+audit-composer:
+  stage: test
+  image: composer:2
+  allow_failure: true
+  script:
+    - composer audit --locked --abandoned=ignore
+
+audit-npm:
+  stage: test
+  image: node:22
+  allow_failure: true
+  script:
+    - npm audit --omit=dev
+
+# Pest browser tests (form, CSV import, organizer panel, dearSanta) on public/build built from the sources
 e2e:
   stage: test
   # Ships node and chromium with its system deps; keep the tag in sync with playwright in package-lock.json
@@ -88,6 +136,8 @@ e2e:
     - cp .env.example .env && php artisan key:generate
     - npm ci --cache .npm --prefer-offline --no-audit --no-fund
   script:
+    # Built for this job only, never committed from here
+    - npm run build
     - vendor/bin/pest --testsuite=Browser
   artifacts:
     paths:
@@ -95,3 +145,39 @@ e2e:
       - tests/Browser/Screenshots
     expire_in: 7 days
     when: on_failure
+
+# After a merge (push on the default or a release branch), build public/build and commit it
+publish-build:
+  stage: publish
+  image: node:22
+  rules:
+    # Its own commit triggers no pipeline ([skip ci]), and there would be nothing to rebuild anyway
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_PUSH_TOKEN && ($CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_COMMIT_BRANCH =~ /^\d+\.\d+\.x$/)
+  resource_group: publish-build-$CI_COMMIT_BRANCH
+  cache:
+    key:
+      prefix: npm
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+    policy: pull
+  before_script:
+    - !reference [.git-push, before_script]
+  script:
+    - cp .env.example .env
+    - npm ci --cache .npm --prefer-offline --no-audit --no-fund
+    - npm run build
+    - git add -A public/build
+    - |
+      if git diff --cached --quiet; then
+        echo "public/build already up to date"
+      else
+        git commit -m "Build public/build for ${CI_COMMIT_SHORT_SHA} [skip ci]"
+        git fetch origin "$CI_COMMIT_BRANCH"
+        if [ "$(git rev-parse "origin/$CI_COMMIT_BRANCH")" != "$CI_COMMIT_SHA" ]; then
+          echo "$CI_COMMIT_BRANCH moved on: its own pipeline will build"
+        else
+          git push origin "HEAD:$CI_COMMIT_BRANCH"
+        fi
+      fi

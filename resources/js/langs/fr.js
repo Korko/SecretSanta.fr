@@ -2,7 +2,6 @@ export default {
     "fr": {
         "common": {
             "internal": "Une erreur est survenue",
-            "success": "Succès",
             "copy_failed": "Copie impossible : copiez {text} à la main",
             "copied": "Copié dans le presse papier",
             "fetcher": {
@@ -26,7 +25,8 @@ export default {
                     "sent": "Envoyé",
                     "error": "Erreur",
                     "delayed": "Retardé, nouvel essai en cours",
-                    "received": "Reçu"
+                    "received": "Reçu",
+                    "read": "Lu"
                 },
                 "recent": "Vous ne pouvez pas relancer un même email trop rapidement",
                 "bounce": {
@@ -42,6 +42,28 @@ export default {
             "confirm": {
                 "type": "Pour confirmer, tapez « {word} »",
                 "cancel": "Annuler"
+            },
+            "notify": {
+                "noted": "C'est noté",
+                "home": "Revenir à l'accueil",
+                "close": "Fermer",
+                "fix": "Corriger",
+                "understood": "Compris",
+                "enter_code": "Saisir le code",
+                "fixed_organizer": "Adresse corrigée",
+                "resent_organizer": "E-mail renvoyé",
+                "code_sent": "Code envoyé",
+                "email_changed": "Adresse modifiée",
+                "idea_sent": "Votre idée est partie",
+                "withdrawn": "Vous ne participez plus",
+                "deleted": "Données supprimées",
+                "edited": "Modifications enregistrées",
+                "link_used": "Ce lien a déjà servi",
+                "good_to_know": "Bon à savoir",
+                "error": {
+                    "title": "Ça n'a pas marché",
+                    "body": "Une erreur est survenue de notre côté. Réessayez dans quelques minutes."
+                }
             }
         },
         "dearsanta": {
@@ -84,15 +106,15 @@ export default {
                 "send_code": "Recevoir un code",
                 "code": "Code reçu à {email} :",
                 "confirm": "Confirmer",
-                "code_sent": "Un code vient d'être envoyé à {email}. Saisissez-le ici pour confirmer le changement.",
-                "changed": "Vos emails arriveront désormais à {email}. Le nom de votre cible vient d'y être renvoyé.",
+                "code_sent": "Un code vient d'être envoyé à **{email}**. Saisissez-le ici pour confirmer le changement.",
+                "changed": "Vos e-mails arriveront désormais à **{email}**. Le nom de votre cible vient d'y être renvoyé.",
                 "wrong_code": "Ce code n'est pas le bon.",
                 "expired": "Ce code n'est plus valable, demandez-en un nouveau.",
                 "same": "C'est déjà votre adresse."
             },
             "withdraw": {
                 "button": "Je ne veux plus participer",
-                "done": "Vous ne participez plus à cet évènement. Votre père/mère noël secret a reçu une nouvelle cible et l'organisateur/organisatrice a été prévenu(e).",
+                "done": "Votre Secret Santa a reçu une nouvelle cible et **{organizer}**, qui organise, a été prévenu(e). Cette page ne fonctionnera plus.",
                 "confirm": {
                     "title": "Se désister de l'évènement ?",
                     "body": "Vous quitterez le tirage au sort : votre père/mère noël secret recevra une nouvelle cible, {organizer} sera prévenu(e) par email et cette page ne fonctionnera plus. Seul(e) {organizer} pourra vous réintégrer. Si cet email ne vous était pas destiné ou que vous n'avez jamais demandé à participer, utilisez plutôt le signalement.",
@@ -217,8 +239,11 @@ export default {
                 "warning": "Attention, l'import de ces données supprimera les participant(e)s déjà renseignés.",
                 "cancel": "Annuler",
                 "import": "Importer",
-                "importError": "Une erreur est survenue lors de l'import.",
-                "importSuccess": "L'import a été effectué avec succès.",
+                "importError": {
+                    "title": "Import impossible",
+                    "body": "Le fichier n'a pas pu être importé. Vérifiez son format, puis réessayez."
+                },
+                "importSuccess": "Liste importée",
                 "analyzing": "Chargement en cours..."
             },
             "mail": {
@@ -244,8 +269,13 @@ export default {
             "paypal": {
                 "alt": "PayPal, le réflexe sécurité pour payer en ligne"
             },
-            "internalError": "Erreur interne",
             "k": {
+                "failed": {
+                    "title": "Le tirage n'a pas pu se faire",
+                    "no_solution": "Aucun tirage ne respecte toutes les exclusions. Retirez-en quelques-unes, puis relancez le tirage.",
+                    "limit": "Le tirage a pris trop de temps avec autant de participant(e)s et d'exclusions. Retirez quelques exclusions, puis relancez le tirage.",
+                    "error": "Une erreur est survenue de notre côté. Vos participant(e)s sont toujours là : relancez le tirage dans quelques minutes."
+                },
                 "stepsNav": "Aller à une étape du formulaire",
                 "stepsShort": {
                     "one": "Participants",
@@ -287,6 +317,12 @@ export default {
                 "restart": "Recommencer",
                 "newDraw": "Organiser un autre tirage",
                 "seal": "Gardé secret par SecretSanta.fr : vos données sont chiffrées et ne sont jamais partagées.",
+                "solving": "Tirage en cours… Les e-mails partent dès qu'il est terminé.",
+                "failed": {
+                    "no_solution": "Les exclusions que vous avez choisies ne permettent pas d'attribuer une cible par participant.",
+                    "limit": "Ce lien pour un tirage plus grand a déjà été utilisé ou n'est pas valide. La limite habituelle de participant(e)s s'applique.",
+                    "error": "Une erreur interne est survenue. Veuillez réessayer plus tard."
+                },
                 "success": "C'est parti ! Chaque participant(e) reçoit son e-mail dans les minutes qui suivent."
             }
         },
@@ -302,7 +338,7 @@ export default {
                 "location": "Lieu (facultatif)",
                 "locationPlaceholder": "Par exemple : chez Mamie",
                 "budget": "Budget par cadeau, en € (facultatif)",
-                "saved": "Enregistré"
+                "saved": "Infos du jour J enregistrées"
             },
             "date": {
                 "label": "Date de l'évènement",
@@ -329,7 +365,7 @@ export default {
                 "caption": "Liste des participant(e)s",
                 "withdraw": "Retirer",
                 "resend_failed": "Renvoyer les emails en échec ({count})",
-                "received_count": "{received}/{total} participant(e)s ont bien reçu leur email (réponse, visite de leur page ou accusé de réception)",
+                "received_count": "{received}/{total} participant(e)s ont lu leur email (réponse, visite de leur page ou accusé de réception)",
                 "wrote_count": "{wrote}/{total} participant(e)s ont écrit à leur Père Noël secret",
                 "wrote": "A écrit à son Père Noël",
                 "wrote_help": "Cette personne a envoyé au moins un message à son Père Noël secret depuis sa page"
@@ -357,7 +393,7 @@ export default {
                 "cancel": "Annuler",
                 "done": "{name} participe de nouveau"
             },
-            "deleted": "Toutes les données ont été supprimées",
+            "deleted": "Toutes les données de l'évènement ont été supprimées.",
             "download": {
                 "button": "Télécharger le récapitulatif",
                 "button-tooltip": {
@@ -407,7 +443,7 @@ export default {
                 "multi": "Modifier plusieurs participant(e)s à la fois",
                 "validate": "Valider ({add} ajout(s), {remove} retrait(s))",
                 "cancel": "Abandonner les modifications",
-                "done": "Modifications enregistrées, les participant(e)s concerné(e)s ont été prévenu(e)s.",
+                "done": "Les participant(e)s concerné(e)s ont été prévenu(e)s par e-mail.",
                 "confirm_add": {
                     "title": "Ajouter {name} à l'évènement ?",
                     "body": "{name} recevra sa cible par email, et une autre personne changera de cible (elle sera prévenue). {name} n'aura aucune exclusion. Cette action ne peut être annulée."
@@ -442,9 +478,11 @@ export default {
                 "waiting": "En attente",
                 "sent": "Envoyé",
                 "received": "Reçu",
+                "read": "Lu",
                 "error": "En échec",
                 "error_unknown": "Adresse à vérifier",
-                "not_opened": "pas encore ouvert"
+                "not_received": "pas encore confirmé par le serveur du destinataire",
+                "not_read": "pas encore lu"
             },
             "gift": {
                 "for": "Pour :",
@@ -521,12 +559,12 @@ export default {
             },
             "organizer": {
                 "eyebrow": "Votre tableau de bord d'organisateur·rice",
-                "received": "a bien reçu son e-mail | ont bien reçu leur e-mail",
-                "received_label": "E-mails bien reçus",
-                "received_help": "Reçu = une réponse, une visite de sa page ou un accusé de réception.",
+                "received": "a lu son e-mail | ont lu leur e-mail",
+                "received_label": "E-mails lus",
+                "received_help": "Reçu = aucune erreur 15 min après l'envoi. Lu = une réponse, une visite de sa page ou un accusé de réception.",
                 "tabs": "Vos deux rôles",
                 "tab_organization": "Organisation",
-                "tab_organization_sub": "Gérer le tirage : {received} / {total} e-mails reçus",
+                "tab_organization_sub": "Gérer le tirage : {received} / {total} e-mails lus",
                 "tab_participation": "Ma participation",
                 "tab_participation_sub": "Ma cible, mes messages, mon Secret Santa",
                 "todo": "À traiter",
@@ -551,7 +589,7 @@ export default {
             "menu": {
                 "rename": "Renommer",
                 "resend": "Renvoyer l'e-mail",
-                "resent": "E-mail renvoyé",
+                "resent": "E-mail renvoyé à {name}",
                 "remove": "Retirer du tirage"
             },
             "fix": {

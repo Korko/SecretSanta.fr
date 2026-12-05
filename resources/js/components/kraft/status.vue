@@ -1,7 +1,7 @@
 <script>
     import Icon from './icon.vue';
 
-    // An email's delivery, as a pill: received (green), on its way (kraft), failed (red, with the reason below),
+    // An email's delivery, as a pill: read or received (green), on its way (kraft), failed (red, with the reason below),
     // reported as the wrong recipient or not taking part (gold)
     export default {
         components: { Icon },
@@ -16,7 +16,7 @@
                 if (this.report) {
                     return 'warn';
                 }
-                return { received: 'ok', error: 'err' }[this.mail.delivery_status] || 'wait';
+                return { read: 'ok', received: 'ok', error: 'err' }[this.mail.delivery_status] || 'wait';
             },
             icon() {
                 return { ok: 'check', err: 'warning', warn: 'flag', wait: 'clock' }[this.kind];
@@ -26,7 +26,7 @@
                     return this.$t('organizer.report.' + this.report);
                 }
                 const status = this.mail.delivery_status;
-                return this.$t(['created', 'sending'].includes(status) ? 'pages.status.waiting' : 'pages.status.' + ({ received: 'received', error: 'error' }[status] || 'sent'));
+                return this.$t(['created', 'sending'].includes(status) ? 'pages.status.waiting' : 'pages.status.' + ({ read: 'read', received: 'received', error: 'error' }[status] || 'sent'));
             },
             detail() {
                 if (!this.detailed) {
@@ -38,7 +38,7 @@
                 if (this.mail.delivery_status === 'error') {
                     return this.mail.bounce_reason ? this.$t('common.email.bounce.' + this.mail.bounce_reason) : this.$t('pages.status.error_unknown');
                 }
-                return this.mail.delivery_status === 'sent' ? this.$t('pages.status.not_opened') : null;
+                return { sent: this.$t('pages.status.not_received'), received: this.$t('pages.status.not_read') }[this.mail.delivery_status] || null;
             },
         },
     };

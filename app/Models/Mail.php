@@ -57,7 +57,7 @@ final class Mail extends Model
     // Not over a reception: a retried job whose first attempt got through after all, the recipient having opened their page since
     public function markAsSending(): void
     {
-        $this->transition(DeliveryStatus::Sending, except: [DeliveryStatus::Received]);
+        $this->transition(DeliveryStatus::Sending, except: [DeliveryStatus::Read]);
     }
 
     // Only the attempt still under way: a reception or a bounce written meanwhile stays
@@ -72,16 +72,22 @@ final class Mail extends Model
         $this->updateDeliveryStatus(DeliveryStatus::Error);
     }
 
-    // Only news for a mail on its way: a later delay report neither cancels a reception nor an actual bounce
+    // Only news for a mail on its way: a later delay report neither cancels a reading nor an actual bounce
     public function markAsDelayed(): void
     {
-        $this->transition(DeliveryStatus::Delayed, except: [DeliveryStatus::Received, DeliveryStatus::Error]);
+        $this->transition(DeliveryStatus::Delayed, except: [DeliveryStatus::Read, DeliveryStatus::Error]);
+    }
+
+    // Only a sent mail no one reported anything about: a bounce or a reading written meanwhile stays
+    public function markAsReceived(): void
+    {
+        $this->transition(DeliveryStatus::Received, only: [DeliveryStatus::Sent]);
     }
 
     // Already confirmed (a participant reloading their page, the organizer opening the panel): no write, no broadcast
-    public function markAsReceived(): void
+    public function markAsRead(): void
     {
-        $this->transition(DeliveryStatus::Received, except: [DeliveryStatus::Received]);
+        $this->transition(DeliveryStatus::Read, except: [DeliveryStatus::Read]);
     }
 
     // Nothing new (the same bounce reported twice, a mail created again as is): no write, no broadcast

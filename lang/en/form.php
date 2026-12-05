@@ -125,8 +125,11 @@ The source code is available on :link',
         'warning' => 'Warning, importing this data will remove the participants already entered.',
         'cancel' => 'Cancel',
         'import' => 'Import',
-        'importError' => 'An error occurred during the import.',
-        'importSuccess' => 'The import was successful.',
+        'importError' => [
+            'title' => 'Import failed',
+            'body' => 'The file could not be imported. Check its format, then try again.',
+        ],
+        'importSuccess' => 'List imported',
         'analyzing' => 'Loading...',
     ],
 
@@ -159,8 +162,14 @@ via SecretSanta',
         'alt' => 'PayPal, the safer way to pay online',
     ],
 
-    'internalError' => 'Internal error',
     'k' => [
+        // Why the draw failed (DrawTracking::REASON_*), shown by randomForm.vue
+        'failed' => [
+            'title' => 'The draw could not be made',
+            'no_solution' => 'No draw fits all the exclusions. Remove a few of them, then run the draw again.',
+            'limit' => 'The draw took too long with that many participants and exclusions. Remove a few exclusions, then run the draw again.',
+            'error' => 'Something went wrong on our side. Your participants are still here: run the draw again in a few minutes.',
+        ],
         'stepsNav' => 'Go to a step of the form',
         'stepsShort' => [
             'one' => 'Participants',
@@ -202,6 +211,12 @@ via SecretSanta',
         'restart' => 'Start over',
         'newDraw' => 'Organize another draw',
         'seal' => 'Kept secret by SecretSanta.fr: your data is encrypted and never shared.',
+        'solving' => 'Drawing in progress… Emails go out as soon as it is done.',
+        'failed' => [
+            'no_solution' => 'The exclusions you chose make it impossible to assign a target to every participant.',
+            'limit' => 'This link for a bigger draw has already been used or is not valid. The usual participants limit applies.',
+            'error' => 'An internal error occurred. Please try again later.',
+        ],
         'success' => 'Here we go! Every participant gets their email within the next few minutes.',
     ],
 ];

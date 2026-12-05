@@ -67,7 +67,7 @@ test('a participating organizer whose email was received cannot be fixed', funct
     $draw = createServiceDraw(generateParticipants(3));
     $organizer = $draw->participants->first();
     $draw->update(['organizer_name' => $organizer->name, 'organizer_email' => $organizer->email]);
-    $organizer->mail->updateDeliveryStatus(DeliveryStatus::Received);
+    $organizer->mail->updateDeliveryStatus(DeliveryStatus::Read);
     $this->travel(10)->minutes();
 
     fixOrganizer($draw->fresh(), $organizer->email.'x')->assertStatus(422)->assertJsonValidationErrors('email');
@@ -95,7 +95,7 @@ test('an organizer whose recap was confirmed received cannot be fixed either', f
     $draw = createServiceDraw(generateParticipants(3));
     $draw->update(['organizer_name' => 'Orga', 'organizer_email' => 'orga@exampel.com']);
     // A read receipt or an auto-reply on the recap's tracked return path
-    $draw->recapMail()->markAsReceived();
+    $draw->recapMail()->markAsRead();
     $this->travel(10)->minutes();
 
     fixOrganizer($draw->fresh(), 'orga@example.com')->assertStatus(422)->assertJsonValidationErrors('email');
@@ -109,7 +109,7 @@ test('an organizer who received their email can have it sent again to the same a
     ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->assertSuccessful();
     $this->travel(10)->minutes();
 
-    fixOrganizer($draw, 'orga@example.com')->assertSuccessful()->assertJsonPath('message', trans('message.resentOrganizer'));
+    fixOrganizer($draw, 'orga@example.com')->assertSuccessful()->assertJsonPath('message', trans('message.resentOrganizer', ['email' => 'orga@example.com']));
     Notification::assertSentToTimes($draw, OrganizerRecap::class, 1);
     // Nothing changed: no warning to the address
     Notification::assertSentOnDemandTimes(OrganizerEmailChanged::class, 0);
@@ -125,10 +125,10 @@ test('a participating organizer who received their email gets their target email
     $draw = createServiceDraw(generateParticipants(3));
     $organizer = $draw->participants->first();
     $draw->update(['organizer_name' => $organizer->name, 'organizer_email' => $organizer->email]);
-    $organizer->mail->updateDeliveryStatus(DeliveryStatus::Received);
+    $organizer->mail->updateDeliveryStatus(DeliveryStatus::Read);
     $this->travel(10)->minutes();
 
-    fixOrganizer($draw->fresh(), $organizer->email)->assertSuccessful()->assertJsonPath('message', trans('message.resentOrganizer'));
+    fixOrganizer($draw->fresh(), $organizer->email)->assertSuccessful()->assertJsonPath('message', trans('message.resentOrganizer', ['email' => $organizer->email]));
     // Once at the draw, once now. With the recap inside, like at the draw: no separate one
     Notification::assertSentToTimes($organizer, TargetDrawn::class, 2);
     Notification::assertSentTo($organizer, TargetDrawn::class, fn (TargetDrawn $notification): bool => $notification->toMail($organizer)->data()['organizer'] !== null);
@@ -145,7 +145,7 @@ test('a participating organizer fixing their address gets their target email the
     $mistyped = $organizer->email;
     $this->travel(10)->minutes();
 
-    fixOrganizer($draw->fresh(), $mistyped.'x')->assertSuccessful()->assertJsonPath('message', trans('message.fixedOrganizer'));
+    fixOrganizer($draw->fresh(), $mistyped.'x')->assertSuccessful()->assertJsonPath('message', trans('message.fixedOrganizer', ['email' => $mistyped.'x']));
 
     expect($organizer->fresh()->email)->toBe($mistyped.'x')
         ->and($draw->fresh()->organizer_email)->toBe($mistyped.'x');
@@ -160,7 +160,7 @@ test('sending the email again keeps the received address locked', function (): v
     Notification::fake();
     $draw = createOrganizedDraw('orga@example.com');
     // Only the recap's read receipt proves the address works, and sending it again resets its status
-    $draw->recapMail()->markAsReceived();
+    $draw->recapMail()->markAsRead();
     $this->travel(10)->minutes();
 
     fixOrganizer($draw->fresh(), 'orga@example.com')->assertSuccessful();
@@ -175,13 +175,13 @@ test('an unconfirmed address entered again as is is sent again, without the chan
     $draw = createOrganizedDraw('orga@exampel.com');
     $this->travel(10)->minutes();
 
-    fixOrganizer($draw, 'orga@exampel.com')->assertSuccessful()->assertJsonPath('message', trans('message.resentOrganizer'));
+    fixOrganizer($draw, 'orga@exampel.com')->assertSuccessful()->assertJsonPath('message', trans('message.resentOrganizer', ['email' => 'orga@exampel.com']));
     Notification::assertSentToTimes($draw, OrganizerRecap::class, 1);
     Notification::assertSentOnDemandTimes(OrganizerEmailChanged::class, 0);
 
     // Not a proof of reception: the address can still be fixed afterwards
     $this->travel(10)->minutes();
-    fixOrganizer($draw, 'orga@example.com')->assertSuccessful()->assertJsonPath('message', trans('message.fixedOrganizer'));
+    fixOrganizer($draw, 'orga@example.com')->assertSuccessful()->assertJsonPath('message', trans('message.fixedOrganizer', ['email' => 'orga@example.com']));
     expect($draw->fresh()->organizer_email)->toBe('orga@example.com');
 });
 

@@ -38,15 +38,21 @@ it('picks the language from the domain', function (string $host, string $lang): 
     ['localhost', 'fr'],
 ]);
 
-it('translates the 404 page', function (string $lang, string $back): void {
+it('translates the 404 page', function (string $lang, string $title): void {
     App::setLocale($lang);
 
-    $this->view('errors.404')->assertSee($back);
+    $this->view('errors.404')->assertSee($title, false);
 })->with([
-    ['fr', 'Revenir sur la page d'],
-    ['en', 'Back to the home page'],
-    ['de', 'Zurück zur Startseite'],
+    ['fr', 'Oups, cette page n&#039;existe pas'],
+    ['en', 'Oops, this page does not exist'],
+    ['de', 'Ups, diese Seite existiert nicht'],
 ]);
+
+it('answers an unknown page with the 404 status and its title', function (): void {
+    $this->get('/cette-page-n-existe-pas')
+        ->assertNotFound()
+        ->assertSee('<title>'.e(__('404.title')).'</title>', false);
+});
 
 it('sends the security headers', function (): void {
     $this->get('/')

@@ -5,9 +5,9 @@
 
     import { download } from '../partials/helpers.js';
 
-    import { dateFromNow, ymd, escapeHtml } from '../partials/helpers.js';
+    import { dateFromNow, ymd } from '../partials/helpers.js';
 
-    import alertify from '../partials/alertify.js';
+    import { success, toast, failed } from '../partials/notify.js';
     import fetch from '../partials/fetch.js';
     import { follow } from '../partials/echo.js';
 
@@ -121,7 +121,7 @@
                 return this.finalCsvAvailable && (this.expired || !!this.targetsRevealedAt);
             },
             receivedCount() {
-                return Object.values(this.participants).filter(p => p.mail.delivery_status === 'received').length;
+                return Object.values(this.participants).filter(p => p.mail.delivery_status === 'read').length;
             },
             wroteCount() {
                 return Object.values(this.participants).filter(p => p.wrote_to_santa).length;
@@ -178,7 +178,7 @@
                         this.participants[key].mail.updated_at = data.updated_at;
                     }
                 }
-            }, () => this.refreshMails(), () => Object.values(this.participants).some(p => p.mail.delivery_status !== 'received'));
+            }, () => this.refreshMails(), () => Object.values(this.participants).some(p => p.mail.delivery_status !== 'read'));
         },
         methods: {
             // Missed or unpushed status changes (see follow()): only the mails, the rest has its own updates
@@ -204,7 +204,8 @@
             },
             purge() {
                 return fetch(this.routes.deleteUrl, 'DELETE')
-                    .then(data => alertify.confirmAlert(data.message, () => window.location.pathname = '/'));
+                    .then(data => success({ title: this.$t('common.notify.deleted'), body: data.message, ok: this.$t('common.notify.home') }))
+                    .then(() => window.location.pathname = '/');
             },
             renameParticipant(k) {
                 const oldName = this.participants[k].name;
@@ -217,8 +218,11 @@
                     name = name.trim();
                     if (name && name !== oldName) {
                         this.updateName(k, name)
-                            .then(() => alertify.success(this.$t('organizer.rename.done', { name: escapeHtml(name) })))
-                            .catch(error => alertify.errorAlert(escapeHtml(error.errors?.name?.[0] || error.message)));
+                            .then(() => toast(this.$t('organizer.rename.done', { name })))
+                            // "Corriger": the same window again, to fix the name
+                            .catch(error => error.errors?.name
+                                ? failed(this, error.errors.name[0], true).then(() => this.renameParticipant(k))
+                                : failed(this, error instanceof Error ? null : error.message));
                     }
                 }, () => {});
             },
@@ -229,9 +233,10 @@
                     body: this.$t('pages.fix.body'),
                     fields: [{ name: 'email', label: this.$t('organizer.list.email'), type: 'email', value: this.participants[k].email, required: true, autocomplete: 'email' }],
                     ok: this.$t('pages.fix.ok')
-                }).then(({ email }) => this.updateEmail(k, email.trim()).catch(error => {
-                    alertify.errorAlert(escapeHtml(error.errors?.email?.[0] || error.message));
-                }), () => {});
+                }).then(({ email }) => this.updateEmail(k, email.trim()).catch(error => error.errors?.email
+                    // "Corriger": the same window again, with the address to fix
+                    ? failed(this, error.errors.email[0], true).then(() => this.fixEmail(k))
+                    : failed(this, error instanceof Error ? null : error.message)), () => {});
             },
             updateName(k, name) {
                 const oldName = this.participants[k].name;
@@ -283,10 +288,12 @@
                     }));
                 }
                 return Promise.all(requests)
-                    .then(() => alertify.success(this.$t('organizer.eventDetails.saved'), 3))
+                    .then(() => toast(this.$t('organizer.eventDetails.saved')))
                     .catch(error => {
                         this.day = { date: this.expirationDateShort, location: this.location, budget: this.budget };
-                        alertify.errorAlert(escapeHtml(Object.values(error.errors || {})[0]?.[0] || error.message));
+                        const key = Object.keys(error.errors || {})[0];
+                        const field = key ? document.getElementById({ location: 'event_location', budget: 'event_budget' }[key] || key) : null;
+                        failed(this, Object.values(error.errors || {})[0]?.[0] || (error instanceof Error ? null : error.message), field);
                         this.checkEnded(error).catch(() => {});
                     });
             },
@@ -371,14 +378,14 @@
                 return fetch(this.routes.changeParticipantsUrl, 'POST', data)
                     .then(data => {
                         this.refreshParticipants(data);
-                        alertify.confirmAlert(this.$t('organizer.edit.done'));
+                        success({ title: this.$t('common.notify.edited'), body: this.$t('organizer.edit.done'), ok: this.$t('common.notify.noted') });
                     })
                     .catch(error => {
                         // No santa can take the removed person's place without breaking an exclusion: the organizer may force it
                         if (error.errors?.exclusions && !force) {
                             return this.confirmForce(error).then(() => this.submitChanges(remove, add, true), () => Promise.reject(error));
                         }
-                        alertify.errorAlert(escapeHtml(Object.values(error.errors || {})[0]?.[0] || error.message));
+                        failed(this, Object.values(error.errors || {})[0]?.[0] || (error instanceof Error ? null : error.message));
                         return this.checkEnded(error);
                     });
             },
@@ -425,14 +432,14 @@
                 return fetch(this.routes.restoreUrl, 'POST', { participant: participant.hash, email, ...(force ? { force: 1 } : {}) })
                     .then(data => {
                         this.refreshParticipants(data);
-                        alertify.success(this.$t('organizer.withdrawn.done', { name: escapeHtml(participant.name) }));
+                        toast(this.$t('organizer.withdrawn.done', { name: participant.name }));
                     })
                     .catch(error => {
                         // Their exclusions leave no place for them: the organizer may force it, as for a removal
                         if (error.errors?.exclusions && !force) {
                             return this.confirmForce(error).then(() => this.restore(participant, email, true), () => {});
                         }
-                        alertify.errorAlert(escapeHtml(Object.values(error.errors || {})[0]?.[0] || error.message));
+                        failed(this, Object.values(error.errors || {})[0]?.[0] || (error instanceof Error ? null : error.message));
                         return this.checkEnded(error).catch(() => {});
                     });
             },
@@ -442,7 +449,7 @@
                 return [
                     { label: this.$t('pages.menu.rename'), icon: 'pen', class: 'participant-rename', disabled: this.expired, action: () => this.renameParticipant(p.k) },
                     { label: this.$t('pages.fix.button'), icon: 'mail', class: 'participant-fix', disabled: this.expired, action: () => this.fixEmail(p.k) },
-                    { label: this.$t('pages.menu.resend'), icon: 'send', class: 'participant-resend', disabled: this.expired, action: () => this.updateEmail(p.k, p.email).then(() => alertify.success(this.$t('pages.menu.resent'), 3), () => {}) },
+                    { label: this.$t('pages.menu.resend'), icon: 'send', class: 'participant-resend', disabled: this.expired, action: () => this.updateEmail(p.k, p.email).then(() => toast(this.$t('pages.menu.resent', { name: p.name })), () => {}) },
                     { label: this.$t(pending ? 'organizer.edit.undo' : 'pages.menu.remove'), icon: pending ? 'undo' : 'close', danger: !pending, class: 'participant-remove', disabled: !this.canEdit, action: () => this.confirmWithdrawal(p.k) },
                 ];
             },

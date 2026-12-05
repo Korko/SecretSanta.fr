@@ -1,7 +1,7 @@
 <script>
     import useVuelidate from '@vuelidate/core';
 
-    import alertify from '../partials/alertify.js';
+    import { error as errorPopup, toast } from '../partials/notify.js';
 
     import { required, minLength, maxLength, email, requiredIf } from '@vuelidate/validators';
 
@@ -195,7 +195,7 @@
                     encoding,
                     error: () => {
                         this.importing = false;
-                        alertify.errorAlert(this.$t('form.csv.importError'));
+                        errorPopup({ title: this.$t('form.csv.importError.title'), body: this.$t('form.csv.importError.body'), ok: this.$t('common.notify.close') });
                     },
                     complete: results => {
                         this.importing = false;
@@ -220,7 +220,7 @@
                             this.addParticipant();
                         }
 
-                        alertify.success(this.$t('form.csv.importSuccess'), 3);
+                        toast(this.$t('form.csv.importSuccess'));
                     }
                 });
             },
@@ -260,7 +260,8 @@
                 // Nothing was kept: the form is still filled in, to fix and send again
                 if (data.state === 'failed') {
                     this.$refs.form.sent = false;
-                    alertify.errorAlert(this.$t('form.k.failed.'+(data.reason || 'error')));
+                    const reason = ['no_solution', 'limit'].includes(data.reason) ? data.reason : 'error';
+                    errorPopup({ title: this.$t('form.k.failed.title'), body: this.$t('form.k.failed.' + reason), ok: this.$t('common.notify.close') });
                 }
             },
 

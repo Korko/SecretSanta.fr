@@ -527,7 +527,7 @@ test('opening the panel proves the organizer taking part received their target e
 
     ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->assertSuccessful();
 
-    expect($organizer->mail->fresh()->delivery_status === DeliveryStatus::Received)->toBe($takesPart);
+    expect($organizer->mail->fresh()->delivery_status === DeliveryStatus::Read)->toBe($takesPart);
 })->with([true, false]);
 
 test('opening their dearSanta page proves the organizer taking part received the panel link', function (bool $takesPart): void {
@@ -549,7 +549,7 @@ test('the organizer taking part whose target email was received is backfilled as
         $draw->update(['organizer_email' => $organizer->email]);
     }
 
-    $organizer->mail->markAsReceived();
+    $organizer->mail->markAsRead();
 
     // The backfill only concerns draws written before DrawEncrypter, when a fixed IV per draw made equal emails
     // give equal ciphertexts: store them in that legacy format

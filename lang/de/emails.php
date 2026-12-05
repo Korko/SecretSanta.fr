@@ -63,6 +63,7 @@ return [
     'target_drawn.intro' => 'Hier ist die Nachricht zu Ihrer Ziehung:',
     'target_drawn.ask_title' => 'Eine Frage an Ihren Secret Santa?',
     'target_drawn.ask' => 'Eine Geschenkidee, eine Größe, eine Allergie? Schreiben Sie über Ihre Seite der Person, die Sie gezogen hat. Ihre Nachricht erreicht sie per E-Mail, und Sie erfahren nicht, wer es ist.',
+    'target_drawn.suggest' => 'Eine Geschenkidee für jemand anderen? Schlagen Sie sie auf derselben Seite vor: Sie erreicht anonym dessen Secret Santa, ohne dass Sie erfahren, wer es ist.',
     'target_drawn.write_button' => 'Meinem Secret Santa schreiben',
     'organizer.eyebrow' => 'Sie organisieren diese Ziehung',
     'organizer.title' => 'Ihre Übersicht',

@@ -87,5 +87,3 @@ export const dateFromNow = (amount, unit) => {
     return ymd(date);
 };
 
-// For text going into HTML built by hand (alertify titles and messages)
-export const escapeHtml = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

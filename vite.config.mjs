@@ -14,6 +14,8 @@ export default defineConfig(({ mode }) => ({
                 'resources/js/kraftMenu.js',
                 'resources/js/organizer.js',
                 'resources/js/randomForm.js',
+                // Shown by an <img> (errors/404), not by the CSS: Vite::asset() finds it in the manifest
+                'resources/images/404-1.webp',
             ],
         }),
         vue(),

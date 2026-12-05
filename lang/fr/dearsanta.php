@@ -42,15 +42,15 @@ return [
         'send_code' => 'Recevoir un code',
         'code' => 'Code reçu à :email :',
         'confirm' => 'Confirmer',
-        'code_sent' => 'Un code vient d\'être envoyé à :email. Saisissez-le ici pour confirmer le changement.',
-        'changed' => 'Vos emails arriveront désormais à :email. Le nom de votre cible vient d\'y être renvoyé.',
+        'code_sent' => 'Un code vient d\'être envoyé à **:email**. Saisissez-le ici pour confirmer le changement.',
+        'changed' => 'Vos e-mails arriveront désormais à **:email**. Le nom de votre cible vient d\'y être renvoyé.',
         'wrong_code' => 'Ce code n\'est pas le bon.',
         'expired' => 'Ce code n\'est plus valable, demandez-en un nouveau.',
         'same' => 'C\'est déjà votre adresse.',
     ],
     'withdraw' => [
         'button' => 'Je ne veux plus participer',
-        'done' => 'Vous ne participez plus à cet évènement. Votre père/mère noël secret a reçu une nouvelle cible et l\'organisateur/organisatrice a été prévenu(e).',
+        'done' => 'Votre Secret Santa a reçu une nouvelle cible et **:organizer**, qui organise, a été prévenu(e). Cette page ne fonctionnera plus.',
         'confirm' => [
             'title' => 'Se désister de l\'évènement ?',
             'body' => 'Vous quitterez le tirage au sort : votre père/mère noël secret recevra une nouvelle cible, {organizer} sera prévenu(e) par email et cette page ne fonctionnera plus. Seul(e) {organizer} pourra vous réintégrer. Si cet email ne vous était pas destiné ou que vous n\'avez jamais demandé à participer, utilisez plutôt le signalement.',
