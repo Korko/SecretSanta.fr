@@ -15,7 +15,7 @@ return [
         'location' => 'Location (optional)',
         'locationPlaceholder' => 'E.g. at Grandma\'s',
         'budget' => 'Budget per gift, in € (optional)',
-        'saved' => 'Saved',
+        'saved' => 'Event day details saved',
     ],
     'date' => [
         'label' => 'Event date',
@@ -42,7 +42,7 @@ return [
         'caption' => 'List of participants',
         'withdraw' => 'Remove',
         'resend_failed' => 'Resend failed emails (:count)',
-        'received_count' => ':received/:total participants confirmed receiving their email (reply, page visit or acknowledgement)',
+        'received_count' => ':received/:total participants read their email (reply, page visit or acknowledgement)',
         'wrote_count' => ':wrote/:total participants wrote to their Secret Santa',
         'wrote' => 'Wrote to their Santa',
         'wrote_help' => 'This person sent at least one message to their Secret Santa from their page',
@@ -60,7 +60,7 @@ return [
     'cannot_withdraw' => 'Unable to remove :name without giving someone a person they excluded',
     'cannot_restore' => 'Unable to bring :name back without giving someone a person they excluded',
     'withdrawn' => ':name no longer takes part in the event.',
-    'deleted' => 'All data has been deleted',
+    'deleted' => 'All the event\'s data has been deleted.',
     'download' => [
         'button' => 'Download the summary',
         'button-tooltip' => [
@@ -115,7 +115,7 @@ return [
         'multi' => 'Change several participants at once',
         'validate' => 'Confirm ({add} added, {remove} removed)',
         'cancel' => 'Discard changes',
-        'done' => 'Changes saved, the participants concerned have been notified.',
+        'done' => 'The participants concerned have been notified by email.',
         'confirm_add' => [
             'title' => 'Add {name} to the event?',
             'body' => '{name} will receive their target by email, and another person will change target (they will be notified). {name} will have no exclusions. This action cannot be undone.',

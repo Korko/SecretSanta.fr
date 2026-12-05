@@ -15,7 +15,7 @@ return [
         'location' => 'Lieu (facultatif)',
         'locationPlaceholder' => 'Par exemple : chez Mamie',
         'budget' => 'Budget par cadeau, en € (facultatif)',
-        'saved' => 'Enregistré',
+        'saved' => 'Infos du jour J enregistrées',
     ],
     'date' => [
         'label' => 'Date de l\'évènement',
@@ -42,7 +42,7 @@ return [
         'caption' => 'Liste des participant(e)s',
         'withdraw' => 'Retirer',
         'resend_failed' => 'Renvoyer les emails en échec (:count)',
-        'received_count' => ':received/:total participant(e)s ont bien reçu leur email (réponse, visite de leur page ou accusé de réception)',
+        'received_count' => ':received/:total participant(e)s ont lu leur email (réponse, visite de leur page ou accusé de réception)',
         'wrote_count' => ':wrote/:total participant(e)s ont écrit à leur Père Noël secret',
         'wrote' => 'A écrit à son Père Noël',
         'wrote_help' => 'Cette personne a envoyé au moins un message à son Père Noël secret depuis sa page',
@@ -60,7 +60,7 @@ return [
     'cannot_withdraw' => 'Impossible de retirer :name sans donner à quelqu\'un une personne qu\'il ou elle a exclue',
     'cannot_restore' => 'Impossible de réintégrer :name sans donner à quelqu\'un une personne qu\'il ou elle a exclue',
     'withdrawn' => ':name ne participe plus à l\'évènement.',
-    'deleted' => 'Toutes les données ont été supprimées',
+    'deleted' => 'Toutes les données de l\'évènement ont été supprimées.',
     'download' => [
         'button' => 'Télécharger le récapitulatif',
         'button-tooltip' => [
@@ -115,7 +115,7 @@ return [
         'multi' => 'Modifier plusieurs participant(e)s à la fois',
         'validate' => 'Valider ({add} ajout(s), {remove} retrait(s))',
         'cancel' => 'Abandonner les modifications',
-        'done' => 'Modifications enregistrées, les participant(e)s concerné(e)s ont été prévenu(e)s.',
+        'done' => 'Les participant(e)s concerné(e)s ont été prévenu(e)s par e-mail.',
         'confirm_add' => [
             'title' => 'Ajouter {name} à l\'évènement ?',
             'body' => '{name} recevra sa cible par email, et une autre personne changera de cible (elle sera prévenue). {name} n\'aura aucune exclusion. Cette action ne peut être annulée.',

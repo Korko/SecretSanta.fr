@@ -71,8 +71,8 @@ it('can handle bounced emails', function (): void {
 
     assertEquals(DeliveryStatus::Error, $bounced->mail->fresh()->delivery_status);
     assertEquals('5.1.1', $bounced->mail->fresh()->error_code);
-    assertEquals(DeliveryStatus::Received, $confirmed->mail->fresh()->delivery_status);
-    assertEquals(DeliveryStatus::Received, $vacation->mail->fresh()->delivery_status);
+    assertEquals(DeliveryStatus::Read, $confirmed->mail->fresh()->delivery_status);
+    assertEquals(DeliveryStatus::Read, $vacation->mail->fresh()->delivery_status);
 });
 
 it('keeps why an email bounced, from the code of the report only', function (): void {
@@ -168,7 +168,7 @@ it('tells a delayed delivery from a bounce', function (): void {
     ])->assertSuccessful();
 
     [$delayed, $failedLater, $received, $bounced] = Draw::query()->find(1)->participants->all();
-    $received->mail->markAsReceived();
+    $received->mail->markAsRead();
     $tracker = resolve(MailTracker::class);
 
     // RFC 3464 delivery status reports, as they come in the bounce mailbox
@@ -190,7 +190,7 @@ it('tells a delayed delivery from a bounce', function (): void {
     assertEquals(DeliveryStatus::Delayed, $delayed->mail->fresh()->delivery_status);
     assertEquals(DeliveryStatus::Error, $failedLater->mail->fresh()->delivery_status);
     // A late delay report doesn't undo a confirmed reception
-    assertEquals(DeliveryStatus::Received, $received->mail->fresh()->delivery_status);
+    assertEquals(DeliveryStatus::Read, $received->mail->fresh()->delivery_status);
     assertEquals(DeliveryStatus::Error, $bounced->mail->fresh()->delivery_status);
 });
 
@@ -220,7 +220,7 @@ it('tracks the organizer recap like the target emails', function (): void {
 
     app()->call([new ParseBounces, 'handle']);
 
-    assertEquals(DeliveryStatus::Received, $draw->mail->fresh()->delivery_status);
+    assertEquals(DeliveryStatus::Read, $draw->mail->fresh()->delivery_status);
     expect($draw->fresh()->organizerReceived())->toBeTrue();
 });
 
@@ -238,4 +238,42 @@ it('tells why an email bounced to the organizer panel live and to list-draw', fu
     $this->artisan('secretsanta:list-draw', ['url' => $url])
         ->expectsOutputToContain('error (5.1.1, address)')
         ->assertSuccessful();
+});
+
+// No bounce 15 min after it was sent: received, but only vouched for by a run that read the inbox through
+it('marks sent mails received once a successful check ran long enough after them', function (): void {
+    ajaxPost('/', [
+        'participant-organizer' => true,
+        'participants' => generateParticipants(3),
+        'title' => 'this is a test',
+        'content-email' => 'test mail {SANTA} => {TARGET}',
+        'data-expiration' => date('Y-m-d', strtotime('+2 days')),
+    ])->assertSuccessful();
+
+    [$old, $recent, $read] = Draw::query()->find(1)->participants->all();
+    foreach ([$old, $recent, $read] as $participant) {
+        $participant->mail->updateDeliveryStatus(DeliveryStatus::Sent);
+    }
+    $read->mail->markAsRead();
+
+    $this->travel(10)->minutes();
+    $recent->mail->updateDeliveryStatus(DeliveryStatus::Sending);
+    $recent->mail->markAsSent();
+
+    $failing = Mockery::mock(EmailClient::class);
+    $failing->shouldReceive('getUnseenMails')->andThrow(new RuntimeException('IMAP down'));
+    app()->instance(EmailClient::class, $failing);
+    $this->travel(10)->minutes();
+
+    expect(fn () => app()->call([new ParseBounces, 'handle']))->toThrow(RuntimeException::class)
+        ->and($old->mail->fresh()->delivery_status)->toBe(DeliveryStatus::Sent);
+
+    $client = Mockery::mock(EmailClient::class);
+    $client->shouldReceive('getUnseenMails')->andReturn(MessageCollection::make([]));
+    app()->instance(EmailClient::class, $client);
+    app()->call([new ParseBounces, 'handle']);
+
+    expect($old->mail->fresh()->delivery_status)->toBe(DeliveryStatus::Received)
+        ->and($recent->mail->fresh()->delivery_status)->toBe(DeliveryStatus::Sent)
+        ->and($read->mail->fresh()->delivery_status)->toBe(DeliveryStatus::Read);
 });

@@ -15,7 +15,7 @@ return [
         'location' => 'Ort (optional)',
         'locationPlaceholder' => 'Z. B. bei Oma',
         'budget' => 'Budget pro Geschenk, in € (optional)',
-        'saved' => 'Gespeichert',
+        'saved' => 'Angaben zum großen Tag gespeichert',
     ],
     'date' => [
         'label' => 'Datum der Veranstaltung',
@@ -42,7 +42,7 @@ return [
         'caption' => 'Liste der Teilnehmer/innen',
         'withdraw' => 'Entfernen',
         'resend_failed' => 'Fehlgeschlagene E-Mails erneut senden (:count)',
-        'received_count' => ':received/:total Teilnehmer haben den Empfang ihrer E-Mail bestätigt (Antwort, Seitenbesuch oder Empfangsbestätigung)',
+        'received_count' => ':received/:total Teilnehmer haben ihre E-Mail gelesen (Antwort, Seitenbesuch oder Empfangsbestätigung)',
         'wrote_count' => ':wrote/:total Teilnehmer haben ihrem Wichtel geschrieben',
         'wrote' => 'Hat dem Wichtel geschrieben',
         'wrote_help' => 'Diese Person hat ihrem Wichtel über ihre Seite mindestens eine Nachricht geschickt',
@@ -60,7 +60,7 @@ return [
     'cannot_withdraw' => ':name kann nicht entfernt werden, ohne jemandem eine ausgeschlossene Person zuzuteilen',
     'cannot_restore' => ':name kann nicht wieder aufgenommen werden, ohne jemandem eine ausgeschlossene Person zuzuteilen',
     'withdrawn' => ':name nimmt nicht mehr an der Veranstaltung teil.',
-    'deleted' => 'Alle Daten wurden gelöscht',
+    'deleted' => 'Alle Daten der Veranstaltung wurden gelöscht.',
     'download' => [
         'button' => 'Zusammenfassung herunterladen',
         'button-tooltip' => [
@@ -115,7 +115,7 @@ return [
         'multi' => 'Mehrere Teilnehmer auf einmal ändern',
         'validate' => 'Bestätigen ({add} hinzugefügt, {remove} entfernt)',
         'cancel' => 'Änderungen verwerfen',
-        'done' => 'Änderungen gespeichert, die betroffenen Teilnehmer wurden benachrichtigt.',
+        'done' => 'Die betroffenen Teilnehmer wurden per E-Mail benachrichtigt.',
         'confirm_add' => [
             'title' => '{name} zur Veranstaltung hinzufügen?',
             'body' => '{name} erhält das Ziel per E-Mail, und eine andere Person bekommt ein neues Ziel (sie wird benachrichtigt). {name} hat keine Ausschlüsse. Diese Aktion kann nicht rückgängig gemacht werden.',

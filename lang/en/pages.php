@@ -10,9 +10,11 @@ return [
         'waiting' => 'Waiting',
         'sent' => 'Sent',
         'received' => 'Received',
+        'read' => 'Read',
         'error' => 'Failed',
         'error_unknown' => 'Address to check',
-        'not_opened' => 'not opened yet',
+        'not_received' => 'not confirmed by the recipient\'s server yet',
+        'not_read' => 'not read yet',
     ],
     'gift' => [
         'for' => 'For:',
@@ -89,12 +91,12 @@ return [
     ],
     'organizer' => [
         'eyebrow' => 'Your organizer dashboard',
-        'received' => 'received their email | received their email',
-        'received_label' => 'Emails received',
-        'received_help' => 'Received = a reply, a visit to their page or a delivery receipt.',
+        'received' => 'read their email | read their email',
+        'received_label' => 'Emails read',
+        'received_help' => 'Received = no error 15 min after sending. Read = a reply, a visit to their page or a delivery receipt.',
         'tabs' => 'Your two roles',
         'tab_organization' => 'Organization',
-        'tab_organization_sub' => 'Manage the draw: {received} / {total} emails received',
+        'tab_organization_sub' => 'Manage the draw: {received} / {total} emails read',
         'tab_participation' => 'My participation',
         'tab_participation_sub' => 'My target, my messages, my Secret Santa',
         'todo' => 'To do',
@@ -119,7 +121,7 @@ return [
     'menu' => [
         'rename' => 'Rename',
         'resend' => 'Send the email again',
-        'resent' => 'Email sent again',
+        'resent' => 'Email sent again to {name}',
         'remove' => 'Remove from the draw',
     ],
     'fix' => [

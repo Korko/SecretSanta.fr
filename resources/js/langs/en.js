@@ -2,7 +2,6 @@ export default {
     "en": {
         "common": {
             "internal": "An error occurred",
-            "success": "Success",
             "copy_failed": "Could not copy: copy {text} by hand",
             "copied": "Copied to clipboard",
             "fetcher": {
@@ -26,7 +25,8 @@ export default {
                     "sent": "Sent",
                     "error": "Error",
                     "delayed": "Delayed, retrying",
-                    "received": "Received"
+                    "received": "Received",
+                    "read": "Read"
                 },
                 "recent": "You cannot resend the same email so quickly",
                 "bounce": {
@@ -42,6 +42,28 @@ export default {
             "confirm": {
                 "type": "To confirm, type “{word}”",
                 "cancel": "Cancel"
+            },
+            "notify": {
+                "noted": "Got it",
+                "home": "Back to the home page",
+                "close": "Close",
+                "fix": "Fix it",
+                "understood": "Understood",
+                "enter_code": "Enter the code",
+                "fixed_organizer": "Address fixed",
+                "resent_organizer": "Email sent again",
+                "code_sent": "Code sent",
+                "email_changed": "Address changed",
+                "idea_sent": "Your idea is on its way",
+                "withdrawn": "You no longer take part",
+                "deleted": "Data deleted",
+                "edited": "Changes saved",
+                "link_used": "This link was already used",
+                "good_to_know": "Good to know",
+                "error": {
+                    "title": "That didn't work",
+                    "body": "Something went wrong on our side. Please try again in a few minutes."
+                }
             }
         },
         "dearsanta": {
@@ -84,8 +106,8 @@ export default {
                 "send_code": "Get a code",
                 "code": "Code sent to {email}:",
                 "confirm": "Confirm",
-                "code_sent": "A code has just been sent to {email}. Type it here to confirm the change.",
-                "changed": "Your emails will now go to {email}. Your target's name has just been sent there again.",
+                "code_sent": "A code has just been sent to **{email}**. Type it here to confirm the change.",
+                "changed": "Your emails will now go to **{email}**. Your target's name has just been sent there again.",
                 "wrong_code": "This code is not the right one.",
                 "expired": "This code is no longer valid, ask for a new one.",
                 "show": "Show targets",
@@ -94,7 +116,7 @@ export default {
             },
             "withdraw": {
                 "button": "I no longer want to take part",
-                "done": "You no longer take part in this event. Your secret santa got a new target and the organizer has been told.",
+                "done": "Your Secret Santa got a new target and **{organizer}**, who organizes the event, has been told. This page will no longer work.",
                 "confirm": {
                     "title": "Withdraw from the event?",
                     "body": "You will leave the draw: your secret santa will get a new target, {organizer} will be told by email and this page will stop working. Only {organizer} will be able to bring you back. If this email was not meant for you or you never asked to take part, use the report instead.",
@@ -219,8 +241,11 @@ export default {
                 "warning": "Warning, importing this data will remove the participants already entered.",
                 "cancel": "Cancel",
                 "import": "Import",
-                "importError": "An error occurred during the import.",
-                "importSuccess": "The import was successful.",
+                "importError": {
+                    "title": "Import failed",
+                    "body": "The file could not be imported. Check its format, then try again."
+                },
+                "importSuccess": "List imported",
                 "analyzing": "Loading..."
             },
             "mail": {
@@ -246,8 +271,13 @@ export default {
             "paypal": {
                 "alt": "PayPal, the safer way to pay online"
             },
-            "internalError": "Internal error",
             "k": {
+                "failed": {
+                    "title": "The draw could not be made",
+                    "no_solution": "No draw fits all the exclusions. Remove a few of them, then run the draw again.",
+                    "limit": "The draw took too long with that many participants and exclusions. Remove a few exclusions, then run the draw again.",
+                    "error": "Something went wrong on our side. Your participants are still here: run the draw again in a few minutes."
+                },
                 "stepsNav": "Go to a step of the form",
                 "stepsShort": {
                     "one": "Participants",
@@ -289,6 +319,12 @@ export default {
                 "restart": "Start over",
                 "newDraw": "Organize another draw",
                 "seal": "Kept secret by SecretSanta.fr: your data is encrypted and never shared.",
+                "solving": "Drawing in progress… Emails go out as soon as it is done.",
+                "failed": {
+                    "no_solution": "The exclusions you chose make it impossible to assign a target to every participant.",
+                    "limit": "This link for a bigger draw has already been used or is not valid. The usual participants limit applies.",
+                    "error": "An internal error occurred. Please try again later."
+                },
                 "success": "Here we go! Every participant gets their email within the next few minutes."
             }
         },
@@ -304,7 +340,7 @@ export default {
                 "location": "Location (optional)",
                 "locationPlaceholder": "E.g. at Grandma's",
                 "budget": "Budget per gift, in € (optional)",
-                "saved": "Saved"
+                "saved": "Event day details saved"
             },
             "date": {
                 "label": "Event date",
@@ -331,7 +367,7 @@ export default {
                 "caption": "List of participants",
                 "withdraw": "Remove",
                 "resend_failed": "Resend failed emails ({count})",
-                "received_count": "{received}/{total} participants confirmed receiving their email (reply, page visit or acknowledgement)",
+                "received_count": "{received}/{total} participants read their email (reply, page visit or acknowledgement)",
                 "wrote_count": "{wrote}/{total} participants wrote to their Secret Santa",
                 "wrote": "Wrote to their Santa",
                 "wrote_help": "This person sent at least one message to their Secret Santa from their page"
@@ -359,7 +395,7 @@ export default {
                 "cancel": "Cancel",
                 "done": "{name} takes part again"
             },
-            "deleted": "All data has been deleted",
+            "deleted": "All the event's data has been deleted.",
             "download": {
                 "button": "Download the summary",
                 "button-tooltip": {
@@ -409,7 +445,7 @@ export default {
                 "multi": "Change several participants at once",
                 "validate": "Confirm ({add} added, {remove} removed)",
                 "cancel": "Discard changes",
-                "done": "Changes saved, the participants concerned have been notified.",
+                "done": "The participants concerned have been notified by email.",
                 "confirm_add": {
                     "title": "Add {name} to the event?",
                     "body": "{name} will receive their target by email, and another person will change target (they will be notified). {name} will have no exclusions. This action cannot be undone."
@@ -444,9 +480,11 @@ export default {
                 "waiting": "Waiting",
                 "sent": "Sent",
                 "received": "Received",
+                "read": "Read",
                 "error": "Failed",
                 "error_unknown": "Address to check",
-                "not_opened": "not opened yet"
+                "not_received": "not confirmed by the recipient's server yet",
+                "not_read": "not read yet"
             },
             "gift": {
                 "for": "For:",
@@ -523,12 +561,12 @@ export default {
             },
             "organizer": {
                 "eyebrow": "Your organizer dashboard",
-                "received": "received their email | received their email",
-                "received_label": "Emails received",
-                "received_help": "Received = a reply, a visit to their page or a delivery receipt.",
+                "received": "read their email | read their email",
+                "received_label": "Emails read",
+                "received_help": "Received = no error 15 min after sending. Read = a reply, a visit to their page or a delivery receipt.",
                 "tabs": "Your two roles",
                 "tab_organization": "Organization",
-                "tab_organization_sub": "Manage the draw: {received} / {total} emails received",
+                "tab_organization_sub": "Manage the draw: {received} / {total} emails read",
                 "tab_participation": "My participation",
                 "tab_participation_sub": "My target, my messages, my Secret Santa",
                 "todo": "To do",
@@ -554,7 +592,7 @@ export default {
             "menu": {
                 "rename": "Rename",
                 "resend": "Send the email again",
-                "resent": "Email sent again",
+                "resent": "Email sent again to {name}",
                 "remove": "Remove from the draw"
             },
             "fix": {

@@ -10,9 +10,11 @@ return [
         'waiting' => 'En attente',
         'sent' => 'Envoyé',
         'received' => 'Reçu',
+        'read' => 'Lu',
         'error' => 'En échec',
         'error_unknown' => 'Adresse à vérifier',
-        'not_opened' => 'pas encore ouvert',
+        'not_received' => 'pas encore confirmé par le serveur du destinataire',
+        'not_read' => 'pas encore lu',
     ],
     'gift' => [
         'for' => 'Pour :',
@@ -89,12 +91,12 @@ return [
     ],
     'organizer' => [
         'eyebrow' => 'Votre tableau de bord d\'organisateur·rice',
-        'received' => 'a bien reçu son e-mail | ont bien reçu leur e-mail',
-        'received_label' => 'E-mails bien reçus',
-        'received_help' => 'Reçu = une réponse, une visite de sa page ou un accusé de réception.',
+        'received' => 'a lu son e-mail | ont lu leur e-mail',
+        'received_label' => 'E-mails lus',
+        'received_help' => 'Reçu = aucune erreur 15 min après l\'envoi. Lu = une réponse, une visite de sa page ou un accusé de réception.',
         'tabs' => 'Vos deux rôles',
         'tab_organization' => 'Organisation',
-        'tab_organization_sub' => 'Gérer le tirage : {received} / {total} e-mails reçus',
+        'tab_organization_sub' => 'Gérer le tirage : {received} / {total} e-mails lus',
         'tab_participation' => 'Ma participation',
         'tab_participation_sub' => 'Ma cible, mes messages, mon Secret Santa',
         'todo' => 'À traiter',
@@ -119,7 +121,7 @@ return [
     'menu' => [
         'rename' => 'Renommer',
         'resend' => 'Renvoyer l\'e-mail',
-        'resent' => 'E-mail renvoyé',
+        'resent' => 'E-mail renvoyé à {name}',
         'remove' => 'Retirer du tirage',
     ],
     'fix' => [

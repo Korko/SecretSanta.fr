@@ -2,8 +2,6 @@
  * Design « cadeaux » : Tailwind 4, chargé par les pages du gabarit templates/kraft (accueil, participant, organisateur).
  * Règle du propriétaire : des classes nommées (définies ici, en @apply), pas de suites d'utilitaires dans les gabarits.
  */
-@import 'alertifyjs/build/css/alertify.min.css' layer(base);
-@import 'alertifyjs/build/css/themes/default.min.css' layer(base);
 @import 'tailwindcss';
 
 @theme {
@@ -485,22 +483,60 @@
     .kt-foot__bas { @apply flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-solid border-kraft pt-[18px] text-sm text-brun-doux; }
     .kt-foot__bas a { @apply text-brun-doux; }
 
-    /* Alertify sur la palette du site */
-    /* Same look as the site dialogs (components/kraft/dialog.vue: .pg-dlg) */
-    .alertify .ajs-dimmer { background: rgba(43, 26, 17, .65); opacity: 1; }
-    .alertify .ajs-dialog { @apply max-w-[calc(100%-2rem)] rounded-[22px] bg-papier px-8 pb-7 pt-[30px] font-aileron text-encre; width: 520px; box-shadow: 0 30px 60px rgba(20, 10, 5, .4); }
-    .alertify .ajs-header { @apply m-0 border-0 bg-transparent p-0 pr-8 font-happy text-[28px] font-normal leading-[1.15] text-encre; }
-    .alertify .ajs-header .k-icon { @apply inline-block align-[-3px]; }
-    .alertify .ajs-icon--error { @apply text-ruban; }
-    .alertify .ajs-icon--success { @apply text-sapin; }
-    .alertify .ajs-body { @apply p-0; }
-    .alertify .ajs-body .ajs-content { @apply px-0 py-4 text-base leading-[1.55]; }
-    .alertify .ajs-footer { @apply m-0 border-0 bg-transparent p-0; }
-    .alertify .ajs-footer .ajs-buttons { @apply flex flex-wrap items-center justify-end gap-x-5 gap-y-3; }
-    .alertify .ajs-footer .ajs-buttons .tag-action { filter: drop-shadow(0 4px 0 var(--color-sapin-ombre)); --hole: var(--color-papier); }
-    .alertify .ajs-footer .ajs-buttons .ajs-button { @apply m-0 min-w-0; }
-    .alertify-notifier .ajs-message.ajs-success { @apply bg-sapin text-white; }
-    .alertify-notifier .ajs-message.ajs-error { @apply bg-ruban text-white; }
+    /* Page 404 « le polaroïd » */
+    .kraft--sapins { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='104'%3E%3Cg fill='%23FFF8EF' fill-opacity='.28'%3E%3Cpath d='M24 12L38 36H30L42 56H6L18 36H10Z'/%3E%3Cpath d='M70 60L82 80H76L86 98H54L64 80H58Z'/%3E%3C/g%3E%3C/svg%3E"), repeating-linear-gradient(90deg, rgba(110, 70, 30, .05) 0 2px, transparent 2px 7px); }
+    .e404 { @apply relative flex-auto overflow-hidden outline-none; }
+    .e404__in { @apply relative mx-auto grid max-w-[1240px] items-center gap-x-[72px] gap-y-12 px-8 pb-24 pt-20; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); }
+    .e404__ruban { @apply z-[2] h-9; }
+    .polaroid { @apply relative m-0 box-border w-[480px] max-w-full justify-self-center bg-white px-[18px] pt-[18px]; box-shadow: 0 26px 44px rgba(60, 30, 10, .35), 0 2px 0 rgba(60, 30, 10, .08); transform: rotate(-4deg); }
+    .polaroid img { @apply block h-auto w-full object-cover; aspect-ratio: 3 / 2; }
+    .polaroid figcaption { @apply px-1.5 pb-5 pt-4 text-center font-happy text-[26px] leading-[1.2] text-encre; }
+    .polaroid__scotch { @apply absolute top-[-16px] h-[34px] w-[120px]; background: repeating-linear-gradient(90deg, rgba(198, 42, 47, .78) 0 10px, rgba(255, 248, 239, .82) 10px 20px); box-shadow: 0 2px 4px rgba(60, 30, 10, .18); }
+    .polaroid__scotch--g { @apply left-[-28px] -rotate-[28deg]; }
+    .polaroid__scotch--d { @apply right-[-28px] rotate-[24deg]; }
+    .e404__carte { @apply flex min-w-0 flex-col gap-4 rounded-[22px] bg-papier px-[38px] pb-[34px] pt-9; box-shadow: 0 18px 36px rgba(90, 55, 25, .2); }
+    .e404__pastille { @apply m-0 inline-flex self-start rounded-full bg-[#F8E1DA] px-3 py-1 text-[13px] font-bold tracking-[.04em] text-ruban-fonce; }
+    .e404__titre { @apply m-0 font-happy text-[44px] font-normal leading-[1.1] text-encre; text-wrap: balance; }
+    .e404__texte { @apply m-0 text-base leading-[1.65] text-brun; }
+    .e404__aide { @apply m-0 flex items-start gap-3 rounded-[14px] bg-creme px-4 py-3.5 text-[15px] leading-[1.55] text-brun; }
+    .e404__aide svg { @apply mt-0.5 shrink-0 text-mention-rouge; }
+    .e404__aide strong { @apply text-encre; }
+    .e404__actions { @apply mt-1.5 flex flex-wrap items-center gap-x-[26px] gap-y-3.5; }
+    .e404__actions .pg-link { @apply text-[15px]; }
+
+    /* Popups (partials/notify.js) : « le paquet noué », le ruban est dénoué quand ça coince */
+    .k-dlg-mask--popup { background: rgba(43, 26, 17, .62); }
+    .pq { @apply w-[520px] max-w-[calc(100vw-2rem)] gap-0 p-0; box-shadow: 0 30px 60px rgba(20, 10, 5, .45); animation: pq-entree .2s ease-out; }
+    .pq-ruban { @apply h-[30px] shrink-0 overflow-hidden rounded-t-[22px]; }
+    .pq-ruban::before { top: 6px; }
+    .pq-ruban::after { bottom: 6px; }
+    .pq-noeud { @apply pointer-events-none absolute left-1/2 top-[-30px] z-[3] -translate-x-1/2; }
+    .pq-noeud svg { @apply block overflow-visible; filter: drop-shadow(0 4px 3px rgba(80, 30, 20, .3)); }
+    .pq--error .pq-noeud { @apply top-[-6px]; }
+    .pq-x { @apply absolute right-3 top-[42px]; }
+    .pq-corps { @apply flex flex-col gap-3 px-[30px] pt-[26px]; }
+    .pq .pq-titre { @apply m-0 flex items-center gap-3 pr-7 font-happy text-[26px] font-normal leading-[1.15] text-encre; }
+    .pq-pastille { @apply grid h-10 w-10 shrink-0 place-items-center rounded-full; }
+    .pq--success .pq-pastille { @apply bg-[#E1F0E5] text-sapin; }
+    .pq--error .pq-pastille { @apply bg-[#FBE1DD] text-mention-rouge; }
+    .pq--info .pq-pastille { @apply bg-[#FBEBC6] text-[#7A5200]; }
+    .pq-texte { @apply flex flex-col gap-3 text-[15px] leading-[1.6] text-brun; }
+    .pq-texte p { @apply m-0; }
+    .pq-texte strong { @apply text-encre; overflow-wrap: anywhere; }
+    .pq-actions { @apply flex flex-wrap items-center justify-end gap-x-5 gap-y-3 px-[30px] pb-7 pt-[22px]; }
+    @keyframes pq-entree { from { opacity: 0; transform: translateY(12px); } }
+
+    /* Les étiquettes qui passent : petites confirmations, en bas de l'écran */
+    .ts-pile { @apply pointer-events-none fixed bottom-6 right-6 z-[1060] flex flex-col items-end gap-3; }
+    .ts { @apply pointer-events-auto flex max-w-full; filter: drop-shadow(0 10px 16px rgba(20, 10, 5, .4)); }
+    .ts-in { @apply relative m-0 box-border inline-flex min-h-12 items-center gap-2.5 bg-encre py-2 pl-10 pr-5 text-[15px] font-bold leading-snug text-creme-clair; clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 50%); }
+    .ts-in::before { content: ''; @apply absolute left-[18px] top-1/2 -mt-[4.5px] h-[9px] w-[9px] rounded-full bg-[#54443A]; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6); }
+    .ts-in .k-icon { @apply shrink-0 text-[#7FD39C]; }
+    .ts--err .ts-in { @apply bg-ruban-fonce; }
+    .ts--err .ts-in .k-icon { @apply text-[#FFD7CF]; }
+    .ts--err .ts-in::before { @apply bg-[#6E1416]; }
+    .ts-enter-active, .ts-leave-active { transition: opacity .2s ease, transform .2s ease; }
+    .ts-enter-from, .ts-leave-to { opacity: 0; transform: translateY(12px); }
 }
 
 /* ---------- Points de rupture : 1023, 767/760, 480 ---------- */
@@ -622,8 +658,8 @@
     .pg-gt-v { @apply text-[30px]; }
     .pg-idea { grid-template-columns: minmax(0, 1fr); }
     .pg-idea p.pg-small { @apply col-start-1; }
-    .pg-dlg { @apply px-5 pb-6 pt-6; }
-    .pg-dlg h2 { @apply text-2xl; }
+    .pg-dlg:not(.pq) { @apply px-5 pb-6 pt-6; }
+    .pg-dlg:not(.pq) h2 { @apply text-2xl; }
 }
 
 @media (min-width: 768px) {
@@ -636,7 +672,32 @@
     .tag-kraft, .modal-footer .btn { @apply whitespace-normal py-2 text-center; }
 }
 
+@media (max-width: 899px) {
+    .e404__in { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 767px) {
+    .e404__in { @apply gap-10 px-4 pb-14 pt-11; }
+    .polaroid { @apply w-[300px] px-3 pt-3; }
+    .polaroid figcaption { @apply px-1 pb-3.5 pt-3 text-[21px]; }
+    .polaroid__scotch { @apply top-[-12px] h-[26px] w-[84px]; }
+    .e404__carte { @apply px-[22px] py-[26px]; }
+    .e404__titre { @apply text-[34px]; }
+}
+
+/* Mobile : la fenêtre monte du bas de l'écran, l'étiquette verte prend toute la largeur */
+@media (max-width: 599px) {
+    .k-dlg-mask--popup { @apply place-items-end p-0; }
+    .pq { @apply w-full max-w-full rounded-b-none; }
+    .pq-actions { padding-bottom: calc(34px + env(safe-area-inset-bottom)); }
+    .pq-actions .tag-wrap { @apply flex flex-auto; }
+    .pq-actions .tag-action { @apply w-full; }
+    .ts-pile { @apply inset-x-4 items-center; bottom: calc(28px + env(safe-area-inset-bottom)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .pq { animation: none; }
+    .ts-enter-active, .ts-leave-active { transition: none; }
     .tag-wrap, .tag-kraft { transition: none; }
     .tag-wrap:hover, .tag-wrap:active, .tag-kraft:active { transform: none; }
 }

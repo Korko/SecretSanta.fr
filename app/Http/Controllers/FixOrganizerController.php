@@ -103,7 +103,8 @@ final class FixOrganizerController extends Controller
         });
 
         return response()->json([
-            'message' => trans($sameEmail ? 'message.resentOrganizer' : 'message.fixedOrganizer'),
+            'title' => trans($sameEmail ? 'common.notify.resent_organizer' : 'common.notify.fixed_organizer'),
+            'message' => trans($sameEmail ? 'message.resentOrganizer' : 'message.fixedOrganizer', ['email' => $email]),
         ]);
     }
 }
