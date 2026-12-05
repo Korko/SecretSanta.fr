@@ -95,25 +95,20 @@ assets:
   script:
     - npm run build
 
-# npm audit
-audit:
+# Known vulnerabilities in the locked dependencies: informative, a new advisory must not block MRs.
+# Both read only the lock files: no install needed.
+audit-composer:
+  stage: test
+  image: composer:2
+  allow_failure: true
+  script:
+    - composer audit --locked --abandoned=ignore
+
+audit-npm:
   stage: test
   image: node:22
-  cache:
-    key:
-      prefix: lock
-      files:
-        - package-lock.json
-        - composer.lock
-    paths:
-      - .npm/
-      - .composer-cache/
-  before_script:
-    - !reference [.php84, before_script]
-    - cp .env.example .env
-    - npm ci --cache .npm --prefer-offline --no-audit --no-fund
+  allow_failure: true
   script:
-    - composer audit --abandoned=ignore
     - npm audit --omit=dev
 
 # Pest browser tests (form, CSV import, organizer panel, dearSanta) on public/build built from the sources
