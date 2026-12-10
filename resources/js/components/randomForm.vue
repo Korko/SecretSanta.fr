@@ -199,9 +199,11 @@
                     },
                     complete: results => {
                         this.importing = false;
-                        // A fresh draw: nothing of the previous form (or its cached draft) is kept, organizer included
-                        this.restart();
+                        // The file replaces who takes part (organizer included); the event details are kept
+                        this.participantOrganizer = true;
+                        this.organizer = { name: '', email: '' };
                         this.resetParticipants();
+                        this.v$.$reset();
 
                         // Name, email, then the names this participant excludes
                         const rows = results.data.filter(row => row[0] !== '' && row.length >= 2);
