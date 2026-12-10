@@ -239,3 +239,24 @@ it('tells why an email bounced to the organizer panel live and to list-draw', fu
         ->expectsOutputToContain('error (5.1.1, address)')
         ->assertSuccessful();
 });
+
+it('leaves alone, unread, what is not sent to its own return paths', function (): void {
+    config(['mail.return_path' => 'santa-*@example.com']);
+    Notification::fake();
+    $mail = Draw::factory()->hasParticipants(3)->create()->participants->first()->mail;
+    $mail->updateDeliveryStatus(DeliveryStatus::Sent);
+
+    $client = Mockery::mock(EmailClient::class);
+    $client->shouldReceive('getUnseenMails')->andReturn(MessageCollection::make([
+        // Another instance sharing the inbox, even about a notification it happens to know
+        fakeImapMessage('newsanta-bounce-'.$mail->notification, [], deliveryReport('failed', '5.1.1')),
+        fakeImapMessage('contact'),
+        fakeImapMessage('santa-other-'.$mail->notification, [], deliveryReport('failed', '5.1.1')),
+    ]));
+    $client->shouldNotReceive('delete', 'trash', 'markAsSeen');
+    app()->instance(EmailClient::class, $client);
+
+    app()->call([new ParseBounces, 'handle']);
+
+    assertEquals(DeliveryStatus::Sent, $mail->fresh()->delivery_status);
+});
