@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Mail as MailModel;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
 use Webklex\PHPIMAP\Address;
@@ -33,7 +34,7 @@ final class MailTracker
         if ($this->isEmailReceived($unseenMail)) {
             $mail->markAsRead();
         } elseif ($this->isDeliveryDelayed($unseenMail)) {
-            $mail->markAsDelayed();
+            $mail->markAsDelayed($this->getRetryUntil($unseenMail));
         } elseif ($this->isBounce($unseenMail)) {
             $mail->markAsError($this->getErrorCode($unseenMail));
         }
@@ -88,6 +89,19 @@ final class MailTracker
 
         return preg_match('/^Action:\s*delayed\b/mi', $body) === 1
             && preg_match('/^Action:\s*failed\b/mi', $body) !== 1;
+    }
+
+    // When the server gives up retrying, if the report says so (RFC 3464 Will-Retry-Until, an RFC 5322 date)
+    public function getRetryUntil(EmailMessage $message): ?CarbonImmutable
+    {
+        if (preg_match('/^Will-Retry-Until:\s*([^\r\n]+)/mi', $message->getRawBody(), $matches) !== 1) {
+            return null;
+        }
+
+        // A trailing comment ("(UTC)") is allowed by RFC 5322, not by the date parser
+        $date = mb_trim((string) preg_replace('/\(.*\)/', '', $matches[1]));
+
+        return rescue(fn (): CarbonImmutable => CarbonImmutable::parse($date), report: false);
     }
 
     private function getMailFromEmail(EmailMessage $unseenMail): MailModel

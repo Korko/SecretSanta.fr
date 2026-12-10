@@ -7,6 +7,7 @@ use App\Enums\DeliveryStatus;
 use App\Events\MailStatusUpdated;
 use App\Jobs\ParseBounces;
 use App\Models\Draw;
+use App\Models\Mail;
 use App\Services\EmailClient;
 use App\Services\MailTracker;
 use Illuminate\Support\Facades\Exceptions;
@@ -278,3 +279,30 @@ it('marks sent mails received once a successful check ran long enough after them
         ->and($recent->mail->fresh()->delivery_status)->toBe(DeliveryStatus::Sent)
         ->and($read->mail->fresh()->delivery_status)->toBe(DeliveryStatus::Read);
 });
+
+it('calls a delayed mail received once the server would have bounced it', function (string $retry, int $days): void {
+    config(['mail.return_path' => 'santa-*@example.com']);
+    Notification::fake();
+    $mail = Draw::factory()->hasParticipants(3)->create()->participants->first()->mail;
+    $mail->updateDeliveryStatus(DeliveryStatus::Sent);
+    $until = now()->addDays(2)->toRfc2822String();
+    $report = "Content-Type: message/delivery-status\r\n\r\nAction: delayed\r\n".str_replace('{until}', $until, $retry);
+
+    $client = Mockery::mock(EmailClient::class);
+    $client->shouldReceive('getUnseenMails')->andReturn(MessageCollection::make([fakeImapMessage(resolve(MailTracker::class)->getBounceReturnPath($mail), [], $report)]), MessageCollection::make());
+    $client->shouldReceive('delete', 'trash');
+    app()->instance(EmailClient::class, $client);
+    app()->call([new ParseBounces, 'handle']);
+
+    $this->travel($days)->days();
+    app()->call([new ParseBounces, 'handle']);
+    expect($mail->fresh()->delivery_status)->toBe(DeliveryStatus::Delayed);
+
+    $this->travel(ParseBounces::RECEIVED_AFTER_MINUTES + 1)->minutes();
+    app()->call([new ParseBounces, 'handle']);
+    expect($mail->fresh()->delivery_status)->toBe(DeliveryStatus::Received);
+})->with([
+    'date given' => ["Will-Retry-Until: {until} (UTC)\r\n", 2],
+    'no date' => ['', Mail::DEFAULT_RETRY_DAYS],
+    'bogus date' => ["Will-Retry-Until: whenever\r\n", Mail::DEFAULT_RETRY_DAYS],
+]);

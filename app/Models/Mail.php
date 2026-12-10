@@ -20,6 +20,7 @@ use Illuminate\Support\Str;
  * @property string|null $error_code enhanced status code of the bounce (RFC 3463), see BounceReason
  * @property-read BounceReason|null $bounce_reason
  * @property string $notification
+ * @property CarbonImmutable|null $retry_until until when the server keeps retrying a delayed mail
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
@@ -28,6 +29,9 @@ use Illuminate\Support\Str;
 #[Hidden(['error_code'])]
 final class Mail extends Model
 {
+    // Servers give up after a few days by default (Postfix and Sendmail 5, Exchange 2), unless the report says when
+    public const int DEFAULT_RETRY_DAYS = 5;
+
     /**
      * Indicates if the model's ID is auto-incrementing.
      *
@@ -73,15 +77,22 @@ final class Mail extends Model
     }
 
     // Only news for a mail on its way: a later delay report neither cancels a reading nor an actual bounce
-    public function markAsDelayed(): void
+    public function markAsDelayed(?CarbonImmutable $retryUntil = null): void
     {
         $this->transition(DeliveryStatus::Delayed, except: [DeliveryStatus::Read, DeliveryStatus::Error]);
+
+        if ($this->delivery_status === DeliveryStatus::Delayed) {
+            $default = CarbonImmutable::now()->addDays(self::DEFAULT_RETRY_DAYS);
+            // ponytail: a date from a remote server, capped so a bogus one can't keep it delayed for good
+            $this->retry_until = $retryUntil?->isFuture() === true ? $retryUntil->min($default) : $default;
+            $this->save();
+        }
     }
 
     // Only a sent mail no one reported anything about: a bounce or a reading written meanwhile stays
     public function markAsReceived(): void
     {
-        $this->transition(DeliveryStatus::Received, only: [DeliveryStatus::Sent]);
+        $this->transition(DeliveryStatus::Received, only: [DeliveryStatus::Sent, DeliveryStatus::Delayed]);
     }
 
     // Already confirmed (a participant reloading their page, the organizer opening the panel): no write, no broadcast
@@ -123,7 +134,7 @@ final class Mail extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['delivery_status' => DeliveryStatus::class];
+        return ['delivery_status' => DeliveryStatus::class, 'retry_until' => 'immutable_datetime'];
     }
 
     /**

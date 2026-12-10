@@ -59,5 +59,12 @@ final class ParseBounces implements ShouldQueue
             ->where('updated_at', '<=', $checkedAt->subMinutes(self::RECEIVED_AFTER_MINUTES))
             ->lazyById()
             ->each(fn (Mail $mail) => $mail->markAsReceived());
+
+        // Delayed, and the server would have bounced it by now if it had given up: delivered after all
+        Mail::query()
+            ->where('delivery_status', DeliveryStatus::Delayed->value)
+            ->where('retry_until', '<=', $checkedAt->subMinutes(self::RECEIVED_AFTER_MINUTES))
+            ->lazyById()
+            ->each(fn (Mail $mail) => $mail->markAsReceived());
     }
 }
