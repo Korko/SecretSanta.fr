@@ -42,6 +42,13 @@ final class MailTracker
         // proves neither a reception nor a failure: the status stays
     }
 
+    // Sent to one of our return paths: anything else in the inbox (another instance's return paths sharing it) is none of our business
+    public function isOwnMail(EmailMessage $message): bool
+    {
+        return in_array($this->getNotificationType($message), [self::BOUNCE, self::CONFIRM], true)
+            && ! empty($this->getNotificationId($message));
+    }
+
     // A delivery status notification (RFC 3464), or an older style bounce: those still come from the mailer daemon
     public function isBounce(EmailMessage $message): bool
     {

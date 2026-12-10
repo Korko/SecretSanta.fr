@@ -21,6 +21,11 @@ final class ParseBounces implements ShouldQueue
 
         foreach ($unseenMails as $unseenMail) {
             try {
+                // Left unread as is, for whoever it is meant for: no report, no flag
+                if (! $tracker->isOwnMail($unseenMail)) {
+                    continue;
+                }
+
                 $deleteEmail = $tracker->isEmailReceived($unseenMail);
 
                 $tracker->handle($unseenMail);
