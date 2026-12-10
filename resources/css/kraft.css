@@ -253,6 +253,7 @@
     .k-inserer__label { @apply font-semibold; }
     .k-jour { @apply grid items-start gap-x-5 gap-y-4; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
     .k-envoi { @apply flex flex-col items-center gap-3.5 pt-1.5; }
+    .k-reset { @apply flex justify-end; }
     .k-sceau { @apply m-0 flex items-center gap-2 text-center text-sm text-brun-doux; }
     .k-sceau img { @apply h-[30px] w-7 shrink-0; }
     .k-attente { @apply m-0 rounded-xl bg-papier p-6 text-center text-brun; }

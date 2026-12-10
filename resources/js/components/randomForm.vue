@@ -199,6 +199,8 @@
                     },
                     complete: results => {
                         this.importing = false;
+                        // A fresh draw: nothing of the previous form (or its cached draft) is kept, organizer included
+                        this.restart();
                         this.resetParticipants();
 
                         // Name, email, then the names this participant excludes
@@ -352,8 +354,22 @@
                 this.reset();
                 this.participantOrganizer = true;
                 this.organizer = { name: '', email: '' };
+                this.inserted = '';
+                const hero = document.getElementById('hero-title');
+                if (hero) {
+                    hero.value = '';
+                }
+                this.heroTitle = '';
                 localStorage.removeItem(DRAFT_KEY);
                 this.v$.$reset();
+            },
+
+            // The form is cached in the browser: offer a way out of a stale draft
+            confirmRestart() {
+                if (window.confirm(this.$t('form.k.resetConfirm'))) {
+                    this.restart();
+                    toast(this.$t('form.k.resetDone'));
+                }
             },
 
             reset() {
@@ -379,6 +395,10 @@
             <template #default="{ fieldError }">
                 <svg class="kt-corner" aria-hidden="true" focusable="false" viewBox="0 0 270 36" preserveAspectRatio="none"><rect width="270" height="36" fill="#C62A2F" /><rect width="270" height="18" fill="#FFFFFF" opacity=".08" /><path d="M0 6H270M0 30H270" stroke="#FFF0DE" stroke-opacity=".6" stroke-width="2" stroke-dasharray="6 5" /></svg>
                 <input v-if="limitCode" type="hidden" name="limit" :value="limitCode" />
+
+                <div class="k-reset">
+                    <span class="tag-wrap tag-wrap--kraft"><button type="button" class="tag-kraft" @click="confirmRestart">{{ $t('form.k.reset') }}</button></span>
+                </div>
 
                 <nav class="k-etapes-nav" :aria-label="$t('form.k.stepsNav')">
                     <a href="#k-step-1"><span class="sticker sticker--red sticker--28" aria-hidden="true">1</span>{{ $t('form.k.stepsShort.one') }}</a>
