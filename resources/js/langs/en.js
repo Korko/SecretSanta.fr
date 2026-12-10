@@ -126,7 +126,7 @@ export default {
             },
             "suggestion": {
                 "open": "Suggest a gift idea for someone else",
-                "help": "Your idea will be emailed to the secret santa of the person you choose, without you knowing who they are. It stays anonymous: sign it in the text if you wish.",
+                "help": "Your idea will be emailed to the secret santa of the person you choose, without you knowing who they are. Your name stays anonymous until the organizer declares the event over: sign it in the text if you want it known before.",
                 "recipient": "For whom?",
                 "choose": "Choose a participant",
                 "content": "Your idea",
@@ -487,6 +487,7 @@ export default {
             "gift": {
                 "for": "For:",
                 "from": "From:",
+                "from_name": "From: {name}",
                 "anonymous": "From: anonymous"
             },
             "event": {
@@ -517,12 +518,13 @@ export default {
                 },
                 "ideas": {
                     "title": "Ideas for {name}",
-                    "text": "The other participants give you ideas, without knowing you are the one giving.",
+                    "text": "The other participants give you ideas, without knowing you are the one giving. Their names stay anonymous until the event is declared over.",
                     "empty": "No idea from the other participants yet."
                 },
                 "santa": {
                     "title": "Your Secret Santa",
-                    "tag_label": "To: your Secret Santa, anonymous",
+                    "tag_label": "To: your Secret Santa, anonymous until the event is over",
+                    "revealed": "The event is over: it was {name}!",
                     "surprise": "Someone drew you. Surprise on {date}!",
                     "text": "Give them hints: a wish, a size, an allergy. Your messages reach them by email.",
                     "empty": "You have not written to them yet.",
@@ -532,7 +534,7 @@ export default {
                 },
                 "suggest": {
                     "title": "An idea for someone else?",
-                    "text": "It goes to the Secret Santa of the chosen person, without you knowing who that is.",
+                    "text": "It goes to the Secret Santa of the chosen person, without you knowing who that is. Your name stays anonymous until the event is declared over.",
                     "for": "For {name}"
                 },
                 "secret": {
@@ -612,6 +614,17 @@ export default {
             },
             "force": {
                 "ok": "Force it"
+            },
+            "finish": {
+                "card": "Is the event over?",
+                "card_text": "Once the gifts are exchanged, reveal to each participant their Secret Santa and who gave them ideas. Until then, everything stays anonymous.",
+                "button": "Declare the event over",
+                "done": "Event declared over on {date}: each participant sees their Secret Santa and who gave them ideas.",
+                "title": "Declare the event over?",
+                "body": "Each participant will see on their page the name of their Secret Santa and of everyone who suggested a gift idea for them. You will see the list of targets too.",
+                "warning": "This is final: the names can't be hidden again.",
+                "word": "finish",
+                "ok": "Finish the event"
             },
             "reveal": {
                 "title": "Reveal who gives to whom?",

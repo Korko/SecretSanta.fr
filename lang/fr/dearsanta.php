@@ -62,7 +62,7 @@ return [
     ],
     'suggestion' => [
         'open' => 'Suggérer une idée cadeau pour quelqu\'un d\'autre',
-        'help' => 'Votre idée sera envoyée par email au père/mère noël secret de la personne choisie, sans que vous sachiez qui c\'est. Elle reste anonyme : signez-la dans le texte si vous le souhaitez.',
+        'help' => 'Votre idée sera envoyée par email au père/mère noël secret de la personne choisie, sans que vous sachiez qui c\'est. Votre nom reste anonyme jusqu\'à ce que l\'organisateur/organisatrice déclare l\'évènement terminé : signez-la dans le texte si vous voulez qu\'on le sache avant.',
         'recipient' => 'Pour qui ?',
         'choose' => 'Choisir un(e) participant(e)',
         'content' => 'Votre idée',

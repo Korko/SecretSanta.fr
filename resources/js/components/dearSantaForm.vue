@@ -41,6 +41,9 @@
                 resendTargetEmailsUrl: this.data.resendTargetEmailsUrl,
                 targetDearSantaLastUpdate: this.data.targetDearSantaLastUpdate,
                 targetsRevealed: this.data.targetsRevealed,
+                // The organizer said the event is over: their santa and the ideas' senders are no secret anymore
+                finished: !!this.data.finished,
+                santa: this.data.santa || null,
                 endsAt: this.data.ends_at,
                 now: Date.now(),
                 report: this.data.report,
@@ -163,6 +166,8 @@
                     this.suggestions = data.suggestions;
                     this.receivedSuggestions = data.receivedSuggestions;
                     this.targetMessages = data.targetMessages || [];
+                    this.finished = !!data.finished;
+                    this.santa = data.santa || null;
                 });
             },
             requestEmailChange() {
@@ -321,9 +326,9 @@
                         <p class="pg-p">{{ $t('pages.participant.ideas.text') }}</p>
                         <ul v-if="receivedSuggestionsList.length" class="pg-ideas">
                             <li v-for="idea in receivedSuggestionsList" :key="idea.id" class="pg-idea suggestion-received">
-                                <img :src="'/images/logo-icon.svg'" :alt="$t('pages.gift.anonymous')" width="28" height="30" />
+                                <img :src="'/images/logo-icon.svg'" :alt="idea.sender ? $t('pages.gift.from_name', { name: idea.sender }) : $t('pages.gift.anonymous')" width="28" height="30" />
                                 <p v-html="nl2br(e(idea.mail_body))" />
-                                <p class="pg-small">{{ $t('pages.on', { date: idea.created_at }) }}</p>
+                                <p class="pg-small"><strong v-if="idea.sender" class="suggestion-sender">{{ $t('pages.gift.from_name', { name: idea.sender }) }} · </strong>{{ $t('pages.on', { date: idea.created_at }) }}</p>
                             </li>
                         </ul>
                         <p v-else class="pg-small">{{ $t('pages.participant.ideas.empty') }}</p>
@@ -332,8 +337,8 @@
                     <section class="pg-card" aria-labelledby="t-santa">
                         <h2 id="t-santa" class="pg-h2"><span class="pg-ico pg-ico--green"><icon name="mail" :size="20" /></span>{{ $t('pages.participant.santa.title') }}</h2>
                         <div class="pg-tagrow">
-                            <gift-tag :label="$t('pages.gift.for')" value="?" :aria-label="$t('pages.participant.santa.tag_label')" />
-                            <span class="pg-small">{{ $t('pages.participant.santa.surprise', { date: eventDate }) }}</span>
+                            <gift-tag :label="$t('pages.gift.for')" :value="finished && santa ? santa : '?'" :aria-label="finished && santa ? null : $t('pages.participant.santa.tag_label')" class="santa-name" />
+                            <span class="pg-small">{{ finished && santa ? $t('pages.participant.santa.revealed', { name: santa }) : $t('pages.participant.santa.surprise', { date: eventDate }) }}</span>
                         </div>
                         <p class="pg-p">{{ $t('pages.participant.santa.text') }}</p>
                         <ol v-if="santaThread.length" class="pg-thread">

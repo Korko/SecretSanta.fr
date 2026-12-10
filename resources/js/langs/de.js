@@ -126,7 +126,7 @@ export default {
             },
             "suggestion": {
                 "open": "Eine Geschenkidee für jemand anderen vorschlagen",
-                "help": "Ihre Idee wird per E-Mail an den geheimen Weihnachtsmann der gewählten Person gesendet, ohne dass Sie erfahren, wer das ist. Sie bleibt anonym: Unterschreiben Sie sie im Text, wenn Sie möchten.",
+                "help": "Ihre Idee wird per E-Mail an den geheimen Weihnachtsmann der gewählten Person gesendet, ohne dass Sie erfahren, wer das ist. Ihr Name bleibt anonym, bis der Organisator die Veranstaltung für beendet erklärt: Unterschreiben Sie sie im Text, wenn man es vorher wissen soll.",
                 "recipient": "Für wen?",
                 "choose": "Einen Teilnehmer wählen",
                 "content": "Ihre Idee",
@@ -487,6 +487,7 @@ export default {
             "gift": {
                 "for": "Für:",
                 "from": "Von:",
+                "from_name": "Von: {name}",
                 "anonymous": "Von: anonym"
             },
             "event": {
@@ -517,12 +518,13 @@ export default {
                 },
                 "ideas": {
                     "title": "Ideen für {name}",
-                    "text": "Die anderen Teilnehmer geben Ihnen Ideen, ohne zu wissen, dass Sie schenken.",
+                    "text": "Die anderen Teilnehmer geben Ihnen Ideen, ohne zu wissen, dass Sie schenken. Ihre Namen bleiben anonym, bis die Veranstaltung für beendet erklärt wird.",
                     "empty": "Noch keine Idee der anderen Teilnehmer."
                 },
                 "santa": {
                     "title": "Ihr Secret Santa",
-                    "tag_label": "Für: Ihren Secret Santa, anonym",
+                    "tag_label": "Für: Ihren Secret Santa, anonym bis zum Ende der Veranstaltung",
+                    "revealed": "Die Veranstaltung ist vorbei: Es war {name}!",
                     "surprise": "Jemand hat Sie gezogen. Überraschung am {date}!",
                     "text": "Geben Sie Hinweise: ein Wunsch, eine Größe, eine Allergie. Ihre Nachrichten erreichen ihn per E-Mail.",
                     "empty": "Sie haben noch nicht geschrieben.",
@@ -532,7 +534,7 @@ export default {
                 },
                 "suggest": {
                     "title": "Eine Idee für jemand anderen?",
-                    "text": "Sie geht an den Secret Santa der gewählten Person, ohne dass Sie wissen, wer das ist.",
+                    "text": "Sie geht an den Secret Santa der gewählten Person, ohne dass Sie wissen, wer das ist. Ihr Name bleibt anonym, bis die Veranstaltung für beendet erklärt wird.",
                     "for": "Für {name}"
                 },
                 "secret": {
@@ -612,6 +614,17 @@ export default {
             },
             "force": {
                 "ok": "Erzwingen"
+            },
+            "finish": {
+                "card": "Ist die Veranstaltung vorbei?",
+                "card_text": "Sobald die Geschenke ausgetauscht sind, zeigen Sie jedem Teilnehmer seinen Secret Santa und wer ihm Ideen gegeben hat. Bis dahin bleibt alles anonym.",
+                "button": "Veranstaltung für beendet erklären",
+                "done": "Veranstaltung am {date} für beendet erklärt: Jeder Teilnehmer sieht seinen Secret Santa und wer ihm Ideen gegeben hat.",
+                "title": "Veranstaltung für beendet erklären?",
+                "body": "Jeder Teilnehmer sieht auf seiner Seite den Namen seines Secret Santa und aller, die ihm eine Geschenkidee vorgeschlagen haben. Sie sehen auch die Liste der Ziele.",
+                "warning": "Das ist endgültig: Die Namen können nicht mehr verborgen werden.",
+                "word": "beenden",
+                "ok": "Veranstaltung beenden"
             },
             "reveal": {
                 "title": "Aufdecken, wer wen beschenkt?",

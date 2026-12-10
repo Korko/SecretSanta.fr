@@ -62,7 +62,7 @@ return [
     ],
     'suggestion' => [
         'open' => 'Suggest a gift idea for someone else',
-        'help' => 'Your idea will be emailed to the secret santa of the person you choose, without you knowing who they are. It stays anonymous: sign it in the text if you wish.',
+        'help' => 'Your idea will be emailed to the secret santa of the person you choose, without you knowing who they are. Your name stays anonymous until the organizer declares the event over: sign it in the text if you want it known before.',
         'recipient' => 'For whom?',
         'choose' => 'Choose a participant',
         'content' => 'Your idea',

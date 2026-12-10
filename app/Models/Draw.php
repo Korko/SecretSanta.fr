@@ -33,6 +33,7 @@ use STS\Metrics\Metric;
  * @property string|null $location where the gifts are exchanged, optional
  * @property string|null $budget per gift, in euros, optional
  * @property CarbonImmutable|null $targets_revealed_at
+ * @property CarbonImmutable|null $finished_at the organizer said the event is over: participants see who gave to them
  * @property-read CarbonImmutable $deleted_at
  * @property CarbonImmutable|null $organizer_received_at
  * @property int|null $organizer_participant_id
@@ -188,7 +189,13 @@ final class Draw extends Model
     // Once the event is over the organizer sees every target, no need to reveal them
     public function targetsVisible(): bool
     {
-        return $this->expired || $this->targets_revealed_at !== null;
+        return $this->expired || $this->finished_at !== null || $this->targets_revealed_at !== null;
+    }
+
+    // Confirmed over by the organizer: each participant learns who their santa was and who gave them ideas
+    public function finished(): bool
+    {
+        return $this->finished_at !== null;
     }
 
     protected static function booted(): void
@@ -262,6 +269,7 @@ final class Draw extends Model
         return [
             'expires_at' => 'immutable_datetime',
             'targets_revealed_at' => 'immutable_datetime',
+            'finished_at' => 'immutable_datetime',
             'organizer_received_at' => 'immutable_datetime',
             'mail_title' => EncryptedString::class,
             'mail_body' => EncryptedString::class,

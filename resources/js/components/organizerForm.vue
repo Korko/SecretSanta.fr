@@ -54,6 +54,7 @@
                 changeEmailUrls: this.data.changeEmailUrls,
                 changeNameUrls: this.data.changeNameUrls,
                 targetsRevealedAt: this.data.targetsRevealedAt,
+                finishedAt: this.data.finishedAt,
                 targets: this.data.targets,
                 // Purely visual: the targets stay revealed server-side, only this screen hides them
                 targetsHidden: this.readTargetsHidden(),
@@ -123,7 +124,7 @@
                 return new Date(this.drawn_at).toLocaleDateString(this.$i18n.locale, { day: 'numeric', month: 'long' });
             },
             finalAvailable() {
-                return this.finalCsvAvailable && (this.expired || !!this.targetsRevealedAt);
+                return this.finalCsvAvailable && (this.expired || !!this.targetsRevealedAt || !!this.finishedAt);
             },
             receivedCount() {
                 return Object.values(this.participants).filter(p => p.mail.delivery_status === 'read').length;
@@ -323,6 +324,25 @@
                     this.endedByServer = true;
                 }
                 return Promise.reject(error);
+            },
+            confirmFinish() {
+                // Permanent and visible to every participant: typed, like the reveal
+                this.$refs.dialog.open({
+                    title: this.$t('pages.finish.title'),
+                    body: this.$t('pages.finish.body'),
+                    warning: this.$t('pages.finish.warning'),
+                    word: this.$t('pages.finish.word'),
+                    ok: this.$t('pages.finish.ok'),
+                    danger: true
+                }).then(() => this.finish(), () => {});
+            },
+            finish() {
+                return fetch(this.routes.finishUrl, 'POST')
+                    .then(data => {
+                        this.finishedAt = data.finishedAt;
+                        this.targets = data.targets;
+                    })
+                    .catch(this.checkEnded);
             },
             revealTargets() {
                 return fetch(this.routes.revealTargetsUrl, 'POST')
@@ -673,6 +693,16 @@
                             <p class="pg-small">{{ $t('pages.recaps.final_help', { date: expirationDateLong }) }}</p>
                             <p v-if="finalCsvAvailable === null" class="pg-small" role="status">{{ $t('organizer.download.computing') }}</p>
                         </template>
+                    </section>
+
+                    <!-- After the gifts: each participant learns who their santa was and who gave them ideas -->
+                    <section v-if="!expired" class="pg-card pg-card--side finish">
+                        <h2 class="pg-h3"><span class="pg-ico pg-ico--gold"><icon :name="finishedAt ? 'eye' : 'gift'" :size="18" /></span>{{ $t('pages.finish.card') }}</h2>
+                        <template v-if="!finishedAt">
+                            <p class="pg-small">{{ $t('pages.finish.card_text') }}</p>
+                            <button type="button" class="pg-btn pg-self-start finish-open" @click="confirmFinish"><icon name="gift" :size="16" />{{ $t('pages.finish.button') }}</button>
+                        </template>
+                        <p v-else class="pg-small finished">{{ $t('pages.finish.done', { date: new Date(finishedAt).toLocaleString($i18n.locale) }) }}</p>
                     </section>
 
                     <section class="pg-card pg-card--side reveal">

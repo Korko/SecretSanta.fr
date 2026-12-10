@@ -95,6 +95,7 @@ final class DearSantaController extends Controller
             'channel' => $participant->broadcastChannel(),
             'organizer' => $participant->draw->organizer_name,
             'targetsRevealed' => $participant->draw->targets_revealed_at !== null,
+            ...$this->finishedState($participant),
             'ends_at' => $participant->draw->ends_at, // after it, the organizer sees every target
             'report' => $participant->report,
             'isOrganizer' => $participant->isOrganizer(),
@@ -283,6 +284,7 @@ final class DearSantaController extends Controller
     public function fetchState(Participant $participant): JsonResponse
     {
         return response()->json([
+            ...$this->finishedState($participant),
             'suggestions' => $this->sentSuggestions($participant),
             'receivedSuggestions' => $this->receivedSuggestions($participant),
             'targetMessages' => $this->targetMessages($participant),
@@ -369,13 +371,27 @@ final class DearSantaController extends Controller
     /** @return SupportCollection<int, array{id: int, mail_body: string, created_at: mixed}> */
     private function receivedSuggestions(Participant $participant): SupportCollection
     {
-        return $participant->target->receivedSuggestions()->get()
+        return $participant->target->receivedSuggestions()->with('sender')->get()
             ->reject(fn (GiftSuggestion $suggestion): bool => $suggestion->sender_id === $participant->id)
             ->map(fn (GiftSuggestion $suggestion): array => [
                 'id' => $suggestion->mail->id,
                 'mail_body' => $suggestion->mail_body,
                 'created_at' => $suggestion->mail->created_at,
+                // Anonymous until the organizer says the event is over (null too once the sender left the draw)
+                'sender' => $participant->draw->finished() ? $suggestion->sender?->name : null,
             ])->values();
+    }
+
+    // Once the organizer says the event is over, their santa is no secret anymore
+    /** @return array{finished: bool, santa: string|null} */
+    private function finishedState(Participant $participant): array
+    {
+        $finished = $participant->draw->finished();
+
+        return [
+            'finished' => $finished,
+            'santa' => $finished ? $participant->santa?->name : null,
+        ];
     }
 
     // A message to their santa, as its sender sees it (dear_santas has no timestamps: the dates come from the mail)

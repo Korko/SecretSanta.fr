@@ -391,8 +391,43 @@ it('lets a participant suggest a gift idea to the santa of someone else than the
     // Also on the santa's page, as a recap
     $received = ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $recipient->santa]))->json('receivedSuggestions');
     expect($received)->toHaveCount(1)
-        ->and($received[0])->toMatchArray(['mail_body' => 'A board game'])
-        ->and($received[0])->not->toHaveKey('sender');
+        ->and($received[0])->toMatchArray(['mail_body' => 'A board game', 'sender' => null]);
+});
+
+it('reveals the santa and the gift ideas senders once the organizer declares the event over', function (): void {
+    Notification::fake();
+
+    $draw = Draw::factory()->hasParticipants(4)->create();
+    $sender = $draw->participants->first();
+    $recipient = $draw->participants->first(fn ($p): bool => ! $p->is($sender) && ! $p->is($sender->target));
+
+    ajaxPost(URL::signedRoute('dearSanta.suggest', ['participant' => $sender]), [
+        'recipient' => $recipient->hash,
+        'content' => 'A board game',
+    ])->assertSuccessful();
+
+    $santaPage = fn () => ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $recipient->santa]))->assertSuccessful();
+    $recipientPage = fn () => ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $recipient]))->assertSuccessful();
+
+    // Anonymous until then
+    expect($recipientPage()->json('finished'))->toBeFalse()
+        ->and($recipientPage()->json('santa'))->toBeNull()
+        ->and($santaPage()->json('receivedSuggestions.0.sender'))->toBeNull();
+
+    ajaxPost(URL::signedRoute('organizerPanel.finish', ['draw' => $draw]))->assertSuccessful()
+        ->assertJsonPath('targets.'.$recipient->hash, $recipient->target->name);
+    $finishedAt = $draw->fresh()->finished_at;
+
+    expect($finishedAt)->not->toBeNull()
+        ->and($recipientPage()->json('finished'))->toBeTrue()
+        ->and($recipientPage()->json('santa'))->toBe($recipient->santa->name)
+        ->and($santaPage()->json('receivedSuggestions.0.sender'))->toBe($sender->name)
+        ->and(ajaxGet(URL::signedRoute('dearSanta.fetchState', ['participant' => $recipient]))->json('santa'))->toBe($recipient->santa->name)
+        ->and(ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->json('targets'))->toHaveCount(4);
+
+    // Declaring it again keeps the first date
+    ajaxPost(URL::signedRoute('organizerPanel.finish', ['draw' => $draw]))->assertSuccessful();
+    expect($draw->fresh()->finished_at->equalTo($finishedAt))->toBeTrue();
 });
 
 it("refuses a gift idea for oneself or one's own target", function (): void {

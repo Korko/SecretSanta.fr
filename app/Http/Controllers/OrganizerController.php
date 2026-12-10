@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Events\ParticipantUpdated;
 use App\Http\Requests\OrganizerChangeEmailRequest;
 use App\Http\Requests\OrganizerChangeNameRequest;
 use App\Models\Draw;
@@ -85,7 +86,29 @@ final class OrganizerController extends Controller
             'maxParticipants' => $draw->maxParticipants(),
             'contact' => config()->string('app.email'),
             'targetsRevealedAt' => $draw->targets_revealed_at,
+            'finishedAt' => $draw->finished_at,
             'targets' => $draw->targetsVisible() ? $this->targets($draw) : null,
+        ]);
+    }
+
+    // "The event is over": irreversible, every participant's page then shows their santa and who gave them ideas
+    public function finish(Draw $draw): JsonResponse
+    {
+        $draw->abortIfExpired();
+
+        if ($draw->finished_at === null) {
+            $draw->finished_at = now();
+            $draw->save();
+
+            $draw->createMetric('finished');
+
+            // Open pages refetch their state, now with the names
+            $draw->participants->each(fn (Participant $participant) => event(new ParticipantUpdated($participant)));
+        }
+
+        return response()->json([
+            'finishedAt' => $draw->finished_at,
+            'targets' => $this->targets($draw),
         ]);
     }
 

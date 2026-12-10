@@ -62,7 +62,7 @@ return [
     ],
     'suggestion' => [
         'open' => 'Eine Geschenkidee für jemand anderen vorschlagen',
-        'help' => 'Ihre Idee wird per E-Mail an den geheimen Weihnachtsmann der gewählten Person gesendet, ohne dass Sie erfahren, wer das ist. Sie bleibt anonym: Unterschreiben Sie sie im Text, wenn Sie möchten.',
+        'help' => 'Ihre Idee wird per E-Mail an den geheimen Weihnachtsmann der gewählten Person gesendet, ohne dass Sie erfahren, wer das ist. Ihr Name bleibt anonym, bis der Organisator die Veranstaltung für beendet erklärt: Unterschreiben Sie sie im Text, wenn man es vorher wissen soll.',
         'recipient' => 'Für wen?',
         'choose' => 'Einen Teilnehmer wählen',
         'content' => 'Ihre Idee',

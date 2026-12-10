@@ -86,6 +86,8 @@ Route::middleware('signed')->group(function (): void {
             ->name('organizerPanel.csvFinal');
         Route::post('/draw/{draw}/revealTargets', [OrganizerController::class, 'revealTargets'])
             ->name('organizerPanel.revealTargets');
+        Route::post('/draw/{draw}/finish', [OrganizerController::class, 'finish'])
+            ->name('organizerPanel.finish');
         Route::post('/draw/{draw}/participants', [OrganizerController::class, 'changeParticipants'])
             ->name('organizerPanel.changeParticipants')->middleware('throttle:email');
         Route::post('/draw/{draw}/restore', [OrganizerController::class, 'restore'])
