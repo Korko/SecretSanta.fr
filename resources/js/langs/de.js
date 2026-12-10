@@ -519,7 +519,7 @@ export default {
                 },
                 "santa": {
                     "title": "Ihr Secret Santa",
-                    "tag_label": "Von: Ihr Secret Santa, anonym",
+                    "tag_label": "Für: Ihren Secret Santa, anonym",
                     "surprise": "Jemand hat Sie gezogen. Überraschung am {date}!",
                     "text": "Geben Sie Hinweise: ein Wunsch, eine Größe, eine Allergie. Ihre Nachrichten erreichen ihn per E-Mail.",
                     "empty": "Sie haben noch nicht geschrieben.",

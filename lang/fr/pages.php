@@ -54,7 +54,7 @@ return [
         ],
         'santa' => [
             'title' => 'Votre Secret Santa',
-            'tag_label' => 'De : votre Secret Santa, anonyme',
+            'tag_label' => 'Pour : votre Secret Santa, anonyme',
             'surprise' => 'Quelqu\'un vous a tiré(e) au sort. Surprise le {date} !',
             'text' => 'Donnez-lui des pistes : une envie, une taille, une allergie. Vos messages lui arrivent par e-mail.',
             'empty' => 'Vous ne lui avez pas encore écrit.',

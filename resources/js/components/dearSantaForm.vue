@@ -332,7 +332,7 @@
                     <section class="pg-card" aria-labelledby="t-santa">
                         <h2 id="t-santa" class="pg-h2"><span class="pg-ico pg-ico--green"><icon name="mail" :size="20" /></span>{{ $t('pages.participant.santa.title') }}</h2>
                         <div class="pg-tagrow">
-                            <gift-tag :label="$t('pages.gift.from')" value="?" :aria-label="$t('pages.participant.santa.tag_label')" />
+                            <gift-tag :label="$t('pages.gift.for')" value="?" :aria-label="$t('pages.participant.santa.tag_label')" />
                             <span class="pg-small">{{ $t('pages.participant.santa.surprise', { date: eventDate }) }}</span>
                         </div>
                         <p class="pg-p">{{ $t('pages.participant.santa.text') }}</p>
