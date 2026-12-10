@@ -13,8 +13,8 @@ return [
         'read' => 'Lu',
         'error' => 'En échec',
         'error_unknown' => 'Adresse à vérifier',
-        'not_received' => 'pas encore confirmé par le serveur du destinataire',
-        'not_read' => 'pas encore lu',
+        'delayed' => 'Retardé',
+        'delayed_help' => 'Le serveur du destinataire a différé la livraison et réessaie : rien à faire pour l\'instant.',
     ],
     'gift' => [
         'for' => 'Pour :',

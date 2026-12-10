@@ -26,7 +26,7 @@
                     return this.$t('organizer.report.' + this.report);
                 }
                 const status = this.mail.delivery_status;
-                return this.$t(['created', 'sending'].includes(status) ? 'pages.status.waiting' : 'pages.status.' + ({ read: 'read', received: 'received', error: 'error' }[status] || 'sent'));
+                return this.$t(['created', 'sending'].includes(status) ? 'pages.status.waiting' : 'pages.status.' + ({ read: 'read', received: 'received', error: 'error', delayed: 'delayed' }[status] || 'sent'));
             },
             detail() {
                 if (!this.detailed) {
@@ -38,7 +38,8 @@
                 if (this.mail.delivery_status === 'error') {
                     return this.mail.bounce_reason ? this.$t('common.email.bounce.' + this.mail.bounce_reason) : this.$t('pages.status.error_unknown');
                 }
-                return { sent: this.$t('pages.status.not_received'), received: this.$t('pages.status.not_read') }[this.mail.delivery_status] || null;
+                // Only what the pill can't say on its own: sent, received and read speak for themselves
+                return this.mail.delivery_status === 'delayed' ? this.$t('pages.status.delayed_help') : null;
             },
         },
     };

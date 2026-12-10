@@ -478,8 +478,8 @@ export default {
                 "read": "Read",
                 "error": "Failed",
                 "error_unknown": "Address to check",
-                "not_received": "not confirmed by the recipient's server yet",
-                "not_read": "not read yet"
+                "delayed": "Delayed",
+                "delayed_help": "The recipient's server postponed the delivery and is retrying: nothing to do for now."
             },
             "gift": {
                 "for": "For:",
