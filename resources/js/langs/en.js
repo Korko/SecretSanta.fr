@@ -212,6 +212,7 @@ export default {
                     "both": "Both ways: click to apply one way only",
                     "oneWay": "One way only: click to apply both ways",
                     "derived": "Added from {name}'s row",
+                    "removeDerived": "Stop excluding this way ({name} keeps a one-way exclusion)",
                     "remove": "Remove the exclusion {name}",
                     "help": "An exclusion applies both ways: the arrow on each tag limits it to one way (imported ones keep the file's direction)."
                 },
