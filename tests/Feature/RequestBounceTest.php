@@ -285,6 +285,7 @@ it('calls a delayed mail received once the server would have bounced it', functi
     Notification::fake();
     $mail = Draw::factory()->hasParticipants(3)->create()->participants->first()->mail;
     $mail->updateDeliveryStatus(DeliveryStatus::Sent);
+
     $until = now()->addDays(2)->toRfc2822String();
     $report = "Content-Type: message/delivery-status\r\n\r\nAction: delayed\r\n".str_replace('{until}', $until, $retry);
 
