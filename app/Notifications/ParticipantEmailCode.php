@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Contracts\WithDrawSecret;
+use App\Attributes\NeedsDrawSecret;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -15,9 +15,10 @@ use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Support\Facades\Lang;
 
 // Sent to the address a participant wants to move to: typing the code back on their page proves they own it
+#[NeedsDrawSecret]
 #[Backoff(30)]
 #[Tries(10)]
-final class ParticipantEmailCode extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, WithDrawSecret
+final class ParticipantEmailCode extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit
 {
     use Queueable;
 

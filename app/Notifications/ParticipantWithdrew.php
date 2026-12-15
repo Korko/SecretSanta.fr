@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Contracts\WithDrawSecret;
+use App\Attributes\NeedsDrawSecret;
 use App\Models\Draw;
 use DrawCrypt;
 use Illuminate\Bus\Queueable;
@@ -19,9 +19,10 @@ use Illuminate\Support\Facades\URL;
 
 // Sent to the organizer when a participant leaves the draw from their own page (their santa got a new target):
 // they can bring them back from their panel, if someone else got their email and withdrew in their place
+#[NeedsDrawSecret]
 #[Backoff(30)]
 #[Tries(10)]
-final class ParticipantWithdrew extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, WithDrawSecret
+final class ParticipantWithdrew extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit
 {
     use Queueable;
 

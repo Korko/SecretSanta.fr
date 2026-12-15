@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Contracts\WithDrawSecret;
+use App\Attributes\NeedsDrawSecret;
 use App\Enums\ReportReason;
 use App\Models\Draw;
 use DrawCrypt;
@@ -20,9 +20,10 @@ use Illuminate\Support\Facades\URL;
 
 // Sent to the organizer when a participant reports their target email: a mistyped address is best fixed
 // right away, before the right person thinks they were forgotten
+#[NeedsDrawSecret]
 #[Backoff(30)]
 #[Tries(10)]
-final class ParticipantReported extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, WithDrawSecret
+final class ParticipantReported extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit
 {
     use Queueable;
 
