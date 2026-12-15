@@ -4,27 +4,16 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Attributes\NeedsDrawSecret;
 use App\Channels\TrackedMailChannel;
 use App\Models\DearSanta as DearSantaModel;
 use App\Models\Draw;
 use App\Models\Mail;
 use App\Models\Participant;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldBeEncrypted;
-use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
-use Illuminate\Queue\Attributes\Backoff;
-use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Queue\SerializesModels;
 
-#[NeedsDrawSecret]
-#[Backoff(30)]
-#[Tries(10)]
-final class DearSanta extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, TrackedNotification
+final class DearSanta extends DrawNotification implements TrackedNotification
 {
-    use Queueable;
     use SerializesModels;
 
     public function __construct(private DearSantaModel $dearSanta) {}

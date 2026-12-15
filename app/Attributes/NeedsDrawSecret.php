@@ -8,7 +8,7 @@ use Attribute;
 use ReflectionClass;
 
 // A queued job or notification that reads the draw's encrypted data: only these get the draw secret in their payload
-// (see AppServiceProvider::bootJobs). Any other job runs without it
+// (see AppServiceProvider::bootJobs). Any other job runs without it. Inherited, unlike PHP attributes themselves
 #[Attribute(Attribute::TARGET_CLASS)]
 final class NeedsDrawSecret
 {
@@ -23,6 +23,15 @@ final class NeedsDrawSecret
             return false;
         }
 
-        return self::$cache[$name] ??= (new ReflectionClass($name))->getAttributes(self::class) !== [];
+        // Up the parents, like Laravel reads Tries or Backoff: a DrawNotification needs it
+        return self::$cache[$name] ??= (function () use ($name): bool {
+            for ($class = new ReflectionClass($name); $class !== false; $class = $class->getParentClass()) {
+                if ($class->getAttributes(self::class) !== []) {
+                    return true;
+                }
+            }
+
+            return false;
+        })();
     }
 }

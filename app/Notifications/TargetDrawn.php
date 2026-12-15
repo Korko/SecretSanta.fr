@@ -4,26 +4,15 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Attributes\NeedsDrawSecret;
 use App\Channels\TrackedMailChannel;
 use App\Models\Participant;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldBeEncrypted;
-use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
-use Illuminate\Queue\Attributes\Backoff;
 use Illuminate\Queue\Attributes\MaxExceptions;
-use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Support\Facades\Lang;
 
-#[NeedsDrawSecret]
-#[Backoff(30)]
 #[MaxExceptions(10)]
-#[Tries(10)]
-final class TargetDrawn extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, TrackedNotification
+final class TargetDrawn extends DrawNotification implements TrackedNotification
 {
-    use Queueable;
     use TracksSantaMail;
 
     /**

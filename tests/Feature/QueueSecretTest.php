@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 use App\Attributes\NeedsDrawSecret;
 use App\Models\Draw;
+use App\Notifications\OrganizerRecap;
 use App\Notifications\TargetDrawn;
+use App\Notifications\TargetRenamed;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -107,4 +110,18 @@ test('every queued notification reading encrypted data asks for the draw secret'
             expect(NeedsDrawSecret::on($class))->toBeTrue($class);
         }
     }
+});
+
+test('draw notifications inherit their retries, a notification overriding them with its own attribute', function (): void {
+    $draw = Draw::factory()->create();
+
+    $renamed = new SendQueuedNotifications(collect([$draw]), new TargetRenamed('Old', 'New'), ['mail']);
+    expect($renamed->tries)->toBe(10)
+        ->and($renamed->backoff())->toBe(30)
+        ->and(NeedsDrawSecret::on(TargetRenamed::class))->toBeTrue();
+
+    $recap = new SendQueuedNotifications(collect([$draw]), new OrganizerRecap($draw), ['mail']);
+    expect($recap->tries)->toBe(20)
+        ->and($recap->maxExceptions)->toBe(10)
+        ->and($recap->backoff())->toBe(30);
 });

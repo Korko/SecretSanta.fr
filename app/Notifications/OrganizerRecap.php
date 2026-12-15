@@ -4,31 +4,22 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Attributes\NeedsDrawSecret;
 use App\Channels\TrackedMailChannel;
 use App\Models\Draw;
 use App\Models\Mail;
 use App\Models\Participant;
 use DrawCrypt;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldBeEncrypted;
-use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
-use Illuminate\Queue\Attributes\Backoff;
 use Illuminate\Queue\Attributes\MaxExceptions;
 use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Number;
 
-#[NeedsDrawSecret]
-#[Backoff(30)]
 #[MaxExceptions(10)]
 #[Tries(20)]
-final class OrganizerRecap extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, TrackedNotification
+final class OrganizerRecap extends DrawNotification implements TrackedNotification
 {
-    use Queueable;
     use SerializesModels;
 
     public function __construct(private Draw $draw) {}
