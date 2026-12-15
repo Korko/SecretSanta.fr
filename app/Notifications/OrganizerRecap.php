@@ -8,12 +8,10 @@ use App\Channels\TrackedMailChannel;
 use App\Models\Draw;
 use App\Models\Mail;
 use App\Models\Participant;
-use DrawCrypt;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Queue\Attributes\MaxExceptions;
 use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Number;
 
 #[MaxExceptions(10)]
@@ -37,7 +35,7 @@ final class OrganizerRecap extends DrawNotification implements TrackedNotificati
             'deletionDate' => $draw->deleted_at->isoFormat('LL'),
             'participantsCount' => $draw->participants->count(),
             ...self::eventDetails($draw),
-            'panelLink' => URL::signedRoute('organizerPanel', ['draw' => $draw->hash]).'#'.base64_encode(DrawCrypt::getSecret()),
+            'panelLink' => $draw->panelUrl(),
         ];
     }
 

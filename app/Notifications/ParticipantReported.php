@@ -6,10 +6,8 @@ namespace App\Notifications;
 
 use App\Enums\ReportReason;
 use App\Models\Draw;
-use DrawCrypt;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Lang;
-use Illuminate\Support\Facades\URL;
 
 // Sent to the organizer when a participant reports their target email: a mistyped address is best fixed
 // right away, before the right person thinks they were forgotten
@@ -32,7 +30,7 @@ final class ParticipantReported extends DrawNotification
                 'name' => $this->name,
                 'email' => $this->email,
                 'reason' => $this->reason->value,
-                'panelLink' => URL::signedRoute('organizerPanel', ['draw' => $draw->hash]).'#'.base64_encode(DrawCrypt::getSecret()),
+                'panelLink' => $draw->panelUrl(),
             ]);
     }
 }

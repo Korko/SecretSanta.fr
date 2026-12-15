@@ -8,6 +8,7 @@ use App\Casts\EncryptedString;
 use App\Collections\ParticipantsCollection;
 use App\Enums\DeliveryStatus;
 use App\Exceptions\DrawEnded;
+use App\Facades\DrawCrypt;
 use Carbon\CarbonImmutable;
 use Database\Factories\DrawFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\URL;
 use LogicException;
 use STS\Metrics\Facades\Metrics;
 use STS\Metrics\Metric;
@@ -96,6 +98,12 @@ final class Draw extends Model
     }
 
     // Private channel (see BroadcastAuthController), named after a secret so it isn't guessable from the hash either
+    // The organizer panel, signed, with the draw secret in the hash: the link of the organizer's emails
+    public function panelUrl(): string
+    {
+        return URL::signedRoute('organizerPanel', ['draw' => $this->hash]).'#'.base64_encode(DrawCrypt::getSecret());
+    }
+
     public function broadcastChannel(): string
     {
         return 'draw.'.hash_hmac('sha256', 'draw.'.$this->id, config()->string('app.key'));
