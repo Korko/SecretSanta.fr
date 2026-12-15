@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Contracts\WithDrawSecret;
+use App\Attributes\NeedsDrawSecret;
 use App\Models\DearSanta as DearSantaModel;
 use App\Models\GiftSuggestion as GiftSuggestionModel;
 use App\Models\Participant;
@@ -21,9 +21,10 @@ use Illuminate\Queue\Attributes\Tries;
 // within the email telling them about their target (see viewData), never in more emails.
 // Not tracked on purpose: the messages and ideas keep the status of their first delivery, so nothing moves on their
 // senders' pages (a status starting over would tell them when that santa changed, or asked for their recap)
+#[NeedsDrawSecret]
 #[Backoff(30)]
 #[Tries(10)]
-final class TargetMessages extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, WithDrawSecret
+final class TargetMessages extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit
 {
     use Queueable;
 

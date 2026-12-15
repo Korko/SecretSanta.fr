@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Contracts\WithDrawSecret;
+use App\Attributes\NeedsDrawSecret;
 use App\Models\Draw;
 use App\Notifications\TargetDrawn;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-final class FailingJobWithDrawSecret implements ShouldQueue, WithDrawSecret
+#[NeedsDrawSecret]
+final class FailingJobWithDrawSecret implements ShouldQueue
 {
     use Queueable;
 
@@ -23,7 +24,8 @@ final class FailingJobWithDrawSecret implements ShouldQueue, WithDrawSecret
     }
 }
 
-final class CachingJobWithDrawSecret implements ShouldQueue, WithDrawSecret
+#[NeedsDrawSecret]
+final class CachingJobWithDrawSecret implements ShouldQueue
 {
     use Queueable;
 
@@ -102,7 +104,7 @@ test('every queued notification reading encrypted data asks for the draw secret'
     foreach (glob(app_path('Notifications/*.php')) ?: [] as $file) {
         $class = 'App\\Notifications\\'.basename($file, '.php');
         if (is_subclass_of($class, ShouldBeEncrypted::class)) {
-            expect(is_subclass_of($class, WithDrawSecret::class))->toBeTrue($class);
+            expect(NeedsDrawSecret::on($class))->toBeTrue($class);
         }
     }
 });

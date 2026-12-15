@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Contracts\WithDrawSecret;
+use App\Attributes\NeedsDrawSecret;
 use App\Mail\DkimTransport;
 use App\Solvers\CycleSolver;
 use App\Solvers\SolverInterface;
@@ -99,7 +99,7 @@ final class AppServiceProvider extends ServiceProvider
             $data['locale'] = $this->app->getLocale();
             // The secret only for what asks for it: the job itself at this point, or the notification it sends
             $job = $data['commandName'] ?? null;
-            if (($job instanceof SendQueuedNotifications ? $job->notification : $job) instanceof WithDrawSecret) {
+            if (is_object($job) && NeedsDrawSecret::on($job instanceof SendQueuedNotifications ? $job->notification : $job)) {
                 $data['secret'] = base64_encode(DrawCrypt::getSecret());
             }
 
@@ -112,7 +112,7 @@ final class AppServiceProvider extends ServiceProvider
             // The sync queue runs the job in the request: a job that did not ask for the secret keeps the request's
             // data.iv: its former name, in jobs queued before the rename
             $secret = data_get($event->job->payload(), 'data.secret', data_get($event->job->payload(), 'data.iv'));
-            if ($event->connectionName !== 'sync' || is_a($event->job->resolveName(), WithDrawSecret::class, true)) {
+            if ($event->connectionName !== 'sync' || NeedsDrawSecret::on($event->job->resolveName())) {
                 DrawCrypt::setSecret(is_string($secret) ? base64_decode($secret) : DrawCrypt::generateSecret());
             }
 

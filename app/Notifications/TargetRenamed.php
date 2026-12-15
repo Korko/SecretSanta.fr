@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Contracts\WithDrawSecret;
+use App\Attributes\NeedsDrawSecret;
 use App\Models\Participant;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -16,9 +16,10 @@ use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Support\Facades\Lang;
 
 // Same target, new name: not tracked, the santa's target email keeps its own delivery status
+#[NeedsDrawSecret]
 #[Backoff(30)]
 #[Tries(10)]
-final class TargetRenamed extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, WithDrawSecret
+final class TargetRenamed extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit
 {
     use Queueable;
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Attributes\NeedsDrawSecret;
 use App\Channels\TrackedMailChannel;
-use App\Contracts\WithDrawSecret;
 use App\Models\Draw;
 use App\Models\Mail;
 use App\Models\Participant;
@@ -22,10 +22,11 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Number;
 
+#[NeedsDrawSecret]
 #[Backoff(30)]
 #[MaxExceptions(10)]
 #[Tries(20)]
-final class OrganizerRecap extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, TrackedNotification, WithDrawSecret
+final class OrganizerRecap extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, TrackedNotification
 {
     use Queueable;
     use SerializesModels;

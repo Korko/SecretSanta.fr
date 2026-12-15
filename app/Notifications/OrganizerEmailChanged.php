@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Contracts\WithDrawSecret;
+use App\Attributes\NeedsDrawSecret;
 use App\Models\Draw;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -16,9 +16,10 @@ use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Support\Facades\Lang;
 
 // Sent to the previous organizer address when /fix replaces it: if it wasn't them, their panel link still works
+#[NeedsDrawSecret]
 #[Backoff(30)]
 #[Tries(10)]
-final class OrganizerEmailChanged extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, WithDrawSecret
+final class OrganizerEmailChanged extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit
 {
     use Queueable;
 
