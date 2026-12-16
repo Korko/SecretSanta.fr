@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Facades\DrawCrypt;
 use App\Models\Draw;
 use App\Models\GiftSuggestion as GiftSuggestionModel;
 use App\Notifications\GiftSuggestion;
@@ -83,4 +84,14 @@ test('the emails give the organizer a single link, to their panel', function ():
     $suggestion->recipient()->associate($organizer->target);
     $suggestion->save();
     expect(new GiftSuggestion($suggestion)->toMail($organizer)->data()['dearSantaLink'])->toBe($panel);
+});
+
+test("the panel link carries the draw secret, and is the participating organizer's page link", function (): void {
+    Notification::fake();
+    $draw = createServiceDraw(generateParticipants(3));
+    [$organizer, $other] = $draw->participants;
+
+    expect($draw->panelUrl())->toBe(organizerPanelUrl($draw).'#'.base64_encode(DrawCrypt::getSecret()))
+        ->and($organizer->pageUrl())->toBe($draw->panelUrl())
+        ->and($other->pageUrl())->toStartWith(URL::signedRoute('dearSanta', ['participant' => $other->hash]).'#');
 });

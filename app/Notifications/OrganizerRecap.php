@@ -9,7 +9,6 @@ use App\Contracts\WithDrawSecret;
 use App\Models\Draw;
 use App\Models\Mail;
 use App\Models\Participant;
-use DrawCrypt;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -19,7 +18,6 @@ use Illuminate\Queue\Attributes\Backoff;
 use Illuminate\Queue\Attributes\MaxExceptions;
 use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Number;
 
 #[Backoff(30)]
@@ -45,7 +43,7 @@ final class OrganizerRecap extends Notification implements ShouldBeEncrypted, Sh
             'deletionDate' => $draw->deleted_at->isoFormat('LL'),
             'participantsCount' => $draw->participants->count(),
             ...self::eventDetails($draw),
-            'panelLink' => URL::signedRoute('organizerPanel', ['draw' => $draw->hash]).'#'.base64_encode(DrawCrypt::getSecret()),
+            'panelLink' => $draw->panelUrl(),
         ];
     }
 
