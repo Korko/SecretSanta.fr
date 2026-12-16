@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Channels;
 
+use App\Attributes\TrackedMail;
 use App\Models\Draw;
 use App\Models\Mail;
 use App\Models\Participant;
-use App\Notifications\TrackedNotification;
 use App\Services\MailTracker;
 use Closure;
 use Illuminate\Mail\SentMessage;
@@ -69,8 +69,11 @@ final class TrackedMailChannel extends MailChannel
 
     private function mail(mixed $notifiable, Notification $notification): Mail
     {
-        throw_unless(($notifiable instanceof Participant || $notifiable instanceof Draw) && $notification instanceof TrackedNotification, LogicException::class, 'Only tracked notifications to participants or draws go through this channel');
+        throw_unless($notifiable instanceof Participant || $notifiable instanceof Draw, LogicException::class, 'Only notifications to participants or draws go through this channel');
 
-        return $notification->getTrackedMail($notifiable);
+        $mail = TrackedMail::of($notification, $notifiable);
+        throw_unless($mail instanceof Mail, LogicException::class, $notification::class.' has no #[TrackedMail] to go through this channel');
+
+        return $mail;
     }
 }

@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Attributes\TrackedMail;
 use App\Channels\TrackedMailChannel;
 use App\Contracts\WithDrawSecret;
-use App\Models\Draw;
 use App\Models\GiftSuggestion as GiftSuggestionModel;
-use App\Models\Mail;
 use App\Models\Participant;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -22,7 +21,8 @@ use Illuminate\Queue\SerializesModels;
 // To the santa of the person the idea is for (see GiftSuggestionModel)
 #[Backoff(30)]
 #[Tries(10)]
-final class GiftSuggestion extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, TrackedNotification, WithDrawSecret
+#[TrackedMail('suggestion.mail')]
+final class GiftSuggestion extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, WithDrawSecret
 {
     use Queueable;
     use SerializesModels;
@@ -34,11 +34,6 @@ final class GiftSuggestion extends Notification implements ShouldBeEncrypted, Sh
     public function via(Participant $santa): array
     {
         return [TrackedMailChannel::class];
-    }
-
-    public function getTrackedMail(Participant|Draw $notifiable): Mail
-    {
-        return $this->suggestion->mail;
     }
 
     public function toMail(Participant $santa): MailMessage

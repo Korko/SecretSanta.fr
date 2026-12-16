@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Attributes\TrackedMail;
 use App\Channels\TrackedMailChannel;
 use App\Contracts\WithDrawSecret;
 use App\Models\DearSanta as DearSantaModel;
-use App\Models\Draw;
-use App\Models\Mail;
 use App\Models\Participant;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -21,7 +20,8 @@ use Illuminate\Queue\SerializesModels;
 
 #[Backoff(30)]
 #[Tries(10)]
-final class DearSanta extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, TrackedNotification, WithDrawSecret
+#[TrackedMail('dearSanta.mail')]
+final class DearSanta extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, WithDrawSecret
 {
     use Queueable;
     use SerializesModels;
@@ -35,11 +35,6 @@ final class DearSanta extends Notification implements ShouldBeEncrypted, ShouldQ
     public function via(Participant $santa): array
     {
         return [TrackedMailChannel::class];
-    }
-
-    public function getTrackedMail(Participant|Draw $notifiable): Mail
-    {
-        return $this->dearSanta->mail;
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Attributes\TrackedMail;
 use App\Channels\TrackedMailChannel;
 use App\Contracts\WithDrawSecret;
 use App\Models\Participant;
@@ -20,10 +21,10 @@ use Illuminate\Support\Facades\Lang;
 #[Backoff(30)]
 #[MaxExceptions(10)]
 #[Tries(10)]
-final class TargetDrawn extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, TrackedNotification, WithDrawSecret
+#[TrackedMail]
+final class TargetDrawn extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, WithDrawSecret
 {
     use Queueable;
-    use TracksSantaMail;
 
     /**
      * Get the notification's delivery channels.
