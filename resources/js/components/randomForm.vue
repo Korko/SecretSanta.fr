@@ -427,7 +427,7 @@
                             @removeExclusion="removeExclusion(participants[0], $event)"
                             @addExclusion="addExclusion(participants[0], $event)"
                             @toggleDirection="toggleDirection(participants[0], $event)"
-                            @removeDerived="toggleDirection($event, participants[0])"
+                            @removeDerived="owner => toggleDirection(owner, participants[0])"
                         />
                         <div v-else class="orga-bloc__champs">
                             <div class="participant__champ">
@@ -492,7 +492,7 @@
                                 @removeExclusion="removeExclusion(participant, $event)"
                                 @addExclusion="addExclusion(participant, $event)"
                                 @toggleDirection="toggleDirection(participant, $event)"
-                                @removeDerived="toggleDirection($event, participant)"
+                                @removeDerived="owner => toggleDirection(owner, participant)"
                                 @delete="participants.splice(idx, 1)"
                             />
                         </template>
