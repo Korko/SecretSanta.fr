@@ -7,7 +7,6 @@ namespace App\Console\Commands;
 use App\Enums\BounceReason;
 use App\Models\Mail;
 use App\Models\Participant;
-use DrawCrypt;
 use Exception;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -48,7 +47,7 @@ final class ListDraw extends Command
 
         info('Draw #'.$draw->id.' - '.$draw->mail_title.' ('.$draw->expires_at.')');
         info('Organizer: '.$draw->organizer_name.' <'.$draw->organizer_email.'>');
-        note(URL::signedRoute('organizerPanel', ['draw' => $draw->hash]).'#'.base64_encode(DrawCrypt::getSecret()));
+        note($draw->panelUrl());
         $this->newLine();
 
         table(

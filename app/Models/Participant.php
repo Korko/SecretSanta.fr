@@ -97,11 +97,9 @@ final class Participant extends Model
     // their panel, which holds their participant part too (their dearSanta link leads there)
     public function pageUrl(): string
     {
-        $url = $this->isOrganizer()
-            ? URL::signedRoute('organizerPanel', ['draw' => $this->draw->hash])
-            : URL::signedRoute('dearSanta', ['participant' => $this->hash]);
-
-        return $url.'#'.base64_encode(DrawCrypt::getSecret());
+        return $this->isOrganizer()
+            ? $this->draw->panelUrl()
+            : URL::signedRoute('dearSanta', ['participant' => $this->hash]).'#'.base64_encode(DrawCrypt::getSecret());
     }
 
     // Private channel (see BroadcastAuthController), named after a secret so it isn't guessable from the hash either
