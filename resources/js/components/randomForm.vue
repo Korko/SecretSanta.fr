@@ -339,7 +339,7 @@
                                         @removeExclusion="removeExclusion(participant, $event)"
                                         @addExclusion="addExclusion(participant, $event)"
                                         @toggleDirection="toggleDirection(participant, $event)"
-                                        @removeDerived="toggleDirection($event, participant)"
+                                        @removeDerived="owner => toggleDirection(owner, participant)"
                                         @delete="participants.splice(idx, 1)"
                                     />
                                 </transition-group>
