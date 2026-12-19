@@ -10,7 +10,6 @@ use App\Models\Participant;
 use Exception;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
-use Illuminate\Support\Facades\URL;
 
 use function Laravel\Prompts\error;
 use function Laravel\Prompts\info;
