@@ -178,7 +178,15 @@
                             @mousedown.prevent
                         >
                             <svg class="exclusion-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3" /></svg>
-                            {{ other.name }}
+                            <span>{{ other.name }}</span>
+                            <button
+                                type="button"
+                                class="exclusion-tag-remove"
+                                :title="$t('form.participant.exclusions.removeDerived', { name: other.name })"
+                                :aria-label="$t('form.participant.exclusions.removeDerived', { name: other.name })"
+                                @mousedown.prevent.stop
+                                @click.stop="$emit('removeDerived', other)"
+                            >&times;</button>
                         </span>
                         <span
                             v-for="option in values"
@@ -273,7 +281,7 @@
             background: #eef7f1;
             color: #276749;
             border: 1px dashed #4f8a63;
-            padding: 2px 8px;
+            padding: 2px 0 2px 8px;
             gap: 4px;
             cursor: default;
         }
