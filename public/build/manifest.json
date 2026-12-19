@@ -1,6 +1,6 @@
 {
-  "_ajaxForm-DR8vrOO4.js": {
-    "file": "assets/ajaxForm-DR8vrOO4.js",
+  "_ajaxForm-yt5BuTBV.js": {
+    "file": "assets/ajaxForm-yt5BuTBV.js",
     "name": "ajaxForm",
     "imports": [
       "_notify-D_1XZqvG.js"
@@ -11,28 +11,28 @@
       "resources/js/langs/fr.js"
     ]
   },
-  "_dearSantaForm-CkgEVCuY.js": {
-    "file": "assets/dearSantaForm-CkgEVCuY.js",
+  "_dearSantaForm-CU0tNAdh.js": {
+    "file": "assets/dearSantaForm-CU0tNAdh.js",
     "name": "dearSantaForm",
     "imports": [
-      "_ajaxForm-DR8vrOO4.js",
+      "_ajaxForm-yt5BuTBV.js",
       "_notify-D_1XZqvG.js",
-      "_echo-BavzHGGI.js",
-      "_form-C--UTjm8.js"
+      "_echo-IhKUFDnH.js",
+      "_form-DtkyUeyF.js"
     ]
   },
-  "_echo-BavzHGGI.js": {
-    "file": "assets/echo-BavzHGGI.js",
+  "_echo-IhKUFDnH.js": {
+    "file": "assets/echo-IhKUFDnH.js",
     "name": "echo",
     "imports": [
-      "_ajaxForm-DR8vrOO4.js"
+      "_ajaxForm-yt5BuTBV.js"
     ]
   },
-  "_form-C--UTjm8.js": {
-    "file": "assets/form-C--UTjm8.js",
+  "_form-DtkyUeyF.js": {
+    "file": "assets/form-DtkyUeyF.js",
     "name": "form",
     "imports": [
-      "_ajaxForm-DR8vrOO4.js"
+      "_ajaxForm-yt5BuTBV.js"
     ]
   },
   "_notify-D_1XZqvG.js": {
@@ -40,7 +40,7 @@
     "name": "notify"
   },
   "resources/css/kraft.css": {
-    "file": "assets/kraft-25-W7I-v.css",
+    "file": "assets/kraft-DnOyvuE3.css",
     "name": "kraft",
     "names": [
       "kraft.css"
@@ -74,24 +74,24 @@
     ]
   },
   "resources/js/dearSanta.js": {
-    "file": "assets/dearSanta-DqEOTW1r.js",
+    "file": "assets/dearSanta-D4CQR2Io.js",
     "name": "dearSanta",
     "src": "resources/js/dearSanta.js",
     "isEntry": true,
     "imports": [
-      "_ajaxForm-DR8vrOO4.js",
-      "_dearSantaForm-CkgEVCuY.js"
+      "_ajaxForm-yt5BuTBV.js",
+      "_dearSantaForm-CU0tNAdh.js"
     ]
   },
   "resources/js/fixOrganizer.js": {
-    "file": "assets/fixOrganizer-B1w_gYtR.js",
+    "file": "assets/fixOrganizer-DJtNqX63.js",
     "name": "fixOrganizer",
     "src": "resources/js/fixOrganizer.js",
     "isEntry": true,
     "imports": [
-      "_ajaxForm-DR8vrOO4.js",
+      "_ajaxForm-yt5BuTBV.js",
       "_notify-D_1XZqvG.js",
-      "_form-C--UTjm8.js"
+      "_form-DtkyUeyF.js"
     ]
   },
   "resources/js/kraftMenu.js": {
@@ -101,50 +101,50 @@
     "isEntry": true
   },
   "resources/js/langs/de.js": {
-    "file": "assets/de-DXYkdhq-.js",
+    "file": "assets/de-C3zmQkv8.js",
     "name": "de",
     "src": "resources/js/langs/de.js",
     "isDynamicEntry": true
   },
   "resources/js/langs/en.js": {
-    "file": "assets/en-CmTVtHZn.js",
+    "file": "assets/en-B4Trwa-z.js",
     "name": "en",
     "src": "resources/js/langs/en.js",
     "isDynamicEntry": true
   },
   "resources/js/langs/fr.js": {
-    "file": "assets/fr-Du-Tr14-.js",
+    "file": "assets/fr-hcCl6OzA.js",
     "name": "fr",
     "src": "resources/js/langs/fr.js",
     "isDynamicEntry": true
   },
   "resources/js/organizer.js": {
-    "file": "assets/organizer-DtZ08Nre.js",
+    "file": "assets/organizer-qi4lQ3w8.js",
     "name": "organizer",
     "src": "resources/js/organizer.js",
     "isEntry": true,
     "imports": [
-      "_ajaxForm-DR8vrOO4.js",
+      "_ajaxForm-yt5BuTBV.js",
       "_notify-D_1XZqvG.js",
-      "_echo-BavzHGGI.js",
-      "_dearSantaForm-CkgEVCuY.js",
-      "_form-C--UTjm8.js"
+      "_echo-IhKUFDnH.js",
+      "_dearSantaForm-CU0tNAdh.js",
+      "_form-DtkyUeyF.js"
     ]
   },
   "resources/js/randomForm.js": {
-    "file": "assets/randomForm-BGLZQ6GL.js",
+    "file": "assets/randomForm-BEzhRQZv.js",
     "name": "randomForm",
     "src": "resources/js/randomForm.js",
     "isEntry": true,
     "imports": [
-      "_ajaxForm-DR8vrOO4.js",
+      "_ajaxForm-yt5BuTBV.js",
       "_notify-D_1XZqvG.js",
-      "_echo-BavzHGGI.js",
+      "_echo-IhKUFDnH.js",
       "resources/js/kraftMenu.js",
       "resources/js/kraftMenu.js"
     ],
     "css": [
-      "assets/randomForm-Du0ge1xL.css"
+      "assets/randomForm-B4WKq2iL.css"
     ]
   }
 }
