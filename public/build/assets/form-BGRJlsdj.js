@@ -1,0 +1,1 @@
+import{t as e}from"./ajaxForm-VSrQ_6SW.js";import{I as t,M as n,b as r,r as i}from"./app-BxLDyVh0.js";var a={components:{AjaxForm:e}};function o(e,i,a,o,s,c){let l=t(`ajax-form`);return n(),r(l)}var s=i(a,[[`render`,o]]);export{s as t};
