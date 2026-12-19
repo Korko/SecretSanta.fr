@@ -422,11 +422,12 @@
                             orga
                             v-bind="rowProps(participants[0], 0)"
                             :field-error="fieldError"
-                            @input:name="participants[0].name = $event"
-                            @input:email="participants[0].email = $event"
-                            @removeExclusion="removeExclusion(participants[0], $event)"
-                            @addExclusion="addExclusion(participants[0], $event)"
-                            @toggleDirection="toggleDirection(participants[0], $event)"
+                            @input:name="name => participants[0].name = name"
+                            @input:email="email => participants[0].email = email"
+                            @removeExclusion="excluded => removeExclusion(participants[0], excluded)"
+                            @addExclusion="excluded => addExclusion(participants[0], excluded)"
+                            @toggleDirection="excluded => toggleDirection(participants[0], excluded)"
+                            @removeDerived="owner => toggleDirection(owner, participants[0])"
                         />
                         <div v-else class="orga-bloc__champs">
                             <div class="participant__champ">
@@ -486,11 +487,12 @@
                                 ref="participants"
                                 v-bind="rowProps(participant, idx)"
                                 :field-error="fieldError"
-                                @input:name="participant.name = $event"
-                                @input:email="participant.email = $event"
-                                @removeExclusion="removeExclusion(participant, $event)"
-                                @addExclusion="addExclusion(participant, $event)"
-                                @toggleDirection="toggleDirection(participant, $event)"
+                                @input:name="name => participant.name = name"
+                                @input:email="email => participant.email = email"
+                                @removeExclusion="excluded => removeExclusion(participant, excluded)"
+                                @addExclusion="excluded => addExclusion(participant, excluded)"
+                                @toggleDirection="excluded => toggleDirection(participant, excluded)"
+                                @removeDerived="owner => toggleDirection(owner, participant)"
                                 @delete="participants.splice(idx, 1)"
                             />
                         </template>
