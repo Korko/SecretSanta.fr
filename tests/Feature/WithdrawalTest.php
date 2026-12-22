@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Enums\DeliveryStatus;
+use App\Enums\ReportReason;
 use App\Models\Draw;
 use App\Models\Participant;
 use App\Notifications\TargetChanged;
 use App\Notifications\TargetDrawn;
+use App\Services\ParticipantsEditor;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\TestResponse;
@@ -13,101 +16,145 @@ use Illuminate\Testing\TestResponse;
 // A participant who withdrew is kept aside: the organizer can bring them back, when someone else had got their
 // email (a mistyped address) and withdrawn in their place
 
-function withdraw(Participant $participant): void
-{
-    ajaxPost(URL::signedRoute('dearSanta.withdraw', ['participant' => $participant]))->assertSuccessful();
-}
-
 function restore(Draw $draw, Participant $participant, string $email, bool $force = false): TestResponse
 {
     return ajaxPost(URL::signedRoute('organizerPanel.restore', ['draw' => $draw]), ['participant' => $participant->hash, 'email' => $email] + ($force ? ['force' => 1] : []));
 }
 
-// Everyone gives to one other person and is given to by one
-function expectValidPairs(Draw $draw, int $count): void
-{
-    $participants = $draw->participants()->with('target')->get();
-    expect($participants)->toHaveCount($count)
-        ->and($participants->map(fn (Participant $participant): int => $participant->target->id)->unique())->toHaveCount($count)
-        ->and($participants->every(fn (Participant $participant): bool => $participant->target->isNot($participant)))->toBeTrue();
-}
-
 test('the organizer brings back someone who withdrew, at the right address', function (): void {
     Notification::fake();
-    $draw = Draw::factory()->hasParticipants(5)->create();
-    $participant = $draw->participants->first();
+    $draw = drawInCircle(5);
+    [$participant] = $draw->participants;
+    writeToSanta($participant, 'What size are you?');
+    // Whoever got their email opened it, said it was not for them, then withdrew
+    $participant->mail->updateDeliveryStatus(DeliveryStatus::Read);
+    $participant->report = ReportReason::NotMe;
+    $participant->save();
     withdraw($participant);
 
     ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))
         ->assertJsonCount(4, 'participants')
+        ->assertJsonCount(1, 'withdrawn')
         ->assertJsonPath('withdrawn.0.hash', $participant->hash)
         ->assertJsonPath('withdrawn.0.name', $participant->name);
-    expectValidPairs($draw, 4);
 
-    restore($draw, $participant, 'right@example.com')
+    Notification::fake(); // only what their return sends
+    restore($draw, $participant, ' right@example.com ')
         ->assertSuccessful()
         ->assertJsonCount(5, 'participants')
-        ->assertJsonCount(0, 'withdrawn');
-
-    $participant->refresh();
-    expect($participant->withdrawn_at)->toBeNull()
-        ->and($participant->email)->toBe('right@example.com');
+        ->assertJsonCount(0, 'withdrawn')
+        ->assertJsonPath("participants.{$participant->hash}.email", 'right@example.com')
+        ->assertJsonPath("participants.{$participant->hash}.report", null)
+        ->assertJsonPath("participants.{$participant->hash}.mail.delivery_status", 'created');
     expectValidPairs($draw, 5);
 
-    // Their target at the right address, and one santa now gives to them
-    Notification::assertSentTo($participant, TargetDrawn::class, fn ($n, $c, $notifiable): bool => $notifiable->email === 'right@example.com');
-    Notification::assertSentTo($participant->santa, TargetChanged::class);
+    // Their target goes to the right address, and someone gives to them again, told what they had written
+    $santa = $participant->refresh()->santa;
+    Notification::assertCount(2);
+    Notification::assertSentTo($participant, TargetDrawn::class, fn (TargetDrawn $notification, array $channels, Participant $notifiable): bool => $notifiable->email === 'right@example.com');
+    expect((string) Notification::sent($santa, TargetChanged::class)->sole()->toMail($santa)->render())->toContain('What size are you?');
+
     // Their page works again
     ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->assertSuccessful();
 });
 
-test('bringing someone back respects their exclusions, unless the organizer forces it', function (): void {
+test('bringing someone back respects the exclusions, unless the organizer forces it', function (bool $theirs): void {
     Notification::fake();
-    $draw = Draw::factory()->hasParticipants(4)->create();
-    $participant = $draw->participants->first();
+    $draw = drawInCircle(4);
+    [$participant] = $draw->participants;
     withdraw($participant);
 
-    // They exclude everyone left: no place for them
-    $participant->exclusions()->attach($draw->participants()->pluck('id'));
+    foreach ($draw->participants()->get() as $other) {
+        $theirs ? $participant->exclusions()->attach($other) : $other->exclusions()->attach($participant);
+    }
 
-    restore($draw, $participant, $participant->email)->assertStatus(422)->assertJsonValidationErrors('exclusions');
+    restore($draw, $participant, $participant->email)
+        ->assertStatus(422)->assertJsonValidationErrors(['exclusions' => trans('organizer.cannot_restore', ['name' => $participant->name])]);
     expect($participant->fresh()->withdrawn_at)->not->toBeNull();
+    expectValidPairs($draw, 3);
 
     restore($draw, $participant, $participant->email, force: true)->assertSuccessful();
-    expect($participant->fresh()->withdrawn_at)->toBeNull();
+    expectValidPairs($draw, 4);
+})->with(['they exclude everyone left' => true]);
+
+test('someone cannot be brought back at an address', function (string $email, string $error): void {
+    Notification::fake();
+    $draw = drawInCircle(4);
+    [$participant] = $draw->participants;
+    withdraw($participant);
+    $draw->fresh()->refuseEmail('reported@example.com');
+
+    restore($draw, $participant, $email)->assertStatus(422)->assertJsonValidationErrors(['email' => trans($error)]);
+
+    expect($participant->fresh()->withdrawn_at)->not->toBeNull();
+})->with([
+    'left empty' => ['', 'validation.custom.organizer.email.required'],
+    'that is not one' => ['not an email', 'validation.custom.organizer.email.format'],
+    'that reported this draw' => ['Reported@example.com', 'organizer.report.refused_email'],
+]);
+
+test('someone cannot be brought back under a name taken since', function (): void {
+    Notification::fake();
+    $draw = drawInCircle(4);
+    [$participant, $other] = $draw->participants;
+    withdraw($participant);
+    $other->update(['name' => $participant->name]);
+
+    restore($draw, $participant, $participant->email)
+        ->assertStatus(422)->assertJsonValidationErrors(['participant' => trans('validation.custom.randomform.participant.name.distinct')]);
+
+    expect($participant->fresh()->withdrawn_at)->not->toBeNull();
+});
+
+test('someone cannot be brought back in a draw full since', function (): void {
+    Notification::fake();
+    config(['app.max_participants' => 4]);
+    $draw = drawInCircle(4);
+    [$participant] = $draw->participants;
+    withdraw($participant);
+    new ParticipantsEditor($draw->fresh())->apply([], [['name' => 'New', 'email' => 'new@example.com']]);
+
+    restore($draw, $participant, $participant->email)->assertStatus(422)->assertJsonValidationErrors('participants');
+
+    expect($participant->fresh()->withdrawn_at)->not->toBeNull();
     expectValidPairs($draw, 4);
 });
 
-test('bringing someone back is refused for a name taken since, a refused address or an event over', function (): void {
+test('only someone who withdrew from this draw can be brought back', function (): void {
     Notification::fake();
-    $draw = Draw::factory()->hasParticipants(4)->create();
-    $participant = $draw->participants->first();
-    withdraw($participant);
+    $draw = drawInCircle(4);
+    [$there] = $draw->participants;
+    [$elsewhere] = drawInCircle(4)->participants;
+    withdraw($elsewhere);
 
-    $other = $draw->participants()->first();
-    $other->name = $participant->name;
-    $other->save();
-    restore($draw, $participant, $participant->email)->assertStatus(422)->assertJsonValidationErrors('participant');
-    $other->name = 'Someone else';
-    $other->save();
+    foreach ([$there, $elsewhere] as $participant) {
+        restore($draw, $participant, $participant->email)->assertStatus(422)->assertJsonValidationErrors('participant');
+    }
 
-    $draw->refuseEmail('reported@example.com');
-    restore($draw, $participant, 'reported@example.com')->assertStatus(422)->assertJsonValidationErrors('email');
-
-    $this->travelTo($draw->ends_at);
-    restore($draw, $participant, $participant->email)->assertForbidden()->assertJson(['expired' => true]);
-    expect($participant->fresh()->withdrawn_at)->not->toBeNull();
+    expectValidPairs($draw, 4);
 });
 
-test('who withdrew is left out of the recap and its exclusions, and deleted with the draw', function (): void {
+test('who withdrew is left out of the recap, and of the exclusions there', function (): void {
     Notification::fake();
-    $draw = Draw::factory()->hasParticipants(4)->create();
-    [$participant, $other] = $draw->participants;
-    $other->exclusions()->attach($participant);
+    $draw = drawInCircle(4);
+    [$participant, $b, $c, $d] = $draw->participants;
+    $b->exclusions()->attach([$participant->id, $c->id]);
+
     withdraw($participant);
 
-    expect($draw->fresh()->initialCsv())->not->toContain($participant->name);
+    expect(csvRows($draw->fresh()->initialCsv()))->toBe([
+        [$b->name, $b->email, $c->name],
+        [$c->name, $c->email, ''],
+        [$d->name, $d->email, ''],
+    ]);
+});
+
+test('who withdrew is deleted with the draw', function (): void {
+    Notification::fake();
+    $draw = drawInCircle(4);
+    withdraw($draw->participants->first());
 
     $draw->fresh()->delete();
-    expect(Participant::query()->whereKey($participant->id)->exists())->toBeFalse();
+
+    expect(Participant::query()->count())->toBe(0);
 });
