@@ -319,6 +319,25 @@ it('limits the number of participants and says who to contact', function (): voi
     Notification::assertNothingSent();
 });
 
+it('refuses a form another site makes its visitors send', function (): void {
+    Notification::fake();
+
+    $form = [
+        'participant-organizer' => '1',
+        'participants' => generateParticipants(3),
+        'title' => 'this is a test',
+        'content-email' => 'test mail {SANTA} => {TARGET}',
+        'data-expiration' => date('Y-m-d', strtotime('+2 days')),
+    ];
+
+    ajaxPost('/', $form, ['Sec-Fetch-Site' => 'cross-site'])->assertForbidden();
+    assertEquals(0, Draw::query()->count());
+
+    ajaxPost('/', $form, ['Sec-Fetch-Site' => 'same-origin'])->assertSuccessful();
+    // Following a link from another site is fine
+    $this->get('/', ['Sec-Fetch-Site' => 'cross-site'])->assertSuccessful();
+});
+
 it('lets an administrator link raise the limit for a single draw', function (): void {
     Notification::fake();
     config(['app.max_participants' => 4]);
