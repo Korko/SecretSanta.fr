@@ -75,7 +75,7 @@ test('bringing someone back respects the exclusions, unless the organizer forces
 
     restore($draw, $participant, $participant->email, force: true)->assertSuccessful();
     expectValidPairs($draw, 4);
-})->with(['they exclude everyone left' => true]);
+})->with(['they exclude everyone left' => true, 'everyone left excludes them' => false]);
 
 test('someone cannot be brought back at an address', function (string $email, string $error): void {
     Notification::fake();
