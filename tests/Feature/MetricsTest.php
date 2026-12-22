@@ -95,5 +95,5 @@ it('counts what the organizer takes with them, or deletes', function (Closure $c
 })->with([
     'the participants' => [fn (Draw $draw): TestResponse => ajaxGet(URL::signedRoute('organizerPanel.csvInit', ['draw' => $draw])), 'csv_initial_download'],
     'the participants with their targets' => [fn (Draw $draw): TestResponse => ajaxGet(URL::signedRoute('organizerPanel.csvFinal', ['draw' => $draw])), 'csv_final_download'],
-    'the draw' => [fn (Draw $draw): TestResponse => ajaxDelete(URL::signedRoute('organizerPanel.delete', ['draw' => $draw])), 'delete'],
+    'the draw' => [fn (Draw $draw): TestResponse => ajaxDelete(URL::temporarySignedRoute('organizerPanel.delete', 3600, ['draw' => $draw])), 'delete'],
 ]);

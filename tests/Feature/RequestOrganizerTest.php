@@ -446,7 +446,7 @@ test('the organizer can delete all data', function (string $eventDay): void {
     Notification::fake();
     $draw = Draw::factory()->hasParticipants(3)->create(['expires_at' => now()->modify($eventDay)]);
 
-    ajaxDelete(URL::signedRoute('organizerPanel.delete', ['draw' => $draw]))
+    ajaxDelete(URL::temporarySignedRoute('organizerPanel.delete', 3600, ['draw' => $draw]))
         ->assertSuccessful()
         ->assertExactJson(['message' => trans('organizer.deleted')]);
 

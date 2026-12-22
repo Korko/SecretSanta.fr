@@ -16,6 +16,7 @@ use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\URL;
@@ -338,6 +339,10 @@ final class OrganizerController extends Controller
 
     public function delete(Request $request, Draw $draw): JsonResponse
     {
+        // A signature doesn't cover the method: the link which reads the panel, at the same address, would delete too, and it never
+        // expires. Only the query is signed: a deadline sent elsewhere proves nothing
+        throw_unless($request->query->has('expires'), InvalidSignatureException::class);
+
         $draw->delete();
 
         $draw->createMetric('delete');
