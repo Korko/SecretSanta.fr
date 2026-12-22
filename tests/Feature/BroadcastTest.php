@@ -2,57 +2,124 @@
 
 declare(strict_types=1);
 
+use App\Enums\DeliveryStatus;
 use App\Events\MailStatusUpdated;
 use App\Events\ParticipantUpdated;
 use App\Models\Draw;
+use App\Models\Mail;
+use App\Services\ParticipantsEditor;
+use Illuminate\Broadcasting\BroadcastEvent;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
 
-test('mail statuses are broadcast on channels the URL hashes do not give away', function (): void {
+// Where the news of a mail goes out: nowhere when there is nobody to tell
+function mailChannels(Mail $mail): array
+{
+    Queue::fake([BroadcastEvent::class]);
+    event(new MailStatusUpdated($mail));
+
+    return Queue::pushed(BroadcastEvent::class)->map(fn (BroadcastEvent $job): string => $job->event->broadcastOn()[0]->name)->all();
+}
+
+// The participant pages told to refresh, and what the socket carried: they fetch the news through their own link
+function refreshedPages(): array
+{
+    return Event::dispatched(ParticipantUpdated::class)
+        ->mapWithKeys(fn (array $arguments): array => [$arguments[0]->broadcastOn()[0]->name => $arguments[0]->broadcastWith()])->all();
+}
+
+test('the organizer panel follows the target emails and the recap, on a channel its URL does not give away', function (): void {
     Notification::fake();
     $draw = Draw::factory()->hasParticipants(3)->create();
-    $participant = $draw->participants->first();
 
-    // Target emails: the organizer panel
-    $channel = new MailStatusUpdated($participant->mail)->broadcastOn()[0]->name;
-    expect($channel)->toBe('private-'.$draw->broadcastChannel())->not->toContain($draw->hash);
-    ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->assertJsonPath('channel', $draw->broadcastChannel());
+    $channel = ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->json('channel');
 
-    // Dear Santa messages: only their sender
-    ajaxPost(URL::signedRoute('dearSanta.contact', ['participant' => $participant]), ['content' => 'Hello'])->assertSuccessful();
-    $dearSanta = $participant->dearSantas()->firstOrFail();
-    expect(new MailStatusUpdated($dearSanta->mail)->broadcastOn()[0]->name)
-        ->toBe('private-'.$participant->broadcastChannel())
-        ->not->toBe('private-'.$participant->santa->broadcastChannel());
-
-    ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))
-        ->assertJsonPath('channel', $participant->broadcastChannel())
-        ->assertJsonMissingPath('draw');
+    expect($channel)->not->toContain($draw->hash)
+        ->and(mailChannels($draw->participants->first()->mail))->toBe(['private-'.$channel])
+        ->and(mailChannels($draw->mail))->toBe(['private-'.$channel]);
 });
 
-test('a gift idea pushes a content-free update to the sender and the santa, who refetch it', function (): void {
+test('a participant follows their messages and gift ideas, on a channel their URL does not give away', function (): void {
     Notification::fake();
+    $participant = Draw::factory()->hasParticipants(3)->create()->participants->first();
+    writeToSanta($participant, 'Hello');
+    giveIdea($participant, $participant->santa, 'A scarf');
+
+    $page = ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->assertJsonMissingPath('draw');
+    $channel = $page->json('channel');
+
+    expect($channel)->not->toContain($participant->hash)
+        // Neither the santa's, who would learn who writes to them, nor the organizer's
+        ->not->toBe($participant->santa->broadcastChannel())
+        ->not->toBe($participant->draw->broadcastChannel())
+        ->and(mailChannels($participant->dearSantas->sole()->mail))->toBe(['private-'.$channel])
+        ->and(mailChannels($participant->sentSuggestions->sole()->mail))->toBe(['private-'.$channel]);
+});
+
+test('the sender of a message or of a gift idea only learns that it left and got there', function (DeliveryStatus $status, bool $told): void {
+    Notification::fake();
+    $participant = Draw::factory()->hasParticipants(3)->create()->participants->first();
+    writeToSanta($participant, 'Hello');
+    giveIdea($participant, $participant->santa, 'A scarf');
+
+    foreach ([$participant->dearSantas->sole()->mail, $participant->sentSuggestions->sole()->mail] as $mail) {
+        $mail->delivery_status = $status;
+        expect(mailChannels($mail) !== [])->toBe($told);
+    }
+})->with([
+    [DeliveryStatus::Created, true],
+    [DeliveryStatus::Sending, true],
+    [DeliveryStatus::Sent, true],
+    [DeliveryStatus::Received, true],
+    // Who just opened their page would be their santa
+    [DeliveryStatus::Read, false],
+    // Only the organizer can fix these
+    [DeliveryStatus::Error, false],
+    [DeliveryStatus::Delayed, false],
+]);
+
+test('nobody is told about a gift idea once its sender left the draw', function (): void {
+    Notification::fake();
+    $sender = Draw::factory()->hasParticipants(4)->create()->participants->first();
+    giveIdea($sender, $sender->santa, 'A scarf');
+    $mail = $sender->sentSuggestions->sole()->mail;
+
+    $sender->delete();
+
+    expect(mailChannels($mail->fresh()))->toBe([]);
+});
+
+test('a message or a gift idea refreshes the pages of its sender and of the santa it is for', function (): void {
+    Notification::fake();
+    [$sender, , $santa, $recipient] = drawInCircle(4)->participants;
+
     Event::fake([ParticipantUpdated::class]);
+    writeToSanta($sender, 'Hello');
+    expect(refreshedPages())->toEqual(['private-'.$sender->broadcastChannel() => [], 'private-'.$recipient->broadcastChannel() => []]);
 
-    $draw = Draw::factory()->hasParticipants(4)->create();
-    $sender = $draw->participants->first();
-    $recipient = $draw->participants->first(fn ($p): bool => ! $p->is($sender) && ! $p->is($sender->target));
-
-    ajaxPost(URL::signedRoute('dearSanta.suggest', ['participant' => $sender]), ['recipient' => $recipient->hash, 'content' => 'A scarf'])
-        ->assertSuccessful();
-
-    $channels = [];
-    Event::assertDispatched(ParticipantUpdated::class, function (ParticipantUpdated $event) use (&$channels): bool {
-        $channels[] = $event->broadcastOn()[0]->name;
-
-        return $event->broadcastWith() === [];
-    });
-    expect($channels)->toEqualCanonicalizing(['private-'.$sender->broadcastChannel(), 'private-'.$recipient->santa->broadcastChannel()]);
-
-    expect(ajaxGet(URL::signedRoute('dearSanta.fetchState', ['participant' => $recipient->santa]))->json('receivedSuggestions.0.mail_body'))->toBe('A scarf')
+    // For the fourth one, whom the third one gives to
+    Event::fake([ParticipantUpdated::class]);
+    giveIdea($sender, $recipient, 'A scarf');
+    expect(refreshedPages())->toEqual(['private-'.$sender->broadcastChannel() => [], 'private-'.$santa->broadcastChannel() => []])
+        ->and(ajaxGet(URL::signedRoute('dearSanta.fetchState', ['participant' => $santa]))->json('receivedSuggestions.0.mail_body'))->toBe('A scarf')
         ->and(ajaxGet(URL::signedRoute('dearSanta.fetchState', ['participant' => $sender]))->json('suggestions'))->toHaveCount(1);
+});
+
+test('the page of a santa is refreshed when their target leaves or is replaced', function (): void {
+    Notification::fake();
+    $draw = drawInCircle(4);
+    [$santa, $participant, $target] = $draw->participants;
+
+    Event::fake([ParticipantUpdated::class]);
+    new ParticipantsEditor($draw)->apply([$participant], []);
+    expect(refreshedPages())->toBe(['private-'.$santa->broadcastChannel() => []]);
+
+    Event::fake([ParticipantUpdated::class]);
+    new ParticipantsEditor($draw)->replace($target, 'Someone else', 'else@example.com');
+    expect(refreshedPages())->toBe(['private-'.$santa->broadcastChannel() => []]);
 });
 
 test('channels are private, authorized only through the signed links and only for their own channel', function (): void {
@@ -67,7 +134,6 @@ test('channels are private, authorized only through the signed links and only fo
 
     $draw = Draw::factory()->hasParticipants(3)->create();
     $participant = $draw->participants->first();
-    expect(new MailStatusUpdated($participant->mail)->broadcastOn()[0]->name)->toBe('private-'.$draw->broadcastChannel());
 
     $sign = fn (string $channel): string => 'key:'.hash_hmac('sha256', '1234.5678:private-'.$channel, 'secret');
 
@@ -77,7 +143,12 @@ test('channels are private, authorized only through the signed links and only fo
     ajaxPost(URL::signedRoute('dearSanta.broadcastAuth', ['participant' => $participant]), ['socket_id' => '1234.5678'])
         ->assertOk()->assertJsonPath('auth', $sign($participant->broadcastChannel()));
 
+    // Nor another one slipped into what gets signed
+    ajaxPost(URL::signedRoute('dearSanta.broadcastAuth', ['participant' => $participant]), ['socket_id' => '1234.5678:private-'.$draw->broadcastChannel()])
+        ->assertStatus(422);
+
     // No signature, no channel; nor through Laravel's default endpoint
     ajaxPost(route('dearSanta.broadcastAuth', ['participant' => $participant]), ['socket_id' => '1234.5678'])->assertForbidden();
+    ajaxPost(route('organizerPanel.broadcastAuth', ['draw' => $draw]), ['socket_id' => '1234.5678'])->assertForbidden();
     ajaxPost('/broadcasting/auth', ['socket_id' => '1234.5678', 'channel_name' => 'private-'.$participant->broadcastChannel()])->assertForbidden();
 });

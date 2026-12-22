@@ -5,271 +5,408 @@ declare(strict_types=1);
 use App\Enums\DeliveryStatus;
 use App\Facades\DrawCrypt;
 use App\Models\Draw;
-use App\Notifications\DearSanta;
-use App\Notifications\GiftSuggestion;
+use App\Models\Participant;
 use App\Notifications\OrganizerRecap;
 use App\Notifications\ParticipantReported;
 use App\Notifications\TargetChanged;
 use App\Notifications\TargetDrawn;
-use App\Notifications\TargetMessages;
 use App\Notifications\TargetRenamed;
 use App\Notifications\TargetWithdrawn;
 use App\Services\LegacyDrawEncrypter;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Testing\TestResponse;
 
-use function PHPUnit\Framework\assertEquals;
-use function PHPUnit\Framework\assertNotEquals;
-use function PHPUnit\Framework\assertNull;
-use function PHPUnit\Framework\assertTrue;
+function changeParticipants(Draw $draw, array $changes): TestResponse
+{
+    return ajaxPost(URL::signedRoute('organizerPanel.changeParticipants', ['draw' => $draw]), $changes);
+}
+
+function changeEmail(Participant $participant, string $email): TestResponse
+{
+    return ajaxPost(URL::signedRoute('organizerPanel.changeEmail', ['draw' => $participant->draw, 'participant' => $participant]), ['email' => $email]);
+}
+
+function sendReport(Participant $participant, ?string $reason): TestResponse
+{
+    return ajaxPost(URL::signedRoute('dearSanta.report', ['participant' => $participant]), array_filter(['reason' => $reason]));
+}
 
 test('the organizer can send again the target drawn email', function (): void {
     Notification::fake();
+    $participant = Draw::factory()->hasParticipants(3)->create()->participants->last();
+    $participant->mail->updateDeliveryStatus(DeliveryStatus::Error);
+    Notification::fake(); // only what the panel sends
 
-    $draw = Draw::factory()
-        ->hasParticipants(3)
-        ->create();
-    $participant = $draw->participants->random();
-
-    $path = URL::signedRoute('organizerPanel.changeEmail', [
-        'draw' => $draw,
-        'participant' => $participant,
-    ]);
-
-    ajaxPost($path, ['email' => $participant->email])
+    changeEmail($participant, $participant->email)
         ->assertSuccessful()
-        ->assertJsonStructure(['message']);
+        ->assertJsonPath('message', trans('message.sent'))
+        // Followed from the start, like the first one
+        ->assertJsonPath('participant.mail.delivery_status', 'created');
 
+    Notification::assertCount(1);
     Notification::assertSentTo($participant, TargetDrawn::class);
 });
 
 test("the organizer can change a participant's email", function (): void {
     Notification::fake();
-
-    $draw = Draw::factory()
-        ->hasParticipants(3)
-        ->create();
-    $participant = $draw->participants->random();
-
-    $path = URL::signedRoute('organizerPanel.changeEmail', [
-        'draw' => $draw,
-        'participant' => $participant,
-    ]);
-
-    $before = $participant->email;
-
-    ajaxPost($path, ['email' => 'test@test2.com'])
-        ->assertSuccessful()
-        ->assertJsonStructure(['message']);
-
-    $participant = $participant->fresh();
-    $after = $participant->email;
-
-    assertNotEquals($before, $after);
-    assertEquals('test@test2.com', $after);
-
-    Notification::assertSentTo($participant, TargetDrawn::class);
-});
-
-test('the organizer can withdraw a participant', function (): void {
-    Notification::fake();
-
-    // With 5 participants, at least one is in a cycle of 3+ (a 2-cycle can't be withdrawn)
-    $draw = Draw::factory()
-        ->hasParticipants(5)
-        ->create();
-    $participant = $draw->participants->first(fn ($participant) => $participant->santa->isNot($participant->target));
-
-    $santa = $participant->santa;
-    $target = $participant->target;
-
-    // The target writes to their santa: the participant about to leave
-    ajaxPost(URL::signedRoute('dearSanta.contact', ['participant' => $target]), [
-        'content' => 'test dearSanta mail content',
-    ])
-        ->assertSuccessful()
-        ->assertJsonStructure(['message']);
-
-    Notification::assertSentTo($participant, DearSanta::class);
-
-    ajaxPost(URL::signedRoute('organizerPanel.changeParticipants', ['draw' => $draw]), ['remove' => [$participant->hash]])
-        ->assertSuccessful()
-        ->assertJsonStructure(['participants']);
-
-    $santa = $santa->fresh();
-    $participant = $participant->fresh();
-    $target = $target->fresh();
-
-    assertEquals($santa->target->id, $target->id);
-    assertEquals($target->santa->id, $santa->id);
-
-    // Their new target's messages come in that same email, which leaves the target's page as it was
-    Notification::assertSentToTimes($santa, TargetWithdrawn::class, 1);
-    Notification::assertSentTo($santa, TargetWithdrawn::class, fn (TargetWithdrawn $notification): bool => str_contains((string) $notification->toMail($santa)->render(), 'test dearSanta mail content'));
-    Notification::assertNotSentTo($santa, TargetMessages::class);
-    Notification::assertNotSentTo($santa, DearSanta::class);
-});
-
-test('a participant added to the draw gets the messages their target already wrote, in their target email', function (): void {
-    Notification::fake();
-
     $draw = Draw::factory()->hasParticipants(3)->create();
-    foreach ($draw->participants as $participant) {
-        ajaxPost(URL::signedRoute('dearSanta.contact', ['participant' => $participant]), ['content' => 'from '.$participant->name])
-            ->assertSuccessful();
-    }
-
-    ajaxPost(URL::signedRoute('organizerPanel.changeParticipants', ['draw' => $draw]), [
-        'add' => [['name' => 'Newcomer', 'email' => 'newcomer@example.com']],
-    ])->assertSuccessful();
-
-    $newcomer = $draw->participants()->get()->firstOrFail(fn ($participant): bool => $participant->name === 'Newcomer');
-    Notification::assertSentToTimes($newcomer, TargetDrawn::class, 1);
-    Notification::assertSentTo($newcomer, TargetDrawn::class, fn (TargetDrawn $notification): bool => str_contains((string) $notification->toMail($newcomer)->render(), e('from '.$newcomer->target->name)));
-    Notification::assertNotSentTo($newcomer, TargetMessages::class);
-    Notification::assertNotSentTo($newcomer, DearSanta::class);
-});
-
-test("a participant moved to a new address gets their target's messages there, in their target email", function (): void {
-    Notification::fake();
-
-    $draw = Draw::factory()->hasParticipants(3)->create();
-    $participant = $draw->participants->first();
-    ajaxPost(URL::signedRoute('dearSanta.contact', ['participant' => $participant->target]), ['content' => 'lost message'])
-        ->assertSuccessful();
-
-    $url = URL::signedRoute('organizerPanel.changeEmail', ['draw' => $draw, 'participant' => $participant]);
+    $participant = $draw->participants->last();
     Notification::fake(); // only what the panel sends
 
-    // Same address or a new one: a single email each time, the messages along with the target
-    ajaxPost($url, ['email' => $participant->email])->assertSuccessful();
-    Notification::assertSentToTimes($participant, TargetDrawn::class, 1);
+    changeEmail($participant, 'test@test2.com')
+        ->assertSuccessful()
+        ->assertJsonPath('message', trans('organizer.up_and_sent'));
 
-    ajaxPost($url, ['email' => 'moved@example.com'])->assertSuccessful();
-    Notification::assertSentToTimes($participant, TargetDrawn::class, 2);
-    Notification::assertSentTo($participant, TargetDrawn::class, fn (TargetDrawn $notification): bool => str_contains((string) $notification->toMail($participant)->render(), 'lost message'));
-    Notification::assertNotSentTo($participant, TargetMessages::class);
+    expect($participant->fresh()->email)->toBe('test@test2.com')
+        ->and($draw->fresh()->organizer_email)->toBe($draw->organizer_email);
+    Notification::assertCount(1);
+    Notification::assertSentTo($participant, TargetDrawn::class, fn (TargetDrawn $notification, array $channels, Participant $notifiable): bool => $notifiable->email === 'test@test2.com');
 });
 
-test('the organizer can withdraw a participant in a 2-cycle', function (): void {
+test('the organizer taking part keeps the draw in sync when they change their own email or name', function (): void {
     Notification::fake();
+    $draw = Draw::factory()->hasParticipants(3)->create();
+    $organizer = $draw->participants->first();
+    $draw->update(['organizer_participant_id' => $organizer->id]);
 
-    $draw = Draw::factory()->hasParticipants(4)->create();
-    [$a, $b, $c, $d] = $draw->participants->all();
-    // A <-> B, C <-> D
-    foreach ([[$a, $b], [$b, $a], [$c, $d], [$d, $c]] as [$santa, $target]) {
-        $target->santa()->associate($santa)->save();
-    }
+    changeEmail($organizer, 'orga@example.com')->assertSuccessful();
+    ajaxPost(URL::signedRoute('organizerPanel.changeName', ['draw' => $draw, 'participant' => $organizer]), ['name' => 'Orga'])->assertSuccessful();
 
-    ajaxPost(URL::signedRoute('organizerPanel.changeParticipants', ['draw' => $draw]), ['remove' => [$b->hash]])
-        ->assertSuccessful();
+    expect($draw->fresh()->only(['organizer_email', 'organizer_name']))->toBe(['organizer_email' => 'orga@example.com', 'organizer_name' => 'Orga']);
+});
 
-    $otherSanta = $a->fresh()->santa;
-    assertTrue(in_array($otherSanta->id, [$c->id, $d->id], true));
-    assertTrue(in_array($a->fresh()->target->id, [$c->id, $d->id], true));
-    Notification::assertSentTo($a, TargetWithdrawn::class);
-    Notification::assertSentTo($otherSanta, TargetChanged::class);
+test('the organizer cannot give a participant an address', function (string $email, string $error): void {
+    Notification::fake();
+    $draw = Draw::factory()->hasParticipants(3)->create();
+    [$participant] = $draw->participants;
+    $draw->refuseEmail('reported@example.com');
+
+    changeEmail($participant, $email)->assertStatus(422)->assertJsonValidationErrors(['email' => trans($error)]);
+
+    expect($participant->fresh()->email)->toBe($participant->email);
+})->with([
+    'left empty' => ['', 'validation.custom.organizer.email.required'],
+    'that is not one' => ['not an email', 'validation.custom.organizer.email.format'],
+    'that reported this draw' => ['Reported@example.com', 'organizer.report.refused_email'],
+]);
+
+test('the organizer can remove a participant: their santa gets their target, with what that one wrote', function (): void {
+    Notification::fake();
+    $draw = drawInCircle(4);
+    [$santa, $participant, $target] = $draw->participants;
+    writeToSanta($target, 'Something warm');
+    Notification::fake(); // only what the removal sends
+
+    changeParticipants($draw, ['remove' => [$participant->hash]])->assertSuccessful()->assertJsonCount(3, 'participants');
+
+    // Gone for good, not kept aside like the ones who withdraw from their page
+    expect(Participant::query()->whereKey($participant->id)->exists())->toBeFalse()
+        ->and($santa->fresh()->target->is($target))->toBeTrue();
+    expectValidPairs($draw, 3);
+
+    Notification::assertCount(1);
+    expect((string) Notification::sent($santa, TargetWithdrawn::class)->sole()->toMail($santa->fresh())->render())
+        ->toContain(e($target->name))
+        ->toContain('Something warm');
+});
+
+test('the organizer can remove one of two participants giving to each other', function (): void {
+    Notification::fake();
+    $draw = drawInPairs();
+    [$left, $leaving] = $draw->participants;
+    Notification::fake(); // only what the removal sends
+
+    changeParticipants($draw, ['remove' => [$leaving->hash]])->assertSuccessful();
+
+    // The one left goes in between two others, whose santa changes target too
+    expectValidPairs($draw, 3);
+    Notification::assertCount(2);
+    Notification::assertSentTo($left, TargetWithdrawn::class);
+    Notification::assertSentTo($left->fresh()->santa, TargetChanged::class);
+});
+
+test('the organizer can force a removal that breaks an exclusion, a participant cannot', function (): void {
+    Notification::fake();
+    $draw = drawInCircle(4);
+    [$a, $b, $c, $d] = $draw->participants;
+    // Once B leaves, there is nobody else for A
+    $a->exclusions()->attach([$c->id, $d->id]);
+
+    ajaxPost(URL::signedRoute('dearSanta.withdraw', ['participant' => $b]))
+        ->assertStatus(422)->assertJsonValidationErrors(['exclusions' => trans('dearsanta.withdraw.blocked', ['organizer' => $draw->organizer_name])]);
+    changeParticipants($draw, ['remove' => [$b->hash]])
+        ->assertStatus(422)->assertJsonValidationErrors(['exclusions' => trans('organizer.cannot_withdraw', ['name' => $b->name])]);
+    expectValidPairs($draw, 4);
+
+    changeParticipants($draw, ['remove' => [$b->hash], 'force' => 1])->assertSuccessful();
+    expect($a->fresh()->target->is($c))->toBeTrue();
+    expectValidPairs($draw, 3);
+});
+
+test('the one left of two giving to each other is not placed against the exclusions either', function (): void {
+    Notification::fake();
+    $draw = drawInPairs();
+    [$left, $leaving, $c, $d] = $draw->participants;
+    // Between C and D, or between D and C: either way someone would get a person they excluded
+    $left->exclusions()->attach($d);
+    $d->exclusions()->attach($left);
+
+    changeParticipants($draw, ['remove' => [$leaving->hash]])->assertStatus(422)->assertJsonValidationErrors('exclusions');
+    expectValidPairs($draw, 4);
+
+    // Only one of the two places left
+    $d->exclusions()->detach();
+    changeParticipants($draw, ['remove' => [$leaving->hash]])->assertSuccessful();
+    expect($left->fresh()->target->is($c))->toBeTrue()
+        ->and($left->fresh()->santa->is($d))->toBeTrue();
 });
 
 test('the organizer can add a participant, only their santa is notified', function (): void {
-    $draw = Draw::factory()->hasParticipants(4)->create();
     Notification::fake();
-    $before = $draw->participants->mapWithKeys(fn ($p): array => [$p->id => $p->target->id]);
+    $draw = drawInCircle(4);
+    $before = $draw->participants->mapWithKeys(fn (Participant $participant): array => [$participant->id => $participant->target->id]);
+    Notification::fake(); // only what the addition sends
 
-    ajaxPost(URL::signedRoute('organizerPanel.changeParticipants', ['draw' => $draw]), [
-        'add' => [['name' => 'Newbie', 'email' => 'newbie@example.com']],
-    ])->assertSuccessful()->assertJsonCount(5, 'participants');
+    changeParticipants($draw, ['add' => [['name' => 'Newbie', 'email' => 'newbie@example.com']]])
+        ->assertSuccessful()->assertJsonCount(5, 'participants');
 
-    $new = $draw->fresh()->participants->firstWhere('name', 'Newbie');
-    $santa = $new->santa;
-    assertEquals($before[$santa->id], $new->target->id);
+    // In between a santa and their target
+    $new = $draw->participants()->get()->firstWhere('email', 'newbie@example.com');
+    expect($new->name)->toBe('Newbie')
+        ->and($new->target->id)->toBe($before[$new->santa->id]);
+    expectValidPairs($draw, 5);
+
+    Notification::assertCount(2);
     Notification::assertSentTo($new, TargetDrawn::class);
-    Notification::assertSentTo($santa, TargetChanged::class);
-    Notification::assertSentTimes(TargetChanged::class, 1);
-    Notification::assertSentTimes(TargetDrawn::class, 1);
+    Notification::assertSentTo($new->santa, TargetChanged::class);
 });
 
-test('the organizer can add and remove several participants, each santa gets one email', function (): void {
-    $draw = Draw::factory()->hasParticipants(6)->create();
+test('a participant added gets, with their target, what that one wrote and the ideas given for them', function (): void {
     Notification::fake();
-    [$a, $b] = $draw->participants->all();
-    // Everyone wrote to their santa, and got a gift idea: a santa with a new target gets them in that same email
-    foreach ($draw->participants as $participant) {
-        ajaxPost(URL::signedRoute('dearSanta.contact', ['participant' => $participant]), ['content' => 'from '.$participant->name])
-            ->assertSuccessful();
-        $sender = $draw->participants->firstOrFail(fn ($other): bool => ! $other->is($participant) && ! $other->is($participant->santa));
-        ajaxPost(URL::signedRoute('dearSanta.suggest', ['participant' => $sender]), ['recipient' => $participant->hash, 'content' => 'idea for '.$participant->name])
-            ->assertSuccessful();
+    $draw = drawInCircle(4);
+    foreach ($draw->participants as $i => $participant) {
+        writeToSanta($participant, 'from '.$participant->name);
+        giveIdea($draw->participants[($i + 1) % 4], $participant, 'idea for '.$participant->name);
     }
 
-    // Only what the change sends
-    Notification::fake();
+    Notification::fake(); // only what the addition sends
+    changeParticipants($draw, ['add' => [['name' => 'Newbie', 'email' => 'newbie@example.com']]])->assertSuccessful();
 
-    ajaxPost(URL::signedRoute('organizerPanel.changeParticipants', ['draw' => $draw]), [
-        'remove' => [$a->hash, $b->hash],
+    $new = $draw->participants()->get()->firstWhere('name', 'Newbie');
+    expect((string) Notification::sent($new, TargetDrawn::class)->sole()->toMail($new)->render())
+        ->toContain(e('from '.$new->target->name))
+        ->toContain(e('idea for '.$new->target->name));
+    // In that single email: nothing else for them, nor for anyone but their santa
+    Notification::assertCount(2);
+});
+
+test('each santa whose target changes gets a single email, however many come and go', function (): void {
+    Notification::fake();
+    $draw = drawInCircle(6);
+    [$first, $second] = $draw->participants;
+    $before = $draw->participants->mapWithKeys(fn (Participant $participant): array => [$participant->id => $participant->target->id]);
+    foreach ($draw->participants as $participant) {
+        writeToSanta($participant, 'What size are you?');
+    }
+
+    Notification::fake(); // only what the change sends
+    changeParticipants($draw, [
+        'remove' => [$first->hash, $second->hash],
         'add' => [['name' => 'N1', 'email' => 'n1@example.com'], ['name' => 'N2', 'email' => 'n2@example.com'], ['name' => 'N3', 'email' => 'n3@example.com']],
     ])->assertSuccessful()->assertJsonCount(7, 'participants');
 
-    $draw = $draw->fresh();
-    assertEquals(7, $draw->participants->count());
-    assertEquals(7, $draw->participants->pluck('santa_id')->filter()->unique()->count());
+    expectValidPairs($draw, 7);
+    $changed = $draw->participants()->get()->reject(fn (Participant $participant): bool => ($before[$participant->id] ?? null) === $participant->target->id);
+    $emails = collect(Notification::sentNotifications()[Participant::class])->map(fn (array $sent): int => collect($sent)->flatten(1)->count());
+    expect($emails->all())->toEqual(array_fill_keys($changed->modelKeys(), 1));
     Notification::assertSentTimes(TargetDrawn::class, 3);
-    foreach ($draw->participants as $participant) {
-        // At most one email per santa, whatever the number of changes: their new target's messages and ideas included
-        $emails = collect([TargetDrawn::class, TargetChanged::class, TargetWithdrawn::class, TargetMessages::class, DearSanta::class, GiftSuggestion::class])
-            ->sum(fn (string $notification): int => Notification::sent($participant, $notification)->count());
-        assertTrue($emails <= 1, "{$participant->name} got {$emails} emails");
-    }
 });
 
-test('adding or removing participants updates the final CSV availability', function (): void {
+test('the organizer cannot add someone', function (array $add, string $field, string $error): void {
+    Notification::fake();
+    $draw = Draw::factory()->hasParticipants(3)->create();
+    $draw->participants->last()->update(['name' => 'Taken']);
+    $draw->refuseEmail('reported@example.com');
+
+    changeParticipants($draw, ['add' => $add])->assertStatus(422)->assertJsonValidationErrors([$field => trans($error)]);
+
+    expect($draw->participants()->count())->toBe(3);
+})->with([
+    'without a name' => [[['name' => '', 'email' => 'new@example.com']], 'add.0.name', 'validation.custom.randomform.participant.name.required'],
+    'under a name already taken' => [[['name' => 'Taken', 'email' => 'new@example.com']], 'add.0.name', 'validation.custom.randomform.participant.name.distinct'],
+    'twice under the same name' => [[['name' => 'New', 'email' => 'new@example.com'], ['name' => 'New', 'email' => 'other@example.com']], 'add.1.name', 'validation.custom.randomform.participant.name.distinct'],
+    'without an address' => [[['name' => 'New', 'email' => '']], 'add.0.email', 'validation.custom.randomform.participant.email.required'],
+    'at a malformed address' => [[['name' => 'New', 'email' => 'not an email']], 'add.0.email', 'validation.custom.randomform.participant.email.format'],
+    'at an address that reported this draw' => [[['name' => 'New', 'email' => 'Reported@example.com']], 'add.0.email', 'organizer.report.refused_email'],
+]);
+
+test('the organizer cannot go under 3 participants, but can replace one of the last three', function (): void {
+    Notification::fake();
+    $draw = Draw::factory()->hasParticipants(3)->create();
+    $leaving = $draw->participants->first();
+
+    changeParticipants($draw, ['remove' => [$leaving->hash]])
+        ->assertStatus(422)->assertJsonValidationErrors(['participants' => trans('error.withdraw')]);
+    expectValidPairs($draw, 3);
+
+    changeParticipants($draw, ['remove' => [$leaving->hash], 'add' => [['name' => 'New', 'email' => 'new@example.com']]])->assertSuccessful();
+    expectValidPairs($draw, 3);
+});
+
+test('the organizer cannot remove someone of another draw', function (): void {
+    Notification::fake();
+    $draw = Draw::factory()->hasParticipants(4)->create();
+    $stranger = Draw::factory()->hasParticipants(4)->create()->participants->first();
+
+    changeParticipants($draw, ['remove' => [$stranger->hash]])->assertStatus(422)->assertJsonValidationErrors('remove.0');
+
+    expect($stranger->fresh())->not->toBeNull();
+});
+
+test('the organizer cannot go over the participants limit', function (): void {
+    config(['app.max_participants' => 4]);
     $draw = Draw::factory()->hasParticipants(4)->create();
     Notification::fake();
-    $draw->next_solvable = false;
-    $draw->save();
 
-    ajaxPost(URL::signedRoute('organizerPanel.changeParticipants', ['draw' => $draw]), [
-        'add' => [['name' => 'N1', 'email' => 'n1@example.com']],
-    ])->assertSuccessful()->assertJsonPath('finalCsvAvailable', true);
+    changeParticipants($draw, ['add' => [['name' => 'N1', 'email' => 'n1@example.com']]])
+        ->assertStatus(422)->assertJsonValidationErrors('participants');
 
-    assertTrue($draw->fresh()->next_solvable);
+    expect($draw->participants()->count())->toBe(4);
+    Notification::assertNothingSent();
+});
+
+test('a draw over the participants limit can still lose someone', function (): void {
+    Notification::fake();
+    config(['app.max_participants' => 4]);
+    $draw = Draw::factory()->hasParticipants(6)->create();
+
+    changeParticipants($draw, ['remove' => [$draw->participants->first()->hash]])->assertSuccessful();
+
+    expect($draw->participants()->count())->toBe(5);
 });
 
 test('a draw made with a raised limit keeps it in the panel', function (): void {
+    Notification::fake();
     config(['app.max_participants' => 4]);
     $draw = Draw::factory()->hasParticipants(4)->create(['max_participants' => 5]);
+
+    changeParticipants($draw, ['add' => [['name' => 'N1', 'email' => 'n1@example.com']]])->assertSuccessful();
+    changeParticipants($draw, ['add' => [['name' => 'N2', 'email' => 'n2@example.com']]])->assertStatus(422)->assertJsonValidationErrors('participants');
+
+    expect($draw->participants()->count())->toBe(5);
+});
+
+test('the administrator can raise the participants limit of an existing draw', function (): void {
     Notification::fake();
+    config(['app.max_participants' => 4]);
+    $draw = Draw::factory()->hasParticipants(4)->create();
+    $url = URL::signedRoute('organizerPanel', ['draw' => $draw]).'#'.base64_encode(DrawCrypt::getSecret());
 
-    $url = URL::signedRoute('organizerPanel.changeParticipants', ['draw' => $draw]);
-    ajaxPost($url, ['add' => [['name' => 'N1', 'email' => 'n1@example.com']]])->assertSuccessful();
-    ajaxPost($url, ['add' => [['name' => 'N2', 'email' => 'n2@example.com']]])->assertStatus(422)->assertJsonValidationErrors('participants');
+    // The panel greys "add" out at the limit
+    expect(ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->json('maxParticipants'))->toBe(4);
 
-    assertEquals(5, $draw->fresh()->participants->count());
+    $this->artisan('secretsanta:allow-draw-participants', ['url' => $url, 'max' => 3])->assertFailed();
+    $this->artisan('secretsanta:allow-draw-participants', ['url' => $url, 'max' => 6])->assertSuccessful();
+
+    expect($draw->fresh()->max_participants)->toBe(6)
+        ->and(ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->json('maxParticipants'))->toBe(6);
+    changeParticipants($draw, ['add' => [['name' => 'N1', 'email' => 'n1@example.com']]])->assertSuccessful();
 });
 
-test('the organizer cannot add a name already taken nor go under 3 participants', function (): void {
+test('the organizer can rename a participant, only their santa is told', function (): void {
+    Notification::fake();
+    $draw = drawInCircle(3);
+    [$santa, $participant] = $draw->participants;
+    $participant->update(['name' => "Bob O'Connor"]);
+    Notification::fake(); // only what the change sends
+
+    ajaxPost(URL::signedRoute('organizerPanel.changeName', ['draw' => $draw, 'participant' => $participant]), ['name' => '  Bobby  '])
+        ->assertSuccessful()->assertJsonPath('participant.name', 'Bobby');
+
+    expect($participant->fresh()->name)->toBe('Bobby')
+        ->and($draw->fresh()->organizer_name)->toBe($draw->organizer_name);
+    Notification::assertCount(1);
+    foreach (mailParts(Notification::sent($santa, TargetRenamed::class)->sole()->toMail($santa)) as $part) {
+        expect($part)->toContain("Bob O'Connor")->toContain('Bobby');
+    }
+});
+
+test('renaming a participant to the same name tells nobody', function (): void {
+    Notification::fake();
+    $participant = Draw::factory()->hasParticipants(3)->create()->participants->first();
+    Notification::fake(); // only what the change sends
+
+    ajaxPost(URL::signedRoute('organizerPanel.changeName', ['draw' => $participant->draw, 'participant' => $participant]), ['name' => $participant->name])->assertSuccessful();
+
+    Notification::assertNothingSent();
+});
+
+test('the organizer cannot give a participant such a name', function (string $name): void {
+    Notification::fake();
     $draw = Draw::factory()->hasParticipants(3)->create();
-    $url = URL::signedRoute('organizerPanel.changeParticipants', ['draw' => $draw]);
+    [$participant, $other] = $draw->participants;
+    $other->update(['name' => 'Taken']);
 
-    ajaxPost($url, ['add' => [['name' => $draw->participants->first()->name, 'email' => 'x@example.com']]])->assertStatus(422);
-    ajaxPost($url, ['remove' => [$draw->participants->first()->hash]])->assertStatus(422);
-    assertEquals(3, $draw->fresh()->participants->count());
+    ajaxPost(URL::signedRoute('organizerPanel.changeName', ['draw' => $draw, 'participant' => $participant]), ['name' => $name])
+        ->assertStatus(422)->assertJsonValidationErrors('name');
+
+    expect($participant->fresh()->name)->toBe($participant->name);
+})->with([
+    'empty' => '',
+    'already taken' => ' Taken ',
+    'over 255 characters' => str_repeat('a', 256),
+]);
+
+test('the organizer can download the participants with their exclusions', function (): void {
+    Notification::fake();
+    $draw = drawInCircle(4);
+    [$a, $b, $c, $d] = $draw->participants;
+    $a->exclusions()->attach([$c->id, $d->id]);
+
+    $csv = ajaxGet(URL::signedRoute('organizerPanel.csvInit', ['draw' => $draw]))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
+        ->getContent();
+
+    // Not the targets: that would tell who gives to whom
+    expect(csvRows($csv))->toBe([
+        [$a->name, $a->email, $c->name.','.$d->name],
+        [$b->name, $b->email, ''],
+        [$c->name, $c->email, ''],
+        [$d->name, $d->email, ''],
+    ]);
 });
 
-test('the organizer can download initial data', function (): void {
-    $draw = Draw::factory()
-        ->hasParticipants(3)
-        ->create();
+test('the organizer can download them with the targets, not to give twice to the same person', function (array $attributes): void {
+    Notification::fake();
+    $draw = drawInCircle(4, $attributes);
+    [$a, $b, $c, $d] = $draw->participants;
+    $a->exclusions()->attach($c);
 
-    $path = URL::signedRoute('organizerPanel.csvInit', [
-        'draw' => $draw,
-    ]);
-
-    ajaxGet($path)
+    $csv = ajaxGet(URL::signedRoute('organizerPanel.csvFinal', ['draw' => $draw]))
+        ->assertOk()
         ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
-        ->assertSuccessful();
+        ->getContent();
+
+    expect(csvRows($csv))->toBe([
+        [$a->name, $a->email, $c->name.','.$b->name],
+        [$b->name, $b->email, $c->name],
+        [$c->name, $c->email, $d->name],
+        [$d->name, $d->email, $a->name],
+    ]);
+})->with([
+    'once the event is over' => [['expires_at' => '2020-12-24']],
+    'once the targets are revealed' => [['targets_revealed_at' => '2020-12-24 12:00:00']],
+]);
+
+test('the targets cannot be downloaded until the event is over or they are revealed', function (): void {
+    $draw = Draw::factory()->hasParticipants(3)->create();
+
+    ajaxGet(URL::signedRoute('organizerPanel.csvFinal', ['draw' => $draw]))->assertForbidden();
 });
 
 test('the CSV comments follow the locale', function (): void {
@@ -282,49 +419,6 @@ test('the CSV comments follow the locale', function (): void {
     expect($draw->initialCsv())->toContain('# Ce fichier peut être utilisé pour préremplir les participants');
 });
 
-test('the organizer cannot download total data if the draw is not expired', function (): void {
-    $draw = Draw::factory()
-        ->hasParticipants(3)
-        ->create();
-
-    $path = URL::signedRoute('organizerPanel.csvFinal', [
-        'draw' => $draw,
-    ]);
-
-    ajaxGet($path)->assertStatus(403);
-});
-
-test('the organizer can download total data if the draw is expired', function (): void {
-    $draw = Draw::factory()
-        ->hasParticipants(3)
-        ->expired()
-        ->create();
-
-    $path = URL::signedRoute('organizerPanel.csvFinal', [
-        'draw' => $draw,
-    ]);
-
-    ajaxGet($path)
-        ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
-        ->assertSuccessful();
-});
-
-test('the organizer can download total data once targets are revealed', function (): void {
-    $draw = Draw::factory()
-        ->hasParticipants(3)
-        ->create(['targets_revealed_at' => now()]);
-    $participant = $draw->participants->first();
-
-    $csv = ajaxGet(URL::signedRoute('organizerPanel.csvFinal', ['draw' => $draw]))
-        ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
-        ->assertSuccessful()
-        ->getContent();
-
-    expect($csv)->toStartWith("\xEF\xBB\xBF")
-        ->and(array_map(str_getcsv(...), explode("\n", mb_substr((string) $csv, 1))))
-        ->toContain([$participant->name, $participant->email, $participant->target->name]);
-});
-
 test('the organizer recap dates follow the email locale', function (): void {
     $draw = Draw::factory()->create(['expires_at' => '2026-12-24']);
 
@@ -335,110 +429,38 @@ test('the organizer recap dates follow the email locale', function (): void {
     expect(OrganizerRecap::viewData($draw)['expirationDate'])->toBe('24 décembre 2026');
 });
 
-test('the organizer can delete all data before expiration', function (): void {
-    $draw = Draw::factory()
-        ->hasParticipants(3)
-        ->create();
+test('the organizer can delete all data', function (string $eventDay): void {
+    Notification::fake();
+    $draw = Draw::factory()->hasParticipants(3)->create(['expires_at' => now()->modify($eventDay)]);
 
-    $path = URL::signedRoute('organizerPanel.delete', [
-        'draw' => $draw,
-    ]);
-
-    ajaxDelete($path)
+    ajaxDelete(URL::signedRoute('organizerPanel.delete', ['draw' => $draw]))
         ->assertSuccessful()
         ->assertJsonStructure(['message']);
 
-    assertNull($draw->fresh());
-});
-
-test('the organizer can delete all data after expiration', function (): void {
-    $draw = Draw::factory()
-        ->hasParticipants(3)
-        ->expired()
-        ->create();
-
-    $path = URL::signedRoute('organizerPanel.delete', [
-        'draw' => $draw,
-    ]);
-
-    ajaxDelete($path)
-        ->assertSuccessful()
-        ->assertJsonStructure(['message']);
-
-    assertNull($draw->fresh());
-});
+    expect($draw->fresh())->toBeNull()
+        ->and(Participant::query()->count())->toBe(0);
+})->with(['before the event' => '+2 days', 'after the event' => '-2 days']);
 
 test('the organizer can reveal the targets, once, and participants see it', function (): void {
-    $draw = Draw::factory()->hasParticipants(3)->create();
-    $participant = $draw->participants->first();
+    Notification::fake();
+    $draw = drawInCircle(3);
+    [$a, $b, $c] = $draw->participants;
+    $targets = [$a->hash => $b->name, $b->hash => $c->name, $c->hash => $a->name];
+    $panel = fn () => ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->assertSuccessful();
+    $participantPage = fn () => ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $a]))->assertSuccessful();
+    $reveal = fn () => ajaxPost(URL::signedRoute('organizerPanel.revealTargets', ['draw' => $draw]))->assertSuccessful();
 
-    $fetch = fn () => ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->assertSuccessful();
-    $participantFetch = fn () => ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->assertSuccessful();
+    $panel()->assertJsonPath('targets', null);
+    $participantPage()->assertJsonPath('targetsRevealed', false);
 
-    expect($fetch()->json('targets'))->toBeNull()
-        ->and($participantFetch()->json('targetsRevealed'))->toBeFalse();
-
-    $response = ajaxPost(URL::signedRoute('organizerPanel.revealTargets', ['draw' => $draw]))->assertSuccessful();
-    $revealedAt = $draw->fresh()->targets_revealed_at;
-
-    expect($revealedAt)->not->toBeNull()
-        ->and($response->json('targets'))->toBe(
-            $draw->participants->mapWithKeys(fn ($p): array => [$p->hash => $p->target->name])->all()
-        );
+    $reveal()->assertJsonPath('targets', $targets);
+    $revealedAt = $draw->fresh()->targets_revealed_at->toJSON();
 
     // Revealing again keeps the first date
-    ajaxPost(URL::signedRoute('organizerPanel.revealTargets', ['draw' => $draw]))->assertSuccessful();
-    expect($draw->fresh()->targets_revealed_at->equalTo($revealedAt))->toBeTrue()
-        ->and($fetch()->json('targets'))->toHaveCount(3)
-        ->and($participantFetch()->json('targetsRevealed'))->toBeTrue();
-});
-
-test('the organizer can change the event date', function (): void {
-    $draw = Draw::factory()->hasParticipants(3)->create();
-    $path = URL::signedRoute('organizerPanel.changeDate', ['draw' => $draw]);
-    $date = now()->addDays(20)->format('Y-m-d');
-
-    ajaxPost($path, ['expires_at' => $date])->assertSuccessful();
-    assertEquals($date, $draw->refresh()->expires_at->format('Y-m-d'));
-
-    ajaxPost($path, ['expires_at' => now()->subDay()->format('Y-m-d')])->assertStatus(422);
-    assertEquals($date, $draw->refresh()->expires_at->format('Y-m-d'));
-});
-
-test('the organizer cannot change the date of an expired draw', function (): void {
-    $draw = Draw::factory()->hasParticipants(3)->expired()->create();
-
-    ajaxPost(URL::signedRoute('organizerPanel.changeDate', ['draw' => $draw]), ['expires_at' => now()->addDays(5)->format('Y-m-d')])
-        ->assertForbidden();
-});
-
-test('the draw stays open until the end of the event day', function (): void {
-    Notification::fake();
-    $this->travelTo(now()->setTime(23, 30));
-
-    $draw = Draw::factory()->hasParticipants(3)->create(['expires_at' => today()]);
-    $participant = $draw->participants->first();
-
-    expect($draw->expired)->toBeFalse()
-        ->and(ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->json('ends_at'))
-        ->toBe(today()->addDay()->toJSON());
-
-    ajaxPost(URL::signedRoute('organizerPanel.changeEmail', ['draw' => $draw, 'participant' => $participant]), ['email' => $participant->email])
-        ->assertSuccessful();
-
-    $this->travelTo(today()->addDay());
-    expect($draw->fresh()->expired)->toBeTrue();
-
-    // The panel switches to "over" from this answer, even with a browser clock running late
-    ajaxPost(URL::signedRoute('organizerPanel.changeEmail', ['draw' => $draw, 'participant' => $participant]), ['email' => $participant->email])
-        ->assertForbidden()
-        ->assertJson(['expired' => true]);
-    ajaxPost(URL::signedRoute('organizerPanel.changeDate', ['draw' => $draw]), ['expires_at' => now()->addDays(5)->format('Y-m-d')])
-        ->assertForbidden()
-        ->assertJson(['expired' => true]);
-    ajaxPost(URL::signedRoute('organizerPanel.changeName', ['draw' => $draw, 'participant' => $participant]), ['name' => 'Someone else'])
-        ->assertForbidden()
-        ->assertJson(['expired' => true]);
+    $this->travel(1)->hours();
+    $reveal()->assertJsonPath('targetsRevealedAt', $revealedAt);
+    $panel()->assertJsonPath('targetsRevealedAt', $revealedAt)->assertJsonPath('targets', $targets);
+    $participantPage()->assertJsonPath('targetsRevealed', true);
 });
 
 test('the targets show on the organizer panel once the event is over, without revealing them', function (): void {
@@ -449,50 +471,118 @@ test('the targets show on the organizer panel once the event is over, without re
         ->and($draw->fresh()->targets_revealed_at)->toBeNull();
 
     // What a panel left open past the end fetches, without reloading
-    expect(ajaxGet(URL::signedRoute('organizerPanel.fetchState', ['draw' => $draw]))->assertSuccessful()->json())
-        ->toMatchArray(['expired' => true])
-        ->and(ajaxGet(URL::signedRoute('organizerPanel.fetchState', ['draw' => $draw]))->json('targets'))->toHaveCount(3);
+    ajaxGet(URL::signedRoute('organizerPanel.fetchState', ['draw' => $draw]))->assertSuccessful()
+        ->assertJsonPath('expired', true)
+        ->assertJsonCount(3, 'targets');
 });
 
-test('a participant report shows on the organizer panel, and fixing the address clears it', function (): void {
-    $draw = Draw::factory()->hasParticipants(3)->create();
+test('the organizer can move the event from tomorrow to a year ahead', function (string $day): void {
+    $this->travelTo('2026-12-01 15:00');
+    $draw = Draw::factory()->create();
+
+    ajaxPost(URL::signedRoute('organizerPanel.changeDate', ['draw' => $draw]), ['expires_at' => $day])
+        ->assertSuccessful()->assertJsonPath('expires_at', $day);
+
+    expect($draw->fresh()->expires_at->toDateString())->toBe($day);
+})->with(['2026-12-02', '2027-12-01']);
+
+test('the organizer cannot move the event', function (string $day, string $error): void {
+    $this->travelTo('2026-12-01 15:00');
+    $draw = Draw::factory()->create(['expires_at' => '2026-12-24']);
+
+    ajaxPost(URL::signedRoute('organizerPanel.changeDate', ['draw' => $draw]), ['expires_at' => $day])
+        ->assertStatus(422)->assertJsonValidationErrors(['expires_at' => trans('validation.custom.randomform.expiration.'.$error)]);
+
+    expect($draw->fresh()->expires_at->toDateString())->toBe('2026-12-24');
+})->with([
+    'to today' => ['2026-12-01', 'min'],
+    'over a year ahead' => ['2027-12-02', 'max'],
+    'to a date in another format' => ['24/12/2026', 'format'],
+    'to no date' => ['', 'required'],
+]);
+
+test('the draw stays open until the end of the event day', function (): void {
+    Notification::fake();
+    $draw = Draw::factory()->hasParticipants(3)->create(['expires_at' => '2026-12-24']);
     $participant = $draw->participants->first();
+    $midnight = CarbonImmutable::parse('2026-12-25');
 
-    ajaxPost(URL::signedRoute('dearSanta.report', ['participant' => $participant]), ['reason' => 'not_me'])
-        ->assertSuccessful()->assertJson(['report' => 'not_me']);
-    ajaxPost(URL::signedRoute('dearSanta.report', ['participant' => $participant]), ['reason' => 'whatever'])
-        ->assertStatus(422);
+    $this->travelTo($midnight->subSecond());
+    ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->assertJsonPath('ends_at', $midnight->toJSON());
+    changeEmail($participant, $participant->email)->assertSuccessful();
 
-    ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))
-        ->assertJsonPath("participants.{$participant->hash}.report", 'not_me');
+    $this->travelTo($midnight);
+    changeEmail($participant, $participant->email)->assertForbidden();
+});
 
-    // The reported address stays refused in this draw: resent, given to someone else, or re-added after removal
-    $reported = $participant->email;
-    ajaxPost(URL::signedRoute('organizerPanel.changeEmail', ['draw' => $draw, 'participant' => $participant]), ['email' => mb_strtoupper($reported)])
-        ->assertStatus(422)->assertJsonValidationErrors('email');
-    ajaxPost(URL::signedRoute('organizerPanel.changeEmail', ['draw' => $draw, 'participant' => $draw->participants->last()]), ['email' => $reported])
-        ->assertStatus(422);
-    ajaxPost(URL::signedRoute('organizerPanel.changeParticipants', ['draw' => $draw]), ['add' => [['name' => 'Back', 'email' => $reported]]])
-        ->assertStatus(422)->assertJsonValidationErrors('add.0.email');
+test('an ended draw refuses any change, and says it is over', function (string $action, array $change = []): void {
+    Notification::fake();
+    $draw = Draw::factory()->hasParticipants(4)->create();
+    $this->travelTo($draw->ends_at);
 
-    ajaxPost(URL::signedRoute('organizerPanel.changeEmail', ['draw' => $draw, 'participant' => $participant]), ['email' => 'fixed@example.com'])
-        ->assertSuccessful();
-    assertNull($participant->fresh()->report);
+    // The panel switches to "over" from this answer, even with a browser clock running late
+    // (only some of these routes are about a participant: the others ignore them)
+    ajaxPost(URL::signedRoute('organizerPanel.'.$action, ['draw' => $draw, 'participant' => $draw->participants->first()]), $change)
+        ->assertForbidden()
+        ->assertJson(['expired' => true]);
+})->with([
+    ['changeEmail', ['email' => 'new@example.com']],
+    ['changeName', ['name' => 'Someone else']],
+    ['changeDate', ['expires_at' => '2037-01-01']],
+    ['changeEventDetails', ['location' => 'Elsewhere']],
+    ['changeParticipants', ['add' => [['name' => 'New', 'email' => 'new@example.com']]]],
+    ['restore', ['email' => 'new@example.com']],
+]);
 
-    ajaxPost(URL::signedRoute('dearSanta.report', ['participant' => $participant]), ['reason' => 'not_participating']);
-    ajaxPost(URL::signedRoute('dearSanta.report', ['participant' => $participant]), [])->assertJson(['report' => null]);
-    assertNull($participant->fresh()->report);
+test('a participant report shows on the organizer panel until they take it back', function (): void {
+    Notification::fake();
+    $participant = Draw::factory()->hasParticipants(3)->create()->participants->first();
+    $reported = fn (): ?string => ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $participant->draw]))->json("participants.{$participant->hash}.report");
+
+    sendReport($participant, 'whatever')->assertStatus(422);
+    expect($reported())->toBeNull();
+
+    sendReport($participant, 'not_me')->assertSuccessful()->assertJsonPath('report', 'not_me');
+    expect($reported())->toBe('not_me');
+
+    sendReport($participant, null)->assertSuccessful()->assertJsonPath('report', null);
+    expect($reported())->toBeNull();
+    // The address is accepted again too
+    changeEmail($participant, $participant->email)->assertSuccessful();
+});
+
+test('a reported address stays refused in this draw, for anyone', function (): void {
+    Notification::fake();
+    $draw = Draw::factory()->hasParticipants(3)->create();
+    [$participant, $other] = $draw->participants;
+    sendReport($participant, 'not_me')->assertSuccessful();
+    $refused = ['email' => trans('organizer.report.refused_email')];
+
+    // Resent as is, given to someone else, or added again
+    changeEmail($participant, mb_strtoupper($participant->email))->assertStatus(422)->assertJsonValidationErrors($refused);
+    changeEmail($other, $participant->email)->assertStatus(422)->assertJsonValidationErrors($refused);
+    changeParticipants($draw, ['add' => [['name' => 'Back', 'email' => $participant->email]]])
+        ->assertStatus(422)->assertJsonValidationErrors(['add.0.email' => $refused['email']]);
+});
+
+test('fixing the reported address of a participant answers their report', function (): void {
+    Notification::fake();
+    $participant = Draw::factory()->hasParticipants(3)->create()->participants->first();
+    sendReport($participant, 'not_me')->assertSuccessful();
+
+    changeEmail($participant, 'fixed@example.com')->assertSuccessful();
+
+    expect($participant->fresh()->report)->toBeNull();
 });
 
 test('a participant report is emailed to the organizer, once per reason', function (): void {
     Notification::fake();
     $draw = createServiceDraw(generateParticipants(3));
     $participant = $draw->participants->last();
-    $report = fn (?string $reason) => ajaxPost(URL::signedRoute('dearSanta.report', ['participant' => $participant]), $reason ? ['reason' => $reason] : [])->assertSuccessful();
 
-    $report('not_me');
+    sendReport($participant, 'not_me')->assertSuccessful();
     // The same again: nothing new to tell
-    $report('not_me');
+    sendReport($participant, 'not_me')->assertSuccessful();
     Notification::assertSentToTimes($draw, ParticipantReported::class, 1);
     // The address to fix, and the panel to fix it
     Notification::assertSentTo($draw, ParticipantReported::class, function (ParticipantReported $notification) use ($draw, $participant): bool {
@@ -502,9 +592,9 @@ test('a participant report is emailed to the organizer, once per reason', functi
     });
 
     // A cancellation tells nothing, another reason does
-    $report(null);
+    sendReport($participant, null)->assertSuccessful();
     Notification::assertSentToTimes($draw, ParticipantReported::class, 1);
-    $report('not_participating');
+    sendReport($participant, 'not_participating')->assertSuccessful();
     Notification::assertSentToTimes($draw, ParticipantReported::class, 2);
 });
 
@@ -513,12 +603,11 @@ test('the organizer taking part cannot report themselves', function (): void {
     $organizer = $draw->participants->first();
     $draw->update(['organizer_email' => $organizer->email]);
 
-    ajaxPost(URL::signedRoute('dearSanta.report', ['participant' => $organizer]), ['reason' => 'not_me'])
-        ->assertForbidden();
-    assertNull($organizer->fresh()->report);
+    sendReport($organizer, 'not_me')->assertForbidden();
+    expect($organizer->fresh()->report)->toBeNull();
 });
 
-test('opening the panel proves the organizer taking part received their target email', function (bool $takesPart): void {
+test('opening the panel proves the organizer received the email it was linked from', function (bool $takesPart): void {
     $draw = Draw::factory()->hasParticipants(3)->create();
     $organizer = $draw->participants->first();
     if ($takesPart) {
@@ -527,7 +616,9 @@ test('opening the panel proves the organizer taking part received their target e
 
     ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->assertSuccessful();
 
-    expect($organizer->mail->fresh()->delivery_status === DeliveryStatus::Read)->toBe($takesPart);
+    // Their target email when they take part, the recap otherwise
+    expect($organizer->mail->fresh()->delivery_status === DeliveryStatus::Read)->toBe($takesPart)
+        ->and($draw->mail->fresh()->delivery_status === DeliveryStatus::Read)->toBe(! $takesPart);
 })->with([true, false]);
 
 test('opening their dearSanta page proves the organizer taking part received the panel link', function (bool $takesPart): void {
@@ -570,112 +661,10 @@ test('the draw secret is only read from the header, never from the request input
     $secret = base64_encode(DrawCrypt::getSecret());
 
     // The right secret as a parameter (it would end up in logs as ?secret=), a wrong one in the header: refused
-    $response = ajaxPost($url, ['secret' => $secret], ['X-DRAW-SECRET' => base64_encode(random_bytes(16))]);
-    expect($response->isSuccessful())->toBeFalse()
-        ->and($draw->fresh()->targets_revealed_at)->toBeNull();
+    ajaxPost($url, ['secret' => $secret], ['X-DRAW-SECRET' => base64_encode(random_bytes(16))])->assertForbidden();
+    expect($draw->fresh()->targets_revealed_at)->toBeNull();
 
     DrawCrypt::setSecret(base64_decode($secret));
     ajaxPost($url, [], ['X-DRAW-SECRET' => $secret])->assertSuccessful();
     expect($draw->fresh()->targets_revealed_at)->not->toBeNull();
-});
-
-test('the organizer cannot go over the participants limit', function (): void {
-    config(['app.max_participants' => 4]);
-    $draw = Draw::factory()->hasParticipants(4)->create();
-    Notification::fake();
-
-    ajaxPost(URL::signedRoute('organizerPanel.changeParticipants', ['draw' => $draw]), [
-        'add' => [['name' => 'N1', 'email' => 'n1@example.com']],
-    ])->assertStatus(422)->assertJsonValidationErrors('participants');
-
-    assertEquals(4, $draw->fresh()->participants->count());
-    Notification::assertNothingSent();
-});
-
-test('a draw over the participants limit can still lose someone', function (): void {
-    config(['app.max_participants' => 4]);
-    $draw = Draw::factory()->hasParticipants(6)->create();
-    Notification::fake();
-
-    ajaxPost(URL::signedRoute('organizerPanel.changeParticipants', ['draw' => $draw]), ['remove' => [$draw->participants->first()->hash]])
-        ->assertSuccessful();
-
-    assertEquals(5, $draw->fresh()->participants->count());
-});
-
-test('the administrator can raise the participants limit of an existing draw', function (): void {
-    config(['app.max_participants' => 4]);
-    $draw = Draw::factory()->hasParticipants(4)->create();
-    Notification::fake();
-    $url = URL::signedRoute('organizerPanel', ['draw' => $draw]).'#'.base64_encode(DrawCrypt::getSecret());
-
-    // The panel greys "add" out at the limit
-    expect(ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->json('maxParticipants'))->toBe(4);
-
-    $this->artisan('secretsanta:allow-draw-participants', ['url' => $url, 'max' => 3])->assertFailed();
-    $this->artisan('secretsanta:allow-draw-participants', ['url' => $url, 'max' => 6])->assertSuccessful();
-
-    expect($draw->fresh()->max_participants)->toBe(6)
-        ->and(ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->json('maxParticipants'))->toBe(6);
-    ajaxPost(URL::signedRoute('organizerPanel.changeParticipants', ['draw' => $draw]), [
-        'add' => [['name' => 'N1', 'email' => 'n1@example.com']],
-    ])->assertSuccessful();
-});
-
-test('the organizer can rename a participant, only their santa is told', function (): void {
-    $draw = Draw::factory()->hasParticipants(4)->create();
-    Notification::fake();
-    $participant = $draw->participants->get(1);
-    $oldName = $participant->name;
-    $url = URL::signedRoute('organizerPanel.changeName', ['draw' => $draw, 'participant' => $participant]);
-
-    ajaxPost($url, ['name' => '  Bobby  '])->assertSuccessful()->assertJsonPath('participant.name', 'Bobby');
-
-    expect($participant->fresh()->name)->toBe('Bobby');
-    Notification::assertSentToTimes($participant->santa, TargetRenamed::class, 1);
-    Notification::assertCount(1);
-    Notification::assertSentTo($participant->santa, TargetRenamed::class, function (TargetRenamed $notification, array $channels, $santa) use ($oldName): bool {
-        $html = $notification->toMail($santa)->render();
-
-        return str_contains((string) $html, e($oldName)) && str_contains((string) $html, 'Bobby');
-    });
-
-    // Same name: nothing to tell; a name already taken: refused
-    ajaxPost($url, ['name' => 'Bobby'])->assertSuccessful();
-    ajaxPost($url, ['name' => $draw->participants->first()->name])->assertStatus(422)->assertJsonValidationErrors('name');
-    Notification::assertCount(1);
-});
-
-test('renaming the participating organizer keeps the draw organizer name in sync', function (): void {
-    $draw = Draw::factory()->hasParticipants(3)->create();
-    $organizer = $draw->participants->first();
-    $draw->update(['organizer_name' => $organizer->name, 'organizer_email' => $organizer->email]);
-    Notification::fake();
-
-    ajaxPost(URL::signedRoute('organizerPanel.changeName', ['draw' => $draw, 'participant' => $organizer]), ['name' => 'Orga'])->assertSuccessful();
-
-    expect($draw->fresh()->organizer_name)->toBe('Orga');
-});
-
-test('the organizer can force a removal that breaks an exclusion, a participant cannot', function (): void {
-    $draw = Draw::factory()->hasParticipants(4)->create();
-    Notification::fake();
-    // A -> B -> C -> D -> A, and A excludes C and D: once B leaves, only an exclusion can be broken
-    [$a, $b, $c, $d] = $draw->participants->all();
-    foreach ([[$a, $b], [$b, $c], [$c, $d], [$d, $a]] as [$santa, $target]) {
-        $target->santa()->associate($santa)->save();
-    }
-
-    $a->exclusions()->attach([$c->id, $d->id]);
-
-    ajaxPost(URL::signedRoute('dearSanta.withdraw', ['participant' => $b]))
-        ->assertStatus(422)->assertJsonValidationErrors('exclusions');
-
-    $url = URL::signedRoute('organizerPanel.changeParticipants', ['draw' => $draw]);
-    ajaxPost($url, ['remove' => [$b->hash]])->assertStatus(422)->assertJsonValidationErrors('exclusions');
-    assertEquals(4, $draw->fresh()->participants->count());
-
-    ajaxPost($url, ['remove' => [$b->hash], 'force' => 1])->assertSuccessful();
-    expect($draw->fresh()->participants)->toHaveCount(3)
-        ->and($a->fresh()->target->is($c))->toBeTrue();
 });
