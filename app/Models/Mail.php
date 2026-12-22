@@ -24,9 +24,10 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-// What the organizer panel gets of a bounce: the reason, not the code
+// What the organizer panel gets of a bounce: the reason, not the code. Nor the tracking id of the return path, which
+// a forged bounce or receipt needs, nor what the mail is about
 #[Appends(['bounce_reason'])]
-#[Hidden(['error_code'])]
+#[Hidden(['error_code', 'notification', 'mailable_id', 'mailable_type'])]
 final class Mail extends Model
 {
     // Servers give up after a few days by default (Postfix and Sendmail 5, Exchange 2), unless the report says when

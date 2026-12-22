@@ -564,6 +564,19 @@ test('the organizer taking part whose target email was received is backfilled as
     expect($draw->fresh()->organizer_received_at !== null)->toBe($takesPart);
 })->with([true, false]);
 
+test('the organizer panel gets nothing internal of the emails, their return path for one', function (): void {
+    $draw = Draw::factory()->hasParticipants(3)->create();
+    $participant = $draw->participants->first();
+    $internal = array_flip(['notification', 'mailable_id', 'mailable_type', 'error_code']);
+
+    foreach (['organizerPanel.fetch', 'organizerPanel.fetchState'] as $route) {
+        $mail = ajaxGet(URL::signedRoute($route, ['draw' => $draw]))->assertSuccessful()->json("participants.{$participant->hash}.mail");
+
+        expect($mail)->toHaveKeys(['id', 'delivery_status', 'bounce_reason', 'updated_at'])
+            ->and(array_intersect_key($mail, $internal))->toBe([]);
+    }
+});
+
 test('the draw secret is only read from the header, never from the request input', function (): void {
     $draw = Draw::factory()->hasParticipants(3)->create();
     $url = URL::signedRoute('organizerPanel.revealTargets', ['draw' => $draw]);

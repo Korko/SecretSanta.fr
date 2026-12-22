@@ -98,6 +98,29 @@ it('never tells a message sender whether it was read or bounced', function (Deli
         ->not->toHaveKey('error_code');
 })->with([DeliveryStatus::Read, DeliveryStatus::Error, DeliveryStatus::Delayed]);
 
+it('gives a message sender the same dates once it was read or bounced', function (DeliveryStatus $status): void {
+    Notification::fake();
+
+    $draw = Draw::factory()->hasParticipants(3)->create();
+    $participant = $draw->participants->first();
+
+    ajaxPost(URL::signedRoute('dearSanta.contact', ['participant' => $participant]), [
+        'content' => 'test dearSanta mail content',
+    ])->assertSuccessful();
+
+    $mail = $participant->dearSantas()->firstOrFail()->mail;
+    $fetch = fn (): array => array_values(ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->json('emails'))[0]['mail'];
+
+    // The worker sends it a while after it was written
+    $this->travel(30)->seconds();
+    $mail->updateDeliveryStatus(DeliveryStatus::Sent);
+    $sent = $fetch();
+
+    $this->travel(30)->seconds();
+    $mail->updateDeliveryStatus($status);
+    expect($fetch())->toBe($sent);
+})->with([DeliveryStatus::Read, DeliveryStatus::Error, DeliveryStatus::Delayed]);
+
 // Received is what the bounce job says of any mail after a while: a read one reads the same, but not sooner
 it('tells a message sender it was received, a read one only once it could have been called received', function (): void {
     Notification::fake();
