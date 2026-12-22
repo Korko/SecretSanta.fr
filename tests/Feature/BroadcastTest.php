@@ -6,6 +6,7 @@ use App\Enums\DeliveryStatus;
 use App\Events\MailStatusUpdated;
 use App\Events\ParticipantUpdated;
 use App\Models\Draw;
+use App\Models\DrawTracking;
 use App\Models\Mail;
 use App\Services\ParticipantsEditor;
 use Illuminate\Broadcasting\BroadcastEvent;
@@ -30,6 +31,17 @@ function refreshedPages(): array
     return Event::dispatched(ParticipantUpdated::class)
         ->mapWithKeys(fn (array $arguments): array => [$arguments[0]->broadcastOn()[0]->name => $arguments[0]->broadcastWith()])->all();
 }
+
+test('each draw, each participant and each form sent has a channel of its own', function (): void {
+    Notification::fake();
+    $draws = Draw::factory()->count(2)->hasParticipants(3)->create();
+    $trackings = [DrawTracking::start()[0], DrawTracking::start()[0]];
+
+    $channels = $draws->concat($draws->flatMap->participants)->concat($trackings)->map->broadcastChannel();
+
+    expect($channels)->toHaveCount(10)
+        ->and($channels->unique())->toHaveCount(10);
+});
 
 test('the organizer panel follows the target emails and the recap, on a channel its URL does not give away', function (): void {
     Notification::fake();
