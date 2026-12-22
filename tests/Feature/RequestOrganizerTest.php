@@ -155,7 +155,8 @@ test('the one left of two giving to each other is not placed against the exclusi
     $left->exclusions()->attach($d);
     $d->exclusions()->attach($left);
 
-    changeParticipants($draw, ['remove' => [$leaving->hash]])->assertStatus(422)->assertJsonValidationErrors('exclusions');
+    changeParticipants($draw, ['remove' => [$leaving->hash]])
+        ->assertStatus(422)->assertJsonValidationErrors(['exclusions' => trans('organizer.cannot_withdraw', ['name' => $leaving->name])]);
     expectValidPairs($draw, 4);
 
     // Only one of the two places left
@@ -267,13 +268,14 @@ test('the organizer cannot remove someone of another draw', function (): void {
     expect($stranger->fresh())->not->toBeNull();
 });
 
-test('the organizer cannot go over the participants limit', function (): void {
-    config(['app.max_participants' => 4]);
+test('the organizer cannot go over the participants limit, and is told who to contact', function (): void {
+    config(['app.max_participants' => 4, 'app.email' => 'admin@example.com']);
     $draw = Draw::factory()->hasParticipants(4)->create();
     Notification::fake();
 
     changeParticipants($draw, ['add' => [['name' => 'N1', 'email' => 'n1@example.com']]])
-        ->assertStatus(422)->assertJsonValidationErrors('participants');
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['participants' => trans('validation.custom.randomform.participants.max', ['max' => 4, 'email' => 'admin@example.com'])]);
 
     expect($draw->participants()->count())->toBe(4);
     Notification::assertNothingSent();
