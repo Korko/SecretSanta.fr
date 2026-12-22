@@ -347,20 +347,20 @@ test('renaming a participant to the same name tells nobody', function (): void {
     Notification::assertNothingSent();
 });
 
-test('the organizer cannot give a participant such a name', function (string $name): void {
+test('the organizer cannot give a participant such a name', function (string $name, string $error): void {
     Notification::fake();
     $draw = Draw::factory()->hasParticipants(3)->create();
     [$participant, $other] = $draw->participants;
     $other->update(['name' => 'Taken']);
 
     ajaxPost(URL::signedRoute('organizerPanel.changeName', ['draw' => $draw, 'participant' => $participant]), ['name' => $name])
-        ->assertStatus(422)->assertJsonValidationErrors('name');
+        ->assertStatus(422)->assertJsonValidationErrors(['name' => trans($error, ['attribute' => trans('validation.attributes.name'), 'max' => 255])]);
 
     expect($participant->fresh()->name)->toBe($participant->name);
 })->with([
-    'empty' => '',
-    'already taken' => ' Taken ',
-    'over 255 characters' => str_repeat('a', 256),
+    'empty' => ['', 'validation.custom.randomform.participant.name.required'],
+    'already taken' => [' Taken ', 'validation.custom.randomform.participant.name.distinct'],
+    'over 255 characters' => [str_repeat('a', 256), 'validation.max.string'],
 ]);
 
 test('the organizer can download the participants with their exclusions', function (): void {
@@ -569,6 +569,17 @@ test('a reported address stays refused in this draw, for anyone', function (): v
     changeEmail($other, $participant->email)->assertStatus(422)->assertJsonValidationErrors($refused);
     changeParticipants($draw, ['add' => [['name' => 'Back', 'email' => $participant->email]]])
         ->assertStatus(422)->assertJsonValidationErrors(['add.0.email' => $refused['email']]);
+});
+
+test('an address stays refused whatever the others report, or take back', function (): void {
+    Notification::fake();
+    [$reporting, $hesitating, $other] = Draw::factory()->hasParticipants(3)->create()->participants;
+    sendReport($reporting, 'not_me')->assertSuccessful();
+    sendReport($hesitating, 'not_participating')->assertSuccessful();
+    sendReport($hesitating, null)->assertSuccessful();
+
+    changeEmail($other, $reporting->email)->assertStatus(422);
+    changeEmail($other, $hesitating->email)->assertSuccessful();
 });
 
 test('fixing the reported address of a participant answers their report', function (): void {
