@@ -254,3 +254,24 @@ test('a link without its secret, of a removed participant or of a draw that ende
     Notification::assertSentOnDemandTimes(OrganizerEmailChanged::class, 0);
     expect($draw->fresh()->organizer_email)->toBe('orga@exampel.com');
 });
+
+test('the fix only takes a link that opens, not the hash of someone else with the secret of the draw', function (): void {
+    Notification::fake();
+    $draw = createServiceDraw(generateParticipants(3));
+    $draw->update(['organizer_name' => 'Orga', 'organizer_email' => 'orga@exampel.com']);
+    $this->travel(10)->minutes();
+
+    [, $participant, $other] = $draw->participants->all();
+    $secret = '#'.base64_encode(DrawCrypt::getSecret());
+    $link = URL::signedRoute('dearSanta', ['participant' => $participant->hash]);
+    $fix = fn (string $url): TestResponse => ajaxPost(URL::route('fixOrganizer.handle'), ['url' => $url.$secret, 'email' => 'orga@example.com']);
+
+    // Everyone's page holds the hashes of the others (gift ideas), and the secret is the same for the whole draw
+    $fix(URL::route('dearSanta', ['participant' => $other->hash]))->assertStatus(422)->assertJsonValidationErrors('url');
+    $fix(str_replace($participant->hash, $other->hash, $link))->assertStatus(422)->assertJsonValidationErrors('url');
+    expect($draw->fresh()->organizer_email)->toBe('orga@exampel.com');
+
+    // Behind a proxy, the app may sign in http what the address bar shows in https
+    $fix(str_replace('http://', 'https://', $link))->assertSuccessful();
+    expect($draw->fresh()->organizer_email)->toBe('orga@example.com');
+});
