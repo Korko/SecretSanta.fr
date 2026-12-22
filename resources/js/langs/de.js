@@ -2,12 +2,6 @@ export default {
     "de": {
         "common": {
             "internal": "Ein Fehler ist aufgetreten",
-            "copy_failed": "Kopieren nicht möglich: Kopieren Sie {text} von Hand",
-            "copied": "In die Zwischenablage kopiert",
-            "fetcher": {
-                "load": "Laden",
-                "loading": "Ladevorgang läuft..."
-            },
             "form": {
                 "send": "Senden",
                 "sending": "Wird versendet...",
@@ -18,16 +12,6 @@ export default {
                 "close": "Schließen"
             },
             "email": {
-                "redo": "Erneut senden",
-                "status": {
-                    "created": "Warten auf die Versendung",
-                    "sending": "Senden in Bearbeitung",
-                    "sent": "Gesendet",
-                    "error": "Fehler",
-                    "delayed": "Verzögert, neuer Versuch läuft",
-                    "received": "Erhalten",
-                    "read": "Gelesen"
-                },
                 "recent": "Sie können dieselbe E-Mail nicht zu schnell erneut versenden",
                 "bounce": {
                     "address": "Diese Adresse existiert nicht: bitte korrigieren",
@@ -69,38 +53,14 @@ export default {
         "dearsanta": {
             "report": {
                 "question": "Ein Problem?",
-                "identity": "Sind Sie {name}?",
-                "not_me": "Nein, diese E-Mail ist nicht für mich",
-                "its_me": "Ja, das bin ich",
                 "not_participating": "Ich wollte nie teilnehmen",
                 "cancel": "Meldung zurückziehen",
-                "back": "Zurück",
                 "sent": {
                     "not_me": "{organizer} wurde per E-Mail benachrichtigt, dass diese E-Mail nicht für Sie war, um die Adresse zu korrigieren.",
                     "not_participating": "{organizer} wurde per E-Mail benachrichtigt, dass Sie nicht teilnehmen."
                 }
             },
-            "targets": {
-                "revealed": "Der Organisator hat die Liste der Empfänger eingesehen",
-                "secret": "Der Organisator hat die Liste der Empfänger nicht eingesehen",
-                "ended": "Die Veranstaltung ist vorbei: die Liste der Empfänger ist jetzt für den Organisator sichtbar"
-            },
-            "list": {
-                "date": "Versanddatum",
-                "body": "Nachrichtentext",
-                "status": "Empfangsstatus",
-                "empty": "Es wurden noch keine E-Mails gesendet",
-                "caption": "Liste der E-Mails, die an den Weihnachtsmann/die Weihnachtsfrau gesendet wurden"
-            },
-            "content": {
-                "label": "E-Mail-Inhalt",
-                "placeholder": "Lieber Weihnachtsmensch..."
-            },
-            "resend": {
-                "button": "Sende mir die E-Mails, die ich von meinem Empfänger erhalten habe, erneut."
-            },
             "email": {
-                "current": "Ihre E-Mails gehen an {email}.",
                 "open": "Adresse ändern",
                 "new": "Neue Adresse",
                 "send_code": "Code erhalten",
@@ -115,27 +75,15 @@ export default {
             "withdraw": {
                 "button": "Ich möchte nicht mehr teilnehmen",
                 "done": "Ihr geheimer Weihnachtsmann hat einen neuen Empfänger erhalten und **{organizer}**, der/die die Veranstaltung organisiert, wurde benachrichtigt. Diese Seite funktioniert nicht mehr.",
-                "confirm": {
-                    "title": "Von der Veranstaltung abmelden?",
-                    "body": "Sie verlassen die Auslosung: Ihr geheimer Weihnachtsmann erhält einen neuen Empfänger, {organizer} wird per E-Mail benachrichtigt und diese Seite funktioniert nicht mehr. Nur {organizer} kann Sie wieder aufnehmen. Wenn diese E-Mail nicht für Sie bestimmt war oder Sie nie teilnehmen wollten, nutzen Sie stattdessen die Meldung.",
-                    "help": "Geben Sie unten Ihren Namen „{name}“ ein, um zu bestätigen.",
-                    "ok": "Abmelden",
-                    "cancel": "Abbrechen"
-                },
                 "blocked": "Ihre Abmeldung würde jemandem eine ausgeschlossene Person zuteilen. Bitten Sie {organizer}, Sie über die Organisationsseite zu entfernen."
             },
             "suggestion": {
-                "open": "Eine Geschenkidee für jemand anderen vorschlagen",
-                "help": "Ihre Idee wird per E-Mail an den geheimen Weihnachtsmann der gewählten Person gesendet, ohne dass Sie erfahren, wer das ist. Sie bleibt anonym: Unterschreiben Sie sie im Text, wenn Sie möchten.",
                 "recipient": "Für wen?",
                 "choose": "Einen Teilnehmer wählen",
                 "content": "Ihre Idee",
                 "placeholder": "Sie liebt Brettspiele...",
                 "send": "Idee senden",
-                "list": "Gesendete Ideen",
-                "received": {
-                    "title": "Erhaltene Geschenkideen für Ihren Empfänger"
-                }
+                "list": "Gesendete Ideen"
             }
         },
         "faq": {
@@ -145,67 +93,14 @@ export default {
             }
         },
         "form": {
-            "inputEdit": {
-                "update": "Ändern",
-                "updating": "Speichern läuft",
-                "updated": "Änderung vorgenommen",
-                "submit": "Bestätigen",
-                "cancel": "Abbrechen",
-                "error": "Fehler: {error}",
-                "redo": "Erneut versuchen"
-            },
-            "nav": {
-                "what": "Was ist das?",
-                "how": "Wie funktioniert das?",
-                "go": "Los geht's!",
-                "faq": "Häufig gestellte Fragen"
-            },
-            "title": "SecretSanta",
-            "subtitle": "Verschenken Sie Geschenke... geheim!",
-            "fyi": "Zur Information",
-            "section": {
-                "what": {
-                    "title": "Was ist das?",
-                    "subtitle": "Beschreibung von Secret Santa",
-                    "heading1": "Das Prinzip",
-                    "content1": "Secret Santa ist eine lustige und originelle Möglichkeit, sich gegenseitig anonym Geschenke zu machen – unter Freunden, Kollegen...\n            Der Ablauf ist einfach: Jede(r) Teilnehmer(in) erhält zufällig den Namen der Person, der er ein Geschenk machen soll.\n            Der Wert des Geschenks wird in der Regel vorher festgelegt (2 €, 5 €, 10 €...).\n            Es geht nicht unbedingt darum, ein tolles Geschenk zu machen, sondern kreativ zu sein!",
-                    "notice": "secretsanta.fr ist völlig kostenlos und ohne Werbung.\n            Alles wird vom Entwickler selbst bezahlt.\n            Wenn Ihnen dieses Tool gefällt, denken Sie bitte daran, eine Spende zu machen.\n            {button}"
-                },
-                "how": {
-                    "title": "Wie funktioniert das?",
-                    "subtitle": "Es ist ganz einfach!",
-                    "heading1": "Erster Schritt: Teilnehmerliste erstellen",
-                    "content1": "Mit den Schaltflächen \"Teilnehmer(in) hinzufügen\" und \"Teilnehmer(in) entfernen\" können Sie die Anzahl der Personen anpassen.\nGeben Sie für jede Person einen Namen/Vornamen oder ein Pseudonym sowie eine E-Mail-Adresse ein.\nZwei Teilnehmer(innen) dürfen nicht denselben Namen haben, andernfalls können sie nicht unterschieden werden.\nBeachten Sie, dass secretsanta.de so konzipiert ist, dass niemand sich selbst ziehen kann.",
-                    "heading2": "Zweiter Schritt: Ausschlüsse festlegen",
-                    "content2": "Fügen Sie Ausschlüsse hinzu. Wenn Sie nicht möchten, dass zwei Teilnehmer(innen) einander ziehen, füllen Sie das Feld \"Ausschlüsse\" aus.",
-                    "heading3": "Dritter Schritt: E-Mail vorbereiten",
-                    "content3": "Nun müssen Sie nur noch den Betreff und den Inhalt der E-Mail ausfüllen, die die Teilnehmer(innen) erhalten werden.\nDas Schlüsselwort \"{TARGET}\" ist im Nachrichtentext erforderlich, damit jeder seine \"Zielperson\" erhält.\n(Optional) Sie können auch das Schlüsselwort \"{SANTA}\" verwenden, das durch den Namen des Empfängers der E-Mail ersetzt wird.",
-                    "notice": "secretsanta.fr speichert Ihre Daten nur, wenn es notwendig ist.\nDiese werden verschlüsselt, sodass sie ohne Ihr Zutun unbrauchbar sind.\nKeine dieser Daten werden geteilt, und Sie haben die vollständige Kontrolle darüber.\nDer Quellcode ist unter {link} verfügbar.",
-                    "heading4": "Und danach?",
-                    "content4": "Bis zum festgelegten Datum der Veranstaltung können die Teilnehmer(innen) ihrem Santa eine Nachricht über einen Link senden, den sie per E-Mail erhalten.\nDieser kann jedoch nicht antworten, um seine Identität nicht zu enthüllen.\nDer Organisator hat auch eine dedizierte Oberfläche, um eine Zusammenfassung der Teilnehmer(innen) und Ausschlüsse zu finden."
-                },
-                "go": {
-                    "title": "Jetzt sind Sie dran!",
-                    "subtitle": "Ausfüllen, klicken und los geht's!"
-                }
-            },
-            "waiting": "Formular wird erstellt. Wenn diese Nachricht weiterhin angezeigt wird, versuchen Sie, die Seite zu aktualisieren, oder kontaktieren Sie mich per E-Mail (<a href=\"mailto:&#x6a;&#x65;&#x72;&#x65;&#x6d;&#x79;&#x2e;&#x6c;&#x65;&#x6d;&#x65;&#x73;&#x6c;&#x65;&#x40;&#x6b;&#x6f;&#x72;&#x6b;&#x6f;&#x2e;&#x66;&#x72;\">&#x6a;&#x65;&#x72;&#x65;&#x6d;&#x79;&#x2e;&#x6c;&#x65;&#x6d;&#x65;&#x73;&#x6c;&#x65;&#x40;&#x6b;&#x6f;&#x72;&#x6b;&#x6f;&#x2e;&#x66;&#x72;</a>) oder über <a href=\"https://github.com/Korko\">GitHub</a>. Vielen Dank.",
-            "success": "Erfolgreich gesendet!",
-            "organizerIn": "Organisator(in) nimmt teil",
-            "organizerOut": "Organisator(in) nimmt nicht teil",
             "organizer": {
-                "title": "Details des Organisators",
-                "name": "Name oder Pseudonym des Organisators",
                 "email": "E-Mail-Adresse des Organisators"
             },
             "participants": {
-                "title": "Details der Teilnehmer(innen)",
                 "import": "Von einer Datei importieren",
-                "importing": "Import läuft",
-                "caption": "Teilnehmerliste"
+                "importing": "Import läuft"
             },
             "participant": {
-                "organizer": "Organisator(in)",
                 "name": {
                     "label": "Name oder Pseudonym",
                     "placeholder": "z.B. Paul oder Korko"
@@ -227,7 +122,6 @@ export default {
                     "remove": "Ausschluss {name} entfernen",
                     "help": "Ein Ausschluss gilt in beide Richtungen: Mit dem Pfeil auf jedem Etikett lässt er sich auf eine Richtung beschränken (importierte behalten die Richtung der Datei)."
                 },
-                "remove": "Teilnehmer(in) entfernen",
                 "add": "Teilnehmer(in) hinzufügen"
             },
             "csv": {
@@ -246,29 +140,6 @@ export default {
                 },
                 "importSuccess": "Liste importiert",
                 "analyzing": "Lädt..."
-            },
-            "mail": {
-                "title": {
-                    "label": "Betreff der E-Mail",
-                    "placeholder": "z.B. Secret Santa Party am 23. Dezember bei Martin, {SANTA}, dein Ziel ist..."
-                },
-                "content": {
-                    "label": "Inhalt der E-Mail",
-                    "placeholder": "z.B. Hallo {SANTA}, bei der Secret Santa Party ist dein Ziel {TARGET}. Denke daran, das Geschenk sollte 3 € kosten!",
-                    "tip1": "Verwende \"{santa}\" für den Namen des Empfängers und \"{target}\" für den Namen seiner Zielperson.",
-                    "tip2": "Tipp: Denke daran, das Datum, den Ort und den Wert des Geschenks zu erwähnen."
-                },
-                "post": "----\nUm deinem Secret Santa zu schreiben, besuche folgende Seite: {link}\nvia SecretSanta.fr"
-            },
-            "data-expiration": "Datum der Veranstaltung: ",
-            "data-expiration-tooltip": {
-                "title": "Datum der Veranstaltung",
-                "interface": "Eine dedizierte Oberfläche ermöglicht es Ihnen, bis zum Veranstaltungstag eine Zusammenfassung der Teilnehmer und Ausschlüsse zu finden.",
-                "deletion": "Alle gespeicherten Daten werden eine Woche nach dem Ereignis gelöscht."
-            },
-            "submit": "Starte die Zufallsziehung!",
-            "paypal": {
-                "alt": "PayPal, der sichere Zahlungsweg online"
             },
             "k": {
                 "failed": {
@@ -296,9 +167,6 @@ export default {
                 },
                 "remove": "{name} entfernen",
                 "removeN": "Teilnehmer {n} entfernen",
-                "nameOf": "Name oder Spitzname von Teilnehmer {n}",
-                "emailOf": "E-Mail-Adresse von Teilnehmer {n}",
-                "exclusionsOf": "Ausschlüsse von Teilnehmer {n}",
                 "eventLabel": "Name Ihrer Veranstaltung",
                 "eventPlaceholder": "z. B. Weihnachten bei Martin",
                 "messageLabel": "Nachricht an die Teilnehmer",
@@ -329,103 +197,50 @@ export default {
             "url": "Link, den ein(e) Teilnehmer(in) per E-Mail erhalten hat",
             "fix": "Korrigieren",
             "fix_title": "Adresse der Organisation korrigieren",
-            "sections": {
-                "participation": "Ihre Teilnahme",
-                "organization": "Organisation der Veranstaltung"
-            },
             "eventDetails": {
-                "location": "Ort (optional)",
                 "locationPlaceholder": "Z. B. bei Oma",
-                "budget": "Budget pro Geschenk, in € (optional)",
                 "saved": "Angaben zum großen Tag gespeichert"
             },
             "date": {
-                "label": "Datum der Veranstaltung",
-                "help": "Die Daten der Veranstaltung werden am {deleted_at} gelöscht."
+                "label": "Datum der Veranstaltung"
             },
             "reveal": {
-                "button": "Empfänger nur mir anzeigen",
                 "done": "Empfänger am {date} nur Ihnen angezeigt. Die Teilnehmer sehen nur, dass Sie die Liste eingesehen haben.",
                 "expired": "Die Veranstaltung ist vorbei: der Empfänger jedes Teilnehmers ist jetzt sichtbar.",
                 "show": "Empfänger wieder anzeigen",
-                "hide": "Empfänger ausblenden",
-                "confirm": {
-                    "title": "Nur Ihnen anzeigen, wer wen beschenkt?",
-                    "body": "Nur Sie sehen den Empfänger jedes Teilnehmers, nützlich bei Zustellproblemen oder für weitere Veranstaltungen. Die Teilnehmer sehen die Empfänger nicht, aber ihre Seite zeigt, dass Sie die Liste eingesehen haben. Das ist unwiderruflich.",
-                    "ok": "Anzeigen",
-                    "cancel": "Abbrechen",
-                    "value": "Ziele nur mir anzeigen",
-                    "help": "Bitte geben Sie \"[+:verification]\" unten ein, um zu bestätigen."
-                }
+                "hide": "Empfänger ausblenden"
             },
             "list": {
                 "target": "Empfänger",
                 "name": "Name",
                 "email": "E-Mail-Adresse",
-                "status": "E-Mail-Versandstatus",
                 "caption": "Liste der Teilnehmer/innen",
-                "withdraw": "Entfernen",
-                "resend_failed": "Fehlgeschlagene E-Mails erneut senden ({count})",
-                "received_count": "{received}/{total} Teilnehmer haben ihre E-Mail gelesen (Antwort, Seitenbesuch oder Empfangsbestätigung)",
-                "wrote_count": "{wrote}/{total} Teilnehmer haben ihrem Wichtel geschrieben",
-                "wrote": "Hat dem Wichtel geschrieben",
-                "wrote_help": "Diese Person hat ihrem Wichtel über ihre Seite mindestens eine Nachricht geschickt"
+                "resend_failed": "Fehlgeschlagene E-Mails erneut senden ({count})"
             },
             "up_and_sent": "Erfolgreich geändert!",
             "renamed": "Name geändert, ihr Santa wurde informiert",
             "rename": {
-                "button": "Namen ändern",
                 "title": "{name} umbenennen",
                 "body": "Ihr Santa wird per E-Mail über den neuen Namen informiert. Die Ziele ändern sich nicht.",
                 "ok": "Umbenennen",
-                "cancel": "Abbrechen",
                 "done": "Umbenannt in {name}"
             },
             "cannot_withdraw": "{name} kann nicht entfernt werden, ohne jemandem eine ausgeschlossene Person zuzuteilen",
             "cannot_restore": "{name} kann nicht wieder aufgenommen werden, ohne jemandem eine ausgeschlossene Person zuzuteilen",
             "withdrawn": {
                 "title": "Abmeldungen",
-                "help": "Diese Personen haben sich über ihre Seite abgemeldet. Falls jemand anderes ihre E-Mail erhalten hatte, nehmen Sie sie mit der richtigen Adresse wieder auf: Sie erhalten ihren Empfänger.",
-                "date": "Am {date}",
                 "button": "Wieder aufnehmen",
                 "prompt_title": "{name} wieder aufnehmen?",
                 "prompt_body": "{name} kommt mit den eigenen Ausschlüssen zurück in die Auslosung und erhält den Empfänger an dieser Adresse (korrigieren Sie sie, falls jemand anderes die E-Mail erhalten hatte). Eine andere Person bekommt einen neuen Empfänger.",
                 "ok": "Wieder aufnehmen",
-                "cancel": "Abbrechen",
                 "done": "{name} nimmt wieder teil"
             },
             "deleted": "Alle Daten der Veranstaltung wurden gelöscht.",
             "download": {
-                "button": "Zusammenfassung herunterladen",
-                "button-tooltip": {
-                    "title": "Zusammenfassung",
-                    "content": "Dies sind die Daten, wie Sie sie bei der Erstellung der Veranstaltung eingegeben haben. Nur die E-Mail-Adressen können sich geändert haben, um Änderungen widerzuspiegeln, die Sie hier vorgenommen haben."
-                },
-                "button_initial": "Ursprüngliche Zusammenfassung herunterladen",
-                "button_initial-tooltip": {
-                    "title": "Ursprüngliche Zusammenfassung",
-                    "content": "Dies sind die Daten, wie Sie sie bei der Erstellung der Veranstaltung eingegeben haben. Nur die E-Mail-Adressen können sich geändert haben, um Änderungen widerzuspiegeln, die Sie hier vorgenommen haben."
-                },
-                "computing": "Wird berechnet: die vervollständigte Zusammenfassung wird hier angeboten, falls möglich.",
-                "button_final": "Vervollständigte Zusammenfassung herunterladen",
-                "button_final-tooltip": {
-                    "title": "Vervollständigte Zusammenfassung",
-                    "explain": "Die Daten sind die gleichen wie in der ursprünglichen Zusammenfassung, wurden jedoch mit den Ausschlüssen jedes Teilnehmers/Teilnehmerin ergänzt, sowie der Zielperson, die dieser Teilnehmer/diese Teilnehmerin während der Veranstaltung erhalten hat. Es sei denn, dies führt zu einer Blockierung, bei der keine Zielperson für jeden Teilnehmer/jede Teilnehmerin beim nächsten Mal mehr gefunden werden kann.",
-                    "limit": "Aufgrund des festgelegten Datums für die Veranstaltung ist diese Funktion erst nach dem {expires_at} und bis zum {deleted_at} verfügbar, oder sobald Sie die Ziele aufgedeckt haben."
-                }
+                "computing": "Wird berechnet: die vervollständigte Zusammenfassung wird hier angeboten, falls möglich."
             },
             "purge": {
-                "button": "Alle löschen",
-                "confirm": {
-                    "title": "Sind Sie sicher, dass Sie alle Daten vor der automatischen Bereinigung am {deletion} löschen möchten?",
-                    "body_final": "Sie können die Zusammenfassung der Ziehungen für diese Veranstaltung nicht mehr herunterladen, und die Teilnehmer/innen können nicht mehr an ihren geheimen Weihnachtsmann/ihre geheime Weihnachtsfrau schreiben. Diese Aktion kann nicht rückgängig gemacht werden.",
-                    "body_expired": "Sie können die Zusammenfassung dieser Veranstaltung nicht mehr herunterladen. Diese Aktion kann nicht rückgängig gemacht werden.",
-                    "body_nofinal": "Sie können die Zusammenfassung dieser Veranstaltung nicht mehr herunterladen, und die Teilnehmer/innen können nicht mehr an ihren geheimen Weihnachtsmann/ihre geheime Weihnachtsfrau schreiben. Diese Aktion kann nicht rückgängig gemacht werden.",
-                    "value": "Alle Daten löschen",
-                    "help": "Bitte geben Sie \"[+:verification]\" unten ein, um zu bestätigen.",
-                    "ok": "Ok",
-                    "cancel": "Abbrechen"
-                }
+                "button": "Alle löschen"
             },
             "report": {
                 "refused_email": "Diese Adresse hat gemeldet, nicht an dieser Veranstaltung teilzunehmen: Geben Sie eine andere ein.",
@@ -445,25 +260,13 @@ export default {
                 "validate": "Bestätigen ({add} hinzugefügt, {remove} entfernt)",
                 "cancel": "Änderungen verwerfen",
                 "done": "Die betroffenen Teilnehmer wurden per E-Mail benachrichtigt.",
-                "confirm_add": {
-                    "title": "{name} zur Veranstaltung hinzufügen?",
-                    "body": "{name} erhält das Ziel per E-Mail, und eine andere Person bekommt ein neues Ziel (sie wird benachrichtigt). {name} hat keine Ausschlüsse. Diese Aktion kann nicht rückgängig gemacht werden."
-                },
                 "confirm_multi": {
                     "title": "Änderungen bestätigen?",
                     "body": "{add} hinzugefügt und {remove} entfernt. Jede Person, deren Ziel sich ändert, erhält nur eine E-Mail. Diese Aktion kann nicht rückgängig gemacht werden."
                 }
             },
             "withdraw": {
-                "button": "Entfernen",
-                "confirm": {
-                    "title": "Sind Sie sicher, dass Sie {name} von der Veranstaltung entfernen möchten?",
-                    "body": "Alle Nachrichten, die von seiner/ihrer Zielperson empfangen wurden, werden an seinen/ihren neuen geheimen Weihnachtsmann/ihre geheime Weihnachtsfrau weitergeleitet. Diese Aktion kann nicht rückgängig gemacht werden.",
-                    "value": "Teilnahme abbrechen",
-                    "help": "Bitte geben Sie \"[+:verification]\" unten ein, um zu bestätigen.",
-                    "ok": "Ok",
-                    "cancel": "Abbrechen"
-                }
+                "button": "Entfernen"
             },
             "expired": "Ihre Veranstaltung ist abgelaufen ({expires_at}). Einige Aktionen sind nicht mehr verfügbar, wie z.B. das erneute Versenden des Namens der Zielperson an einen Teilnehmer/eine Teilnehmerin.",
             "force": {
@@ -487,7 +290,6 @@ export default {
             },
             "gift": {
                 "for": "Für:",
-                "from": "Von:",
                 "anonymous": "Von: anonym"
             },
             "event": {
@@ -656,10 +458,6 @@ export default {
         },
         "validation": {
             "custom": {
-                "g-recaptcha-response": {
-                    "required": "Das Captcha ist erforderlich.",
-                    "recaptcha": "Das Captcha ist ungültig."
-                },
                 "randomform": {
                     "participant-organizer": {
                         "required": "Sie müssen angeben, ob der Organisator/die Organisatorin an der Veranstaltung teilnimmt oder nicht."

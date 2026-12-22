@@ -30,7 +30,6 @@ return [
     'organizer.next' => 'Après la révélation, ou au lendemain du :date, un second récapitulatif indique qui a tiré qui, pour éviter les mêmes duos l\'an prochain.',
     'organizer.abuse' => 'Vous n\'êtes pas à l\'origine de cet évènement ? Vous pouvez le supprimer depuis cette même page (« :button »), et nous signaler l\'abus à :email.',
     'target_drawn.heading' => 'Votre mission secrète',
-    'target_drawn.write' => 'Écrivez à votre Secret Santa depuis votre page : :link',
     'target_drawn.report' => 'Cet e-mail ne vous est pas destiné, ou vous ne participez pas ? Signalez-le à l\'organisateur ou l\'organisatrice en bas de la même page.',
     'target_changed.heading' => 'Changement de cible',
     'target_changed.body' => 'La liste des participant(e)s a changé, et votre tirage a dû être ajusté. Votre nouvelle cible :',

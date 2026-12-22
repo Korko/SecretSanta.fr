@@ -2,12 +2,6 @@ export default {
     "fr": {
         "common": {
             "internal": "Une erreur est survenue",
-            "copy_failed": "Copie impossible : copiez {text} à la main",
-            "copied": "Copié dans le presse papier",
-            "fetcher": {
-                "load": "Charger",
-                "loading": "Chargement en cours..."
-            },
             "form": {
                 "send": "Envoyer",
                 "sending": "Envoi en cours",
@@ -18,16 +12,6 @@ export default {
                 "close": "Fermer"
             },
             "email": {
-                "redo": "Ré-envoyer",
-                "status": {
-                    "created": "En attente d'envoi",
-                    "sending": "Envoi en cours",
-                    "sent": "Envoyé",
-                    "error": "Erreur",
-                    "delayed": "Retardé, nouvel essai en cours",
-                    "received": "Reçu",
-                    "read": "Lu"
-                },
                 "recent": "Vous ne pouvez pas relancer un même email trop rapidement",
                 "bounce": {
                     "address": "Adresse inexistante : à corriger",
@@ -69,38 +53,14 @@ export default {
         "dearsanta": {
             "report": {
                 "question": "Un problème ?",
-                "identity": "Êtes-vous bien {name} ?",
-                "not_me": "Non, cet email ne m'est pas destiné",
-                "its_me": "Oui, c'est moi",
                 "not_participating": "Je n'ai jamais demandé à participer",
                 "cancel": "Annuler le signalement",
-                "back": "Retour",
                 "sent": {
                     "not_me": "{organizer} a été prévenu(e) par email que cet email ne vous était pas destiné, pour corriger l'adresse.",
                     "not_participating": "{organizer} a été prévenu(e) par email que vous ne participez pas."
                 }
             },
-            "targets": {
-                "revealed": "L'organisateur/organisatrice a consulté la liste des cibles",
-                "secret": "La liste des cibles n'a pas été consultée par l'organisateur/organisatrice",
-                "ended": "L'évènement est terminé : la liste des cibles est maintenant visible par l'organisateur/organisatrice"
-            },
-            "list": {
-                "date": "Date d'envoi",
-                "body": "Corps du message",
-                "status": "Status de réception de l'email",
-                "empty": "Aucun email envoyé pour le moment",
-                "caption": "Liste des emails envoyés au/à la Père/Mère Noël"
-            },
-            "content": {
-                "label": "Contenu du mail",
-                "placeholder": "Cher Papa Noël..."
-            },
-            "resend": {
-                "button": "Me ré-envoyer les mails que j'ai reçu de ma cible"
-            },
             "email": {
-                "current": "Vos emails arrivent à {email}.",
                 "open": "Changer d'adresse",
                 "new": "Nouvelle adresse",
                 "send_code": "Recevoir un code",
@@ -115,27 +75,15 @@ export default {
             "withdraw": {
                 "button": "Je ne veux plus participer",
                 "done": "Votre Secret Santa a reçu une nouvelle cible et **{organizer}**, qui organise, a été prévenu(e). Cette page ne fonctionnera plus.",
-                "confirm": {
-                    "title": "Se désister de l'évènement ?",
-                    "body": "Vous quitterez le tirage au sort : votre père/mère noël secret recevra une nouvelle cible, {organizer} sera prévenu(e) par email et cette page ne fonctionnera plus. Seul(e) {organizer} pourra vous réintégrer. Si cet email ne vous était pas destiné ou que vous n'avez jamais demandé à participer, utilisez plutôt le signalement.",
-                    "help": "Saisir votre nom, « {name} », en dessous pour confirmer.",
-                    "ok": "Me désister",
-                    "cancel": "Annuler"
-                },
                 "blocked": "Votre désistement donnerait à quelqu'un une personne qu'il ou elle a exclue. Demandez à {organizer} de vous retirer depuis sa page d'organisation."
             },
             "suggestion": {
-                "open": "Suggérer une idée cadeau pour quelqu'un d'autre",
-                "help": "Votre idée sera envoyée par email au père/mère noël secret de la personne choisie, sans que vous sachiez qui c'est. Elle reste anonyme : signez-la dans le texte si vous le souhaitez.",
                 "recipient": "Pour qui ?",
                 "choose": "Choisir un(e) participant(e)",
                 "content": "Votre idée",
                 "placeholder": "Elle adore les jeux de société...",
                 "send": "Envoyer l'idée",
-                "list": "Idées envoyées",
-                "received": {
-                    "title": "Idées cadeaux reçues pour votre cible"
-                }
+                "list": "Idées envoyées"
             }
         },
         "faq": {
@@ -145,67 +93,14 @@ export default {
             }
         },
         "form": {
-            "inputEdit": {
-                "update": "Modifier",
-                "updating": "Sauvegarde en cours",
-                "updated": "Changement effectué",
-                "submit": "Valider",
-                "cancel": "Annuler",
-                "error": "Erreur : {error}",
-                "redo": "Tenter à nouveau"
-            },
-            "nav": {
-                "what": "Qu'est-ce que c'est ?",
-                "how": "Comment faire ?",
-                "go": "Allez, c'est parti !",
-                "faq": "Foire Aux Questions"
-            },
-            "title": "Secret Santa .fr",
-            "subtitle": "Offrez-vous des cadeaux... secrètement !",
-            "fyi": "Pour votre information",
-            "section": {
-                "what": {
-                    "title": "Qu'est-ce que c'est ?",
-                    "subtitle": "Description du Secret Santa",
-                    "heading1": "Le principe",
-                    "content1": "On le nomme Père Noël Secret, Noël Canadien, Secret Santa est un moyen drôle et original de s'offrir anonymement des cadeaux entre amis, collègues...\nLe déroulement est simple : chaque participant reçoit, de façon aléatoire, le nom de la personne à qui il devra faire un cadeau.\nLe montant du cadeau est généralement fixé au préalable (2€, 5€, 10€...)\nLe but n'est pas forcément de faire un beau cadeau mais d'être créatif !",
-                    "notice": "secretsanta.fr est entièrement gratuit et sans publicité.\nTout est payé par le développeur lui-même.\nSi cet outil vous plait, pensez à faire un don.\n{button}"
-                },
-                "how": {
-                    "title": "Comment faire ?",
-                    "subtitle": "Vous allez voir, c'est très simple !",
-                    "heading1": "Première étape : lister les participant(e)s",
-                    "content1": "Grâce aux boutons \"Ajouter un(e) participant(e)\" et \"Enlever un(e) participant(e)\", il est possible d'ajuster le nombre de personnes.\nPour chaque personne, indiquez un nom/prénom ou un pseudonyme, et une adresse email.\nDeux participant(e)s ne peuvent avoir le même nom, sinon il est impossible de les différencier.\nA noter que secretsanta.fr est conçu de façon à ce qu'une personne ne puisse pas se piocher elle-même.",
-                    "heading2": "Deuxième étape : préciser les exclusions",
-                    "content2": "Ajoutez des exclusions. Si vous ne voulez pas que deux participant(e)s puissent se piocher l'un l'autre, remplissez le champ \"Exclusions\".",
-                    "heading3": "Troisième étape : préparer l'e-mail",
-                    "content3": "Il ne vous reste plus qu'à remplir le titre et le corps du courriel que les participant(e)s recevront.\nLe mot clef \"{TARGET}\" est obligatoire dans le corps du message, il sera automatiquement replacé par le nom de la \"cible\" de chaque participant.\n(Optionel) Vous pouvez aussi utiliser le mot clef \"{SANTA}\" qui sera remplacé par le nom du destinataire du message.\nVous pourriez inclure par exemple la phrase \"Bonjour {SANTA}, tu devras faire un cadeau à {TARGET}\".",
-                    "notice": "secretsanta.fr ne sauvegarde vos données que lorsque cela est requis.\nCelles-ci sont chiffrées pour être inutilisables sans action de votre part.\nAucune de ces données ne seront partagées et vous avez le contrôle total sur celles-ci.\nLe code source est disponible sur {link}",
-                    "heading4": "Et après ?",
-                    "content4": "Jusqu'au jour de l'évènement spécifiée à la fin, les participant(e)s peuvent écrire un mot à leur Santa depuis un lien qu'ils reçoivent par email.\nCelui-ci ne peut, en revanche, pas répondre, au risque de dévoiler son identité.\nL'organisateur/organisatrice dispose aussi d'une interface dédiée pour retrouver le récapitulatif des participant(e)s et des exclusions."
-                },
-                "go": {
-                    "title": "À vous de jouer !",
-                    "subtitle": "Remplissez, cliquez et c'est parti !"
-                }
-            },
-            "waiting": "Formulaire en cours de création. Si ce message reste affiché, essayez de rafraichir la page, sinon contactez moi par mail (<a href=\"mailto:&#x6a;&#x65;&#x72;&#x65;&#x6d;&#x79;&#x2e;&#x6c;&#x65;&#x6d;&#x65;&#x73;&#x6c;&#x65;&#x40;&#x6b;&#x6f;&#x72;&#x6b;&#x6f;&#x2e;&#x66;&#x72;\">&#x6a;&#x65;&#x72;&#x65;&#x6d;&#x79;&#x2e;&#x6c;&#x65;&#x6d;&#x65;&#x73;&#x6c;&#x65;&#x40;&#x6b;&#x6f;&#x72;&#x6b;&#x6f;&#x2e;&#x66;&#x72;</a>) ou via <a href=\"https://github.com/Korko\">GitHub</a>. Merci.",
-            "success": "Envoyé avec succès !",
-            "organizerIn": "L'organisateur/organisatrice participe",
-            "organizerOut": "L'organisateur/organisatrice ne participe pas",
             "organizer": {
-                "title": "Détails de l'organisateur/organisatrice",
-                "name": "Nom ou pseudonyme de l'organisateur/organisatrice",
                 "email": "Adresse e-mail de l'organisateur/organisatrice"
             },
             "participants": {
-                "title": "Détails des participant(e)s",
                 "import": "Importer depuis un fichier",
-                "importing": "Import en cours",
-                "caption": "Liste des participats"
+                "importing": "Import en cours"
             },
             "participant": {
-                "organizer": "Organisateur·rice",
                 "name": {
                     "label": "Nom ou pseudonyme",
                     "placeholder": "exemple : Paul ou Korko"
@@ -227,7 +122,6 @@ export default {
                     "remove": "Retirer l'exclusion {name}",
                     "help": "Une exclusion s'applique dans les deux sens : la flèche de chaque étiquette permet de la limiter à un seul sens (celles importées d'un fichier gardent le sens du fichier)."
                 },
-                "remove": "Enlever",
                 "add": "Ajouter un(e) participant(e)"
             },
             "csv": {
@@ -246,29 +140,6 @@ export default {
                 },
                 "importSuccess": "Liste importée",
                 "analyzing": "Chargement en cours..."
-            },
-            "mail": {
-                "title": {
-                    "label": "Titre du mail",
-                    "placeholder": "ex : Soirée secretsanta du 23 décembre chez Martin, {SANTA} ta cible est..."
-                },
-                "content": {
-                    "label": "Contenu du mail",
-                    "placeholder": "ex : Salut {SANTA}, pour la soirée secret santa, ta cible c'est {TARGET}. Pour rappel, le montant du cadeau est de 3€ !",
-                    "tip1": "Utilisez \"{santa}\" pour le nom de celui qui recevra le mail et \"{target}\" pour le nom de sa cible.",
-                    "tip2": "Conseil : Pensez à rappeler la date, le lieu ainsi que le montant du cadeau."
-                },
-                "post": "----\nPour écrire à votre Secret Santa, allez sur la page suivante : {link}\nvia SecretSanta.fr"
-            },
-            "data-expiration": "Date de l'évènement : ",
-            "data-expiration-tooltip": {
-                "title": "Date de l'évènement",
-                "interface": "Une interface dédiée vous permettra d'accéder à un récapitulatif des participant(e)s jusqu'au jour de l'évènement.",
-                "deletion": "Toutes les données stockées seront supprimées une semaine après."
-            },
-            "submit": "Lancez l'aléatoire !",
-            "paypal": {
-                "alt": "PayPal, le réflexe sécurité pour payer en ligne"
             },
             "k": {
                 "failed": {
@@ -296,9 +167,6 @@ export default {
                 },
                 "remove": "Enlever {name}",
                 "removeN": "Enlever le participant {n}",
-                "nameOf": "Nom ou pseudonyme du participant {n}",
-                "emailOf": "Adresse e-mail du participant {n}",
-                "exclusionsOf": "Exclusions du participant {n}",
                 "eventLabel": "Nom de votre événement",
                 "eventPlaceholder": "ex : Noël en famille chez Martin",
                 "messageLabel": "Message aux participant(e)s",
@@ -329,103 +197,50 @@ export default {
             "url": "Lien reçu par un participant par email",
             "fix": "Corriger",
             "fix_title": "Corriger l'adresse de l'organisateur",
-            "sections": {
-                "participation": "Votre participation",
-                "organization": "Organisation de l'évènement"
-            },
             "eventDetails": {
-                "location": "Lieu (facultatif)",
                 "locationPlaceholder": "Par exemple : chez Mamie",
-                "budget": "Budget par cadeau, en € (facultatif)",
                 "saved": "Infos du jour J enregistrées"
             },
             "date": {
-                "label": "Date de l'évènement",
-                "help": "Les données de l'évènement seront supprimées le {deleted_at}."
+                "label": "Date de l'évènement"
             },
             "reveal": {
-                "button": "Me révéler les cibles",
                 "done": "Cibles révélées à vous seul(e) le {date}. Les participant(e)s voient seulement que vous les avez consultées.",
                 "expired": "Évènement terminé : la cible de chaque participant(e) est maintenant visible.",
                 "show": "Réafficher les cibles",
-                "hide": "Masquer les cibles",
-                "confirm": {
-                    "title": "Vous révéler qui offre à qui ?",
-                    "body": "Vous seul(e) verrez la cible de chaque participant(e), utile en cas de souci de réception ou pour organiser d'autres évènements. Les participant(e)s ne verront pas les cibles, mais leur page indiquera que vous les avez consultées. C'est irréversible.",
-                    "ok": "Révéler",
-                    "cancel": "Annuler",
-                    "value": "Me révéler les cibles",
-                    "help": "Saisir \"[+:verification]\" en dessous pour confirmer."
-                }
+                "hide": "Masquer les cibles"
             },
             "list": {
                 "target": "Cible",
                 "name": "Nom",
                 "email": "Adresse Email",
-                "status": "Status d'envoi de l'email",
                 "caption": "Liste des participant(e)s",
-                "withdraw": "Retirer",
-                "resend_failed": "Renvoyer les emails en échec ({count})",
-                "received_count": "{received}/{total} participant(e)s ont lu leur email (réponse, visite de leur page ou accusé de réception)",
-                "wrote_count": "{wrote}/{total} participant(e)s ont écrit à leur Père Noël secret",
-                "wrote": "A écrit à son Père Noël",
-                "wrote_help": "Cette personne a envoyé au moins un message à son Père Noël secret depuis sa page"
+                "resend_failed": "Renvoyer les emails en échec ({count})"
             },
             "up_and_sent": "Modifié avec succès !",
             "renamed": "Nom modifié, son ou sa Santa a été prévenu(e)",
             "rename": {
-                "button": "Modifier le nom",
                 "title": "Renommer {name}",
                 "body": "Son ou sa Santa sera prévenu(e) par e-mail du nouveau nom. Les cibles ne changent pas.",
                 "ok": "Renommer",
-                "cancel": "Annuler",
                 "done": "Renommé en {name}"
             },
             "cannot_withdraw": "Impossible de retirer {name} sans donner à quelqu'un une personne qu'il ou elle a exclue",
             "cannot_restore": "Impossible de réintégrer {name} sans donner à quelqu'un une personne qu'il ou elle a exclue",
             "withdrawn": {
                 "title": "Désistements",
-                "help": "Ces personnes se sont désistées depuis leur page. Si quelqu'un d'autre avait reçu leur email, réintégrez-les avec la bonne adresse : elles recevront leur cible.",
-                "date": "Le {date}",
                 "button": "Réintégrer",
                 "prompt_title": "Réintégrer {name} ?",
                 "prompt_body": "{name} reviendra dans le tirage avec ses exclusions et recevra sa cible à cette adresse (corrigez-la si quelqu'un d'autre avait reçu son email). Une autre personne changera de cible.",
                 "ok": "Réintégrer",
-                "cancel": "Annuler",
                 "done": "{name} participe de nouveau"
             },
             "deleted": "Toutes les données de l'évènement ont été supprimées.",
             "download": {
-                "button": "Télécharger le récapitulatif",
-                "button-tooltip": {
-                    "title": "Récapitulatif",
-                    "content": "Ce sont les données telles que vous les avez remplies à la génération de l'évènement. Seules les adresses e-mail peuvent avoir changé, pour refléter les modifications que vous avez pu faire ici."
-                },
-                "button_initial": "Télécharger le récapitulatif initial",
-                "button_initial-tooltip": {
-                    "title": "Récapitulatif initial",
-                    "content": "Ce sont les données telles que vous les avez remplies à la génération de l'évènement. Seules les adresses e-mail peuvent avoir changé, pour refléter les modifications que vous avez pu faire ici."
-                },
-                "computing": "Calcul en cours : le récapitulatif complété sera proposé ici s'il est possible.",
-                "button_final": "Télécharger le récapitulatif complété",
-                "button_final-tooltip": {
-                    "title": "Récapitulatif complété",
-                    "explain": "Les données sont les mêmes que dans le récapitulatif initial mais ont été ajoutées aux exclusions de chaque participant(e) la cible qu'il a eu durant cet évènement. A moins que ceci amène à un blocage où on ne puisse plus trouver de cible à chaque participant(e) pour la prochaine fois.",
-                    "limit": "Compte tenu de la date de l'évènement définie, cette fonctionnalité n'est disponible qu'après le {expires_at}, jusqu'au {deleted_at}, ou dès que vous avez révélé les cibles."
-                }
+                "computing": "Calcul en cours : le récapitulatif complété sera proposé ici s'il est possible."
             },
             "purge": {
-                "button": "Supprimer tout",
-                "confirm": {
-                    "title": "Êtes-vous sûr de vouloir supprimer la totalité des données avant le nettoyage automatique le {deletion} ?",
-                    "body_final": "Vous ne pourrez plus télécharger le récapitulatif des tirages de cet évènement et les participant(e)s ne pourront plus écrire à leur père/mère noël secret. Cette action ne peut être annulée.",
-                    "body_expired": "Vous ne pourrez plus télécharger le récapitulatif de cet évènement. Cette action ne peut être annulée.",
-                    "body_nofinal": "Vous ne pourrez plus télécharger le récapitulatif de cet évènement et les participant(e)s ne pourront plus écrire à leur père/mère noël secret. Cette action ne peut être annulée.",
-                    "value": "Supprimer toutes les données",
-                    "help": "Saisir \"[+:verification]\" en dessous pour confirmer.",
-                    "ok": "Ok",
-                    "cancel": "Annuler"
-                }
+                "button": "Supprimer tout"
             },
             "report": {
                 "refused_email": "Cette adresse a signalé ne pas participer à cet évènement : saisissez-en une autre.",
@@ -445,25 +260,13 @@ export default {
                 "validate": "Valider ({add} ajout(s), {remove} retrait(s))",
                 "cancel": "Abandonner les modifications",
                 "done": "Les participant(e)s concerné(e)s ont été prévenu(e)s par e-mail.",
-                "confirm_add": {
-                    "title": "Ajouter {name} à l'évènement ?",
-                    "body": "{name} recevra sa cible par email, et une autre personne changera de cible (elle sera prévenue). {name} n'aura aucune exclusion. Cette action ne peut être annulée."
-                },
                 "confirm_multi": {
                     "title": "Valider les modifications ?",
                     "body": "{add} ajout(s) et {remove} retrait(s). Chaque personne dont la cible change recevra un seul email. Cette action ne peut être annulée."
                 }
             },
             "withdraw": {
-                "button": "Retirer",
-                "confirm": {
-                    "title": "Êtes-vous sûr de vouloir retirer {name} de l'évènement ?",
-                    "body": "Tous les messages reçu de sa cible seront transmis à son nouveau père/mère noël secret. Cette action ne peut être annulée.",
-                    "value": "Annuler la participation",
-                    "help": "Saisir \"[+:verification]\" en dessous pour confirmer.",
-                    "ok": "Ok",
-                    "cancel": "Annuler"
-                }
+                "button": "Retirer"
             },
             "expired": "Votre évènement est passé ({expires_at}). Certaines actions ne sont plus disponibles, comme réenvoyer le nom de la cible à un(e) participant(e).",
             "force": {
@@ -487,7 +290,6 @@ export default {
             },
             "gift": {
                 "for": "Pour :",
-                "from": "De :",
                 "anonymous": "De : anonyme"
             },
             "event": {
@@ -656,10 +458,6 @@ export default {
         },
         "validation": {
             "custom": {
-                "g-recaptcha-response": {
-                    "required": "Le captcha est obligatoire",
-                    "recaptcha": "Le captcha est invalide"
-                },
                 "randomform": {
                     "participant-organizer": {
                         "required": "Vous devez spécifier si l'organisateur participe ou non à l'évènement."

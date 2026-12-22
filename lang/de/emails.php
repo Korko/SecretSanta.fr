@@ -30,7 +30,6 @@ return [
     'organizer.next' => 'Nach dem Aufdecken oder am Tag nach dem :date zeigt eine zweite Zusammenfassung, wer wen gezogen hat, um nächstes Jahr dieselben Paare zu vermeiden.',
     'organizer.abuse' => 'Sie haben diese Veranstaltung nicht angelegt? Sie können sie auf derselben Seite löschen („:button“) und uns den Missbrauch an :email melden.',
     'target_drawn.heading' => 'Ihre geheime Mission',
-    'target_drawn.write' => 'Schreiben Sie Ihrem Secret Santa über Ihre Seite: :link',
     'target_drawn.report' => 'Diese E-Mail ist nicht für Sie bestimmt, oder Sie nehmen nicht teil? Melden Sie es der Organisation unten auf derselben Seite.',
     'target_changed.heading' => 'Empfängerwechsel',
     'target_changed.body' => 'Die Teilnehmerliste Ihrer Veranstaltung wurde geändert und konnte nicht angepasst werden, ohne Ihren Empfänger zu ändern.',

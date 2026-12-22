@@ -30,7 +30,6 @@ return [
     'organizer.next' => 'After the reveal, or the day after :date, a second summary tells who drew whom, to avoid the same pairs next year.',
     'organizer.abuse' => 'You did not set up this event? You can delete it from that same page (":button"), and report the abuse to us at :email.',
     'target_drawn.heading' => 'Your secret mission',
-    'target_drawn.write' => 'Write to your Secret Santa from your page: :link',
     'target_drawn.report' => 'This email is not for you, or you are not taking part? Tell the organizer at the bottom of the same page.',
     'target_changed.heading' => 'Target change',
     'target_changed.body' => 'The list of participants of your event was changed, and it could not be adjusted without changing your target.',

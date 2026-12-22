@@ -18,7 +18,6 @@ return [
     ],
     'gift' => [
         'for' => 'For:',
-        'from' => 'From:',
         'anonymous' => 'From: anonymous',
     ],
     'event' => [
