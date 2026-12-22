@@ -116,14 +116,21 @@ it('says that it is over to who opens the links of a deleted draw, or the one of
     }
 });
 
-it('shows the pages around the draws', function (string $url, string $content): void {
-    $this->get($url)->assertSuccessful()->assertSee($content);
+it('shows every question of the FAQ, with its answer', function (): void {
+    $page = $this->get('/faq')->assertSuccessful();
+
+    foreach (trans('faq.questions') as $questions) {
+        foreach ($questions as $question => $answer) {
+            $page->assertSeeInOrder([$question, $answer]);
+        }
+    }
+});
+
+it('shows the pages around the draws', function (string $url, string $view): void {
+    $this->get($url)->assertSuccessful()->assertViewIs($view);
 })->with([
-    'the FAQ, its questions' => ['/faq', 'Comment ce site peut fonctionner en étant gratuit ?'],
-    'the FAQ, their answers' => ['/faq', "Il n'y a aucune publicité ni revente d'informations."],
-    'the legal notice' => ['/legal', 'Durées de stockage de vos données'],
-    // Its form is in JavaScript
-    'the address correction' => ['/fix', "Corriger l'adresse de l'organisateur"],
+    'the legal notice' => ['/legal', 'legal'],
+    'the correction of an address' => ['/fix', 'fixOrganizer'],
 ]);
 
 it('sends the security headers', function (): void {

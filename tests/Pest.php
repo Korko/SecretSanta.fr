@@ -198,14 +198,14 @@ function commandTables(string $command, array $arguments = []): array
     ));
 }
 
-// The rows of a CSV sent or downloaded: it starts with a BOM, for Excel, and its lines starting with # are comments
-function csvRows(string $csv): array
+// The rows of a CSV sent or downloaded, or else its comments, which start with #. It starts with a BOM, for Excel
+function csvRows(string $csv, bool $comments = false): array
 {
     expect($csv)->toStartWith("\xEF\xBB\xBF");
 
     return array_values(array_filter(
         array_map(fn (string $line): array => str_getcsv($line, escape: '\\'), explode("\n", mb_substr($csv, 1))),
-        fn (array $row): bool => ! str_starts_with((string) $row[0], '#')
+        fn (array $row): bool => str_starts_with((string) $row[0], '#') === $comments
     ));
 }
 

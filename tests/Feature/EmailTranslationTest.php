@@ -52,8 +52,7 @@ function everyMail(string $typed): array
         new OrganizerRecap($draw)->toMail($draw),
         new OrganizerEmailChanged($draw, 'new@example.com')->toMail(new AnonymousNotifiable),
         new ParticipantWithdrew($typed)->toMail($draw),
-        new ParticipantReported($typed, 'zoe@example.com', ReportReason::NotMe)->toMail($draw),
-        new ParticipantReported($typed, 'zoe@example.com', ReportReason::NotParticipating)->toMail($draw),
+        ...array_map(fn (ReportReason $reason): MailMessage => new ParticipantReported($typed, 'zoe@example.com', $reason)->toMail($draw), ReportReason::cases()),
     ];
 
     // The recap comes within their target for an organizer taking part
@@ -69,30 +68,53 @@ function everyMail(string $typed): array
     return $mails;
 }
 
-// The worker renders the emails in the language of the request (see QueueLocaleTest): none is left in French only
-it('writes every email in the language of the request, its text part too', function (string $locale, string $signature, array $event): void {
+// All that is read in an email, line by line: its subject, then its two parts
+function mailLines(MailMessage $mail): array
+{
+    ['html' => $html, 'text' => $text] = mailParts($mail);
+
+    return array_map(trim(...), explode("\n", implode("\n", [$mail->subject, strip_tags(Str::after($html, '</head>')), $text])));
+}
+
+// The worker renders the emails in the language of the request (see QueueLocaleTest)
+it('translates every sentence of every email', function (): void {
+    Notification::fake();
+    $mails = [];
+    foreach (['fr', 'en', 'de'] as $locale) {
+        App::setLocale($locale);
+        $mails[] = array_map(mailLines(...), everyMail('Zoé'));
+    }
+
+    // One that reads the same in the three languages was left as it is, or shows its key.
+    // What people typed, the name of the site and its address are not to translate
+    foreach (array_map(null, ...$mails) as $languages) {
+        $same = str_replace(['Zoé', 'SecretSanta.fr', config('app.name'), config('app.url')], '', array_intersect(...$languages));
+        expect(preg_grep('/\pL/u', $same))->toBe([]);
+    }
+});
+
+it('fills in the names, the dates and the numbers in every email', function (string $locale): void {
     Notification::fake();
     App::setLocale($locale);
 
-    foreach ($mails = everyMail('Zoé') as $mail) {
-        ['html' => $html, 'text' => $text] = mailParts($mail);
-
-        expect($html)->toContain($signature)
-            ->and($text)->toContain($signature);
-
-        // Nothing shows as in the code: "emails.hello", "Hello :name"
-        foreach ([$mail->subject, $text, strip_tags(Str::after($html, '</head>'))] as $read) {
-            expect($read)->not->toMatch('/\b(emails|organizer|common)\.[a-z_]+|(?<!\w):[a-z]+/');
-        }
+    // "Hello :name"
+    foreach (everyMail('Zoé') as $mail) {
+        expect(preg_grep('/(?<!\w):[a-z]/', mailLines($mail)))->toBe([]);
     }
+})->with(['fr', 'en', 'de']);
 
-    foreach ($event as $line) {
-        expect(mailParts($mails[0])['text'])->toContain($line);
+it('writes the dates and the budget the way of each language', function (string $locale, array $values): void {
+    Notification::fake();
+    App::setLocale($locale);
+
+    // The event, its budget, and when the target wrote and was given an idea
+    foreach ($values as $value) {
+        expect(mailParts(everyMail('Zoé')[0])['text'])->toContain("{$value}\n");
     }
 })->with([
-    'fr' => ['fr', 'Secrètement vôtre,', ["Le jour J : jeudi 24 décembre 2026\n", "Budget par cadeau : 15,50\u{A0}€\n", "1 décembre 2026 18:30\n", "2 décembre 2026 09:05\n"]],
-    'en' => ['en', 'Secretly yours,', ["Thursday December 24, 2026\n", "€15.50\n", "December 1, 2026 6:30 PM\n", "December 2, 2026 9:05 AM\n"]],
-    'de' => ['de', 'Geheimnisvoll Ihr', ["Donnerstag 24. Dezember 2026\n", "15,50\u{A0}€\n", "1. Dezember 2026 18:30\n", "2. Dezember 2026 09:05\n"]],
+    'fr' => ['fr', ['jeudi 24 décembre 2026', "15,50\u{A0}€", '1 décembre 2026 18:30', '2 décembre 2026 09:05']],
+    'en' => ['en', ['Thursday December 24, 2026', '€15.50', 'December 1, 2026 6:30 PM', 'December 2, 2026 9:05 AM']],
+    'de' => ['de', ['Donnerstag 24. Dezember 2026', "15,50\u{A0}€", '1. Dezember 2026 18:30', '2. Dezember 2026 09:05']],
 ]);
 
 it('shows what people typed as they typed it', function (): void {
