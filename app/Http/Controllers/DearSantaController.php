@@ -345,7 +345,7 @@ final class DearSantaController extends Controller
             ->values();
     }
 
-    /** @return SupportCollection<int, array{mail_body: string, recipient: string, mail: array{id: int, delivery_status: DeliveryStatus, created_at: mixed, updated_at: mixed}}> */
+    /** @return SupportCollection<int, array{mail_body: string, recipient: string, mail: array{id: int, delivery_status: DeliveryStatus, created_at: mixed}}> */
     private function sentSuggestions(Participant $participant): SupportCollection
     {
         return $participant->sentSuggestions()->with('recipient')->get()
@@ -379,7 +379,7 @@ final class DearSantaController extends Controller
     }
 
     // A message to their santa, as its sender sees it (dear_santas has no timestamps: the dates come from the mail)
-    /** @return array{id: int, mail_body: string, mail: array{id: int, delivery_status: DeliveryStatus, created_at: mixed, updated_at: mixed}} */
+    /** @return array{id: int, mail_body: string, mail: array{id: int, delivery_status: DeliveryStatus, created_at: mixed}} */
     private function publicDearSanta(DearSanta $dearSanta): array
     {
         return [
@@ -389,7 +389,7 @@ final class DearSantaController extends Controller
         ];
     }
 
-    /** @return array{mail_body: string, recipient: string, mail: array{id: int, delivery_status: DeliveryStatus, created_at: mixed, updated_at: mixed}} */
+    /** @return array{mail_body: string, recipient: string, mail: array{id: int, delivery_status: DeliveryStatus, created_at: mixed}} */
     private function publicSuggestion(GiftSuggestion $suggestion): array
     {
         return [
@@ -401,11 +401,11 @@ final class DearSantaController extends Controller
 
     // Up to "received", never what came after: seeing when someone's santa read their email, or that it bounced,
     // would tell who that santa is. The sender could not fix a bounce anyway, the organizer resends.
-    // A mail read before the bounce job would have called it received stays "sent" until then: no earlier news
-    /** @return array{id: int, delivery_status: DeliveryStatus, created_at: mixed, updated_at: mixed} */
+    // A mail read before the bounce job would have called it received stays "sent" until then: no earlier news.
+    // Nor its updated_at, which changes with the status hidden here
+    /** @return array{id: int, delivery_status: DeliveryStatus, created_at: mixed} */
     private function senderMail(Mail $mail): array
     {
-        $hidden = ! $mail->delivery_status->isVisibleToSender();
         $status = $mail->delivery_status->forSender();
         if ($mail->delivery_status === DeliveryStatus::Read && $mail->created_at?->isAfter(now()->subMinutes(ParseBounces::RECEIVED_AFTER_MINUTES))) {
             $status = DeliveryStatus::Sent;
@@ -415,7 +415,6 @@ final class DearSantaController extends Controller
             'id' => $mail->id,
             'delivery_status' => $status,
             'created_at' => $mail->created_at,
-            'updated_at' => $hidden ? $mail->created_at : $mail->updated_at,
         ];
     }
 }
