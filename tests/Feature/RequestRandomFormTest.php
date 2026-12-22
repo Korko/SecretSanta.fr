@@ -287,7 +287,7 @@ it('creates the administrator links from the command line', function (): void {
 it('refuses an administrator link that would not raise the limit', function (string $max): void {
     config(['app.max_participants' => 50]);
 
-    $this->artisan('secretsanta:allow-participants', ['max' => $max])->assertFailed();
+    $this->artisan('secretsanta:allow-participants', ['max' => $max])->expectsOutputToContain('above the default one (50)')->assertFailed();
 
     expect(ParticipantLimit::query()->count())->toBe(0);
 })->with(['the usual limit' => '50', 'less' => '10', 'not a number' => 'many']);
@@ -317,6 +317,19 @@ it('revokes the administrator links', function (): void {
     $this->get('/?limit='.$code)->assertViewHas('limitInvalid', true);
 
     $this->artisan('secretsanta:revoke-participant-limit', ['id' => $revoked, '--force' => true])->assertFailed();
+});
+
+it('leaves a draw its limit when the link it was made with is revoked, and says so', function (): void {
+    Notification::fake();
+    config(['app.max_participants' => 50]);
+    [$id, $code] = ParticipantLimit::generate(80);
+    ajaxPost('/', drawForm(['limit' => $code]))->assertSuccessful();
+
+    $this->artisan('secretsanta:revoke-participant-limit', ['id' => $id, '--force' => true])
+        ->expectsOutputToContain('Already used: the draw keeps its limit of 80 participants')
+        ->assertSuccessful();
+
+    expect(Draw::query()->sole()->maxParticipants())->toBe(80);
 });
 
 it('deletes a used administrator link with its draw', function (): void {
