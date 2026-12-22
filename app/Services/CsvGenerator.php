@@ -14,7 +14,8 @@ final class CsvGenerator implements Stringable
         public array $data,
         public string $delimiter = ',',
         public string $enclosure = '"',
-        public string $escapeChar = '\\'
+        // None: RFC 4180 only doubles the quotes. With PHP's own "\", a \" in a value ended its cell for a spreadsheet
+        public string $escapeChar = ''
     ) {}
 
     public function __toString(): string
