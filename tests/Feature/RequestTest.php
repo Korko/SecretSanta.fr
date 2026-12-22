@@ -5,13 +5,19 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Draw;
+use App\Models\Participant;
 use DrawCrypt;
+use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
+use RuntimeException;
 
 it('stores nothing people typed in clear', function (): void {
     Notification::fake();
@@ -49,6 +55,18 @@ it('stores nothing people typed in clear', function (): void {
         ->not->toContain('4242.42');
 });
 
+it('logs an unexpected error without what people typed, nor their link', function (): void {
+    $contexts = [];
+    Log::listen(function (MessageLogged $logged) use (&$contexts): void {
+        $contexts[] = Arr::except($logged->context, 'exception');
+    });
+    Route::post('/failing', fn (): never => throw new RuntimeException('Out of order'));
+
+    ajaxPost('/failing?signature=typed-signature', ['name' => 'typed-name', 'participants' => [['email' => 'typed@example.com']]])->assertServerError();
+
+    expect($contexts)->toBe([['url' => url('/failing'), 'input_keys' => ['name', 'participants', 'signature']]]);
+});
+
 it('picks the language from the domain', function (string $host, string $lang): void {
     config(['app.domains' => ['fr' => 'example.fr', 'en' => 'example.com']]);
 
@@ -77,6 +95,33 @@ it('answers an unknown page with the 404 status and its title', function (): voi
         ->assertNotFound()
         ->assertSee('<title>'.e(__('404.title')).'</title>', false);
 });
+
+it('says that it is over to who opens the links of a deleted draw, or the one of someone who left', function (): void {
+    Notification::fake();
+    $draw = drawInCircle(4);
+    [$left, $other] = $draw->participants;
+    $page = fn (Participant $participant): string => URL::signedRoute('dearSanta', ['participant' => $participant]);
+    $panel = URL::signedRoute('organizerPanel', ['draw' => $draw]);
+
+    withdraw($left);
+    $this->get($page($left))->assertNotFound()->assertViewIs('missingDraw');
+    $this->get($page($other))->assertSuccessful()->assertViewIs('dearSanta');
+
+    $draw->delete();
+    foreach ([$page($other), $panel] as $link) {
+        $this->get($link)->assertNotFound()->assertViewIs('missingDraw');
+    }
+});
+
+it('shows the pages around the draws', function (string $url, string $content): void {
+    $this->get($url)->assertSuccessful()->assertSee($content);
+})->with([
+    'the FAQ, its questions' => ['/faq', 'Comment ce site peut fonctionner en étant gratuit ?'],
+    'the FAQ, their answers' => ['/faq', "Il n'y a aucune publicité ni revente d'informations."],
+    'the legal notice' => ['/legal', 'Durées de stockage de vos données'],
+    // Its form is in JavaScript
+    'the address correction' => ['/fix', "Corriger l'adresse de l'organisateur"],
+]);
 
 it('sends the security headers', function (): void {
     $this->get('/')
