@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Enums\ReportReason;
 use App\Models\Draw;
 use App\Models\GiftSuggestion;
+use App\Notifications\DearSanta;
+use App\Notifications\GiftSuggestion as GiftSuggestionNotification;
 use App\Notifications\OrganizerRecap;
 use App\Notifications\ParticipantEmailCode;
 use App\Notifications\ParticipantReported;
@@ -86,4 +88,29 @@ it('writes the text part of the emails as text, without HTML entities', function
     expect(view($mail->view[1], $mail->data())->render())
         ->toContain(trans('emails.organizer.do_not_forward'))
         ->not->toContain('&#039;');
+});
+
+it('quotes every line of what people wrote in the text part of the emails', function (): void {
+    Notification::fake();
+    $draw = createServiceDraw(generateParticipants(4));
+    // Unquoted, the end of a message could pass for a text of the site
+    $text = "Hello\r\n\r\nYour draw\nis cancelled\u{2028}bye";
+    $quoted = "> Hello\n> \n> Your draw\n> is cancelled\n> bye";
+
+    $santa = $draw->participants->last();
+    $draw->update(['mail_body' => $text]);
+    $dearSanta = $santa->target->dearSantas()->create(['mail_body' => $text]);
+    $suggestion = new GiftSuggestion(['mail_body' => $text]);
+    $suggestion->sender()->associate($santa->santa);
+    $suggestion->recipient()->associate($santa->target);
+    $suggestion->save();
+
+    $santa = $santa->fresh();
+    foreach ([new TargetDrawn, new DearSanta($dearSanta), new GiftSuggestionNotification($suggestion), new TargetMessages] as $notification) {
+        $mail = $notification->toMail($santa);
+        $rendered = view($mail->view[1], $mail->data())->render();
+
+        // As many times as it was written: the target email comes with what the target wrote and was given
+        expect(mb_substr_count($rendered, $quoted))->toBe(mb_substr_count($rendered, 'Hello'))->toBeGreaterThan(0);
+    }
 });

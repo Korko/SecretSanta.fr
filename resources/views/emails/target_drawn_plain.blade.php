@@ -7,7 +7,7 @@
 @section('content')
 {!! __('emails.target_drawn.intro') !!}
 
-> {!! $content !!}
+@include('emails/partials/quote_plain', ['text' => $content])
 
 @include('emails/partials/event_plain')
 

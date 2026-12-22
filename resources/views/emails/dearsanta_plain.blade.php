@@ -8,7 +8,7 @@
 {!! __('emails.dear_santa.intro') !!}
 
 {!! __('emails.gift.from') !!} : {!! $targetName !!}
-> {!! $content !!}
+@include('emails/partials/quote_plain', ['text' => $content])
 
 {!! __('emails.dear_santa.you_too') !!}
 {!! __('emails.dear_santa.write_yours') !!}
