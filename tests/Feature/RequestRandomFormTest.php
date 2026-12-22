@@ -9,6 +9,7 @@ use App\Models\ParticipantLimit;
 use App\Notifications\OrganizerRecap as OrganizerRecapNotif;
 use App\Notifications\TargetDrawn;
 use App\Services\URLParser;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Notification;
@@ -251,6 +252,12 @@ it('limits the number of participants and says who to contact', function (): voi
     Notification::assertNothingSent();
 });
 
+// What the page tells its form: how many participants, the code to send with them, and whether the link is no good
+function formLimit(?string $code): array
+{
+    return Arr::only(test()->get('/'.($code === null ? '' : '?limit='.$code))->assertSuccessful()->original->getData(), ['maxParticipants', 'limitCode', 'limitInvalid']);
+}
+
 it('lets an administrator link raise the limit for a single draw', function (): void {
     Notification::fake();
     config(['app.max_participants' => 4]);
@@ -258,20 +265,22 @@ it('lets an administrator link raise the limit for a single draw', function (): 
     [, $code] = ParticipantLimit::generate(6);
     $form = drawForm(['limit' => $code, 'participants' => generateParticipants(6, false)]);
 
-    $this->get('/?limit='.$code)->assertViewHas('maxParticipants', 6)->assertViewHas('limitCode', $code)->assertViewHas('limitInvalid', false);
+    expect(formLimit($code))->toBe(['maxParticipants' => 6, 'limitCode' => $code, 'limitInvalid' => false]);
 
     ajaxPost('/', $form)->assertSuccessful();
     expect(Draw::query()->sole()->max_participants)->toBe(6);
 
     // Used: back to the usual limit, and the page says so
     ajaxPost('/', $form)->assertStatus(422)->assertJsonValidationErrors('participants');
-    $this->get('/?limit='.$code)->assertViewHas('maxParticipants', 4)->assertViewHas('limitCode', null)->assertViewHas('limitInvalid', true);
+    expect(formLimit($code))->toBe(['maxParticipants' => 4, 'limitCode' => null, 'limitInvalid' => true]);
     expect(Draw::query()->count())->toBe(1);
 });
 
 it('only warns of an invalid administrator link when there is one', function (): void {
-    $this->get('/')->assertViewHas('limitCode', null)->assertViewHas('limitInvalid', false);
-    $this->get('/?limit=unknown')->assertViewHas('limitCode', null)->assertViewHas('limitInvalid', true);
+    config(['app.max_participants' => 50]);
+
+    expect(formLimit(null))->toBe(['maxParticipants' => 50, 'limitCode' => null, 'limitInvalid' => false])
+        ->and(formLimit('unknown'))->toBe(['maxParticipants' => 50, 'limitCode' => null, 'limitInvalid' => true]);
 });
 
 it('creates the administrator links from the command line', function (): void {
@@ -314,7 +323,7 @@ it('revokes the administrator links', function (): void {
     $this->artisan('secretsanta:revoke-participant-limit', ['id' => $revoked, '--force' => true])->assertSuccessful();
 
     expect(ParticipantLimit::query()->pluck('id')->all())->toBe([$kept]);
-    $this->get('/?limit='.$code)->assertViewHas('limitInvalid', true);
+    expect(formLimit($code)['limitInvalid'])->toBeTrue();
 
     $this->artisan('secretsanta:revoke-participant-limit', ['id' => $revoked, '--force' => true])->assertFailed();
 });

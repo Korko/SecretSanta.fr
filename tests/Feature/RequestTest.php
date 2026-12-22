@@ -23,7 +23,7 @@ it('stores nothing people typed in clear', function (): void {
 
     // "typed-" can't appear by chance in an encrypted value, which is base64
     ajaxPost('/', drawForm([
-        'participant-organizer' => '0',
+        'participant-organizer' => null,
         'organizer' => ['name' => 'typed-organizer', 'email' => 'typed-organizer@example.com'],
         'participants' => [
             ['name' => 'typed-one', 'email' => 'typed-one@example.com'],

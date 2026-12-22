@@ -53,15 +53,15 @@ it('refuses the form, only for what is wrong and says why', function (array $cha
         ['participants.0.name' => 'participant.name.distinct', 'participants.2.name' => 'participant.name.distinct'],
     ],
     'an organizer without a name' => [
-        ['participant-organizer' => '0', 'organizer' => ['name' => '', 'email' => 'orga@example.com']],
+        ['participant-organizer' => null, 'organizer' => ['name' => '', 'email' => 'orga@example.com']],
         ['organizer.name' => 'organizer.name.required'],
     ],
     'an organizer without an address' => [
-        ['participant-organizer' => '0', 'organizer' => ['name' => 'Orga', 'email' => '']],
+        ['participant-organizer' => null, 'organizer' => ['name' => 'Orga', 'email' => '']],
         ['organizer.email' => 'organizer.email.required'],
     ],
     'a malformed address of the organizer' => [
-        ['participant-organizer' => '0', 'organizer' => ['name' => 'Orga', 'email' => 'orga']],
+        ['participant-organizer' => null, 'organizer' => ['name' => 'Orga', 'email' => 'orga']],
         ['organizer.email' => 'organizer.email.format'],
     ],
     'no title' => [['title' => ' '], ['title' => 'title.required']],
@@ -108,7 +108,7 @@ it('refuses what the page does not check itself', function (array $changes, stri
         ->and(Draw::query()->count())->toBe(0);
 })->with([
     'a name over 255 characters' => [firstParticipant(['name' => str_repeat('é', 256)]), 'participants.0.name'],
-    "an organizer's name over 255 characters" => [['participant-organizer' => '0', 'organizer' => ['name' => str_repeat('é', 256), 'email' => 'orga@example.com']], 'organizer.name'],
+    "an organizer's name over 255 characters" => [['participant-organizer' => null, 'organizer' => ['name' => str_repeat('é', 256), 'email' => 'orga@example.com']], 'organizer.name'],
     'a title over 255 characters' => [['title' => str_repeat('é', 256)], 'title'],
     'a message over 10 000 characters' => [['content-email' => '{TARGET}'.str_repeat('é', 9993)], 'content-email'],
     'the exclusion of someone unknown' => [firstParticipant(['exclusions' => ['1', '3']]), 'participants.0.exclusions.1'],
