@@ -24,13 +24,13 @@ Schedule::command('queue:work --stop-when-empty --max-time=540')
 
 Schedule::command('model:prune')
     ->daily()
-    ->environments(['prod']);
+    ->environments(['prod', 'production']);
 
 Schedule::command('secretsanta:parse-bounces')
     ->everyMinute()
     ->withoutOverlapping(10)
-    ->environments(['prod']);
+    ->environments(['prod', 'production']);
 
 Schedule::command('secretsanta:clean-bounces')
     ->daily()
-    ->environments(['prod']);
+    ->environments(['prod', 'production']);
