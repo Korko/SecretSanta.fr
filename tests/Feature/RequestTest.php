@@ -8,21 +8,45 @@ use App\Models\Draw;
 use DrawCrypt;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 
-use function PHPUnit\Framework\assertNotEquals;
+it('stores nothing people typed in clear', function (): void {
+    Notification::fake();
 
-it('stores database crypted entries', function (): void {
-    $draw = Draw::factory()
-        ->hasParticipants(3)
-        ->create();
+    // "typed-" can't appear by chance in an encrypted value, which is base64
+    ajaxPost('/', drawForm([
+        'participant-organizer' => '0',
+        'organizer' => ['name' => 'typed-organizer', 'email' => 'typed-organizer@example.com'],
+        'participants' => [
+            ['name' => 'typed-one', 'email' => 'typed-one@example.com'],
+            ['name' => 'typed-two', 'email' => 'typed-two@example.com'],
+            ['name' => 'typed-three', 'email' => 'typed-three@example.com'],
+        ],
+        'title' => 'typed-title',
+        'content-email' => 'typed-content {TARGET}',
+        'data-location' => 'typed-place',
+        'data-budget' => '4242.42',
+    ]))->assertSuccessful();
 
-    $decrypted = $draw->participants[0]->name;
+    $draw = Draw::query()->sole();
+    $participant = $draw->participants->first();
+    ajaxPost(URL::signedRoute('dearSanta.contact', ['participant' => $participant]), ['content' => 'typed-message'])->assertSuccessful();
+    ajaxPost(URL::signedRoute('dearSanta.suggest', ['participant' => $participant]), ['recipient' => $participant->santa->hash, 'content' => 'typed-idea'])->assertSuccessful();
+    ajaxPost(URL::signedRoute('dearSanta.request_email_change', ['participant' => $participant]), ['email' => 'typed-new@example.com'])->assertSuccessful();
+    ajaxPost(URL::signedRoute('dearSanta.report', ['participant' => $participant]), ['reason' => 'not_me'])->assertSuccessful();
 
-    DrawCrypt::shouldReceive('decrypt')
-        ->andReturnArg(0);
+    // It is all there, for who has the draw secret
+    expect($draw)->mail_title->toBe('typed-title')->mail_body->toBe('typed-content {TARGET}')->location->toBe('typed-place')->budget->toBe('4242.42')
+        ->and($participant->fresh())->name->toBe('typed-one')->pending_email->toBe('typed-new@example.com')
+        ->and($participant->dearSantas->sole()->mail_body)->toBe('typed-message')
+        ->and($participant->sentSuggestions->sole()->mail_body)->toBe('typed-idea');
 
-    assertNotEquals($draw->participants[0]->name, $decrypted);
+    $stored = collect(Schema::getTables())->map(fn (array $table): string => DB::table($table['name'])->get()->toJson())->implode("\n");
+    expect($stored)->not->toContain('typed-')
+        ->not->toContain('4242.42');
 });
 
 it('picks the language from the domain', function (string $host, string $lang): void {
@@ -68,7 +92,8 @@ it('only lets the site scripts run, the inline one through its nonce', function 
     $csp = (string) $response->headers->get('Content-Security-Policy');
     expect($csp)->toContain("frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'")
         ->and($csp)->toMatch("/script-src 'self' 'nonce-[^']+'(;|$)/")
-        ->and($csp)->not->toContain('https:', '*');
+        ->and($csp)->not->toContain('https:')
+        ->and($csp)->not->toContain('*');
 
     // The @javascript block (window.global) carries the nonce of the header, a new one on each response
     preg_match("/'nonce-([^']+)'/", $csp, $nonce);
