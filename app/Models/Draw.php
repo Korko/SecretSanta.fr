@@ -80,7 +80,14 @@ final class Draw extends Model
     /** @return Builder<self> */
     public function prunable(): Builder
     {
-        return self::query()->where('expires_at', '<=', Date::now()->subMonthsNoOverflow(self::MONTHS_BEFORE_DELETION));
+        $lastEvent = Date::now()->subMonthsNoOverflow(self::MONTHS_BEFORE_DELETION);
+        // The last day of a month is also the one announced for the days this month doesn't have (deletedAt):
+        // 2027-02-28 for an event on 2027-01-29, 30 or 31
+        if (Date::now()->isLastOfMonth()) {
+            $lastEvent = $lastEvent->endOfMonth();
+        }
+
+        return self::query()->where('expires_at', '<=', $lastEvent);
     }
 
     // Those taking part: the ones who withdrew are kept aside (withdrawnParticipants)

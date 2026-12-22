@@ -47,6 +47,10 @@ it('keeps the data one month after the event, until the announced day', function
 })->with([
     ['2026-12-24', '2027-01-24'],
     ['2027-02-28', '2027-03-28'],
+    // The next month is shorter: its last day, not the first ones of the one after
+    ['2027-01-31', '2027-02-28'],
+    ['2027-01-29', '2027-02-28'],
+    ['2026-10-31', '2026-11-30'],
 ]);
 
 it('forgets an administrator link after a year', function (): void {
