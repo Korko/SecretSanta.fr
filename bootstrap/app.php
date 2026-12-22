@@ -16,6 +16,7 @@ use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Middleware\ValidateSignature;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Validation\ValidationException;
@@ -46,10 +47,14 @@ return Application::configure(basePath: dirname(__DIR__))
             ShareErrorsFromSession::class,
             PreventRequestForgery::class,
         ]);
-        // Locale from the domain (APP_DOMAIN_*), APP_LOCALE otherwise
-        $middleware->web(append: [Language::class, SecurityHeaders::class, ThrottleRequests::using('global')]);
+        // For every answer, the pages not found included. Locale from the domain (APP_DOMAIN_*), APP_LOCALE otherwise
+        $middleware->append([Language::class, SecurityHeaders::class]);
+        // Before the draw or the participant of a link is looked for: a link leading nowhere counts in the limit too
+        $middleware->web(prepend: [ThrottleRequests::using('global')]);
 
         $middleware->priority([
+            // Before the bindings: the answer to a link without its signature must not tell whether its draw exists
+            ValidateSignature::class,
             SubstituteBindings::class,
             HandleDrawSecret::class,
         ]);
