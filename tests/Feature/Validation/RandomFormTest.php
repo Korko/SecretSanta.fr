@@ -20,7 +20,7 @@ function firstParticipant(array $changes): array
 it('says everything an empty form lacks', function (): void {
     ajaxPost('/')->assertStatus(422)->assertJsonPath('errors', [
         'organizer.name' => [trans('validation.custom.randomform.organizer.name.required')],
-        'organizer.email' => [trans('validation.custom.randomform.organizer.email.required')],
+        'organizer.email' => [trans('validation.custom.randomform.participant.email.required')],
         'participants' => [trans('validation.required', ['attribute' => 'participants'])],
         'title' => [trans('validation.custom.randomform.title.required')],
         'content-email' => [trans('validation.custom.randomform.content.required')],
@@ -58,11 +58,11 @@ it('refuses the form, only for what is wrong and says why', function (array $cha
     ],
     'an organizer without an address' => [
         ['participant-organizer' => null, 'organizer' => ['name' => 'Orga', 'email' => '']],
-        ['organizer.email' => 'organizer.email.required'],
+        ['organizer.email' => 'participant.email.required'],
     ],
     'a malformed address of the organizer' => [
         ['participant-organizer' => null, 'organizer' => ['name' => 'Orga', 'email' => 'orga']],
-        ['organizer.email' => 'organizer.email.format'],
+        ['organizer.email' => 'participant.email.format'],
     ],
     'no title' => [['title' => ' '], ['title' => 'title.required']],
     'no message' => [['content-email' => ''], ['content-email' => 'content.required']],

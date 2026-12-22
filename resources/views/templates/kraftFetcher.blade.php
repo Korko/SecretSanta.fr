@@ -7,12 +7,12 @@
 
 @section('nav')
     <a class="kt-navtext" href="{{ route('faq') }}">@lang('home.nav.faq')</a>
-    <span class="tag-wrap tag-wrap--kraft"><a class="tag-kraft" href="{{ url('/') }}" style="--hole: var(--color-creme-clair)">@lang('home.nav.another')</a></span>
+    <span class="tag-wrap tag-wrap--kraft"><a class="tag-kraft" href="{{ url('/') }}" style="--hole: var(--color-creme-clair)">@lang('form.k.newDraw')</a></span>
 @stop
 
 @section('menu')
     <a href="{{ route('faq') }}">@lang('home.nav.faq')</a>
-    <a href="{{ url('/') }}">@lang('home.nav.another')</a>
+    <a href="{{ url('/') }}">@lang('form.k.newDraw')</a>
 @stop
 
 @section('body')

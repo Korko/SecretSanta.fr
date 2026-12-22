@@ -10,9 +10,6 @@ return [
         'locationPlaceholder' => 'Par exemple : chez Mamie',
         'saved' => 'Infos du jour J enregistrées',
     ],
-    'date' => [
-        'label' => 'Date de l\'évènement',
-    ],
     'reveal' => [
         'done' => 'Cibles révélées à vous seul(e) le :date. Les participant(e)s voient seulement que vous les avez consultées.',
         'expired' => 'Évènement terminé : la cible de chaque participant(e) est maintenant visible.',

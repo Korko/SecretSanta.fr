@@ -205,8 +205,8 @@ final class DearSantaController extends Controller
     public function requestEmailChange(Request $request, Participant $participant): JsonResponse
     {
         $request->validate(['email' => ['required', 'email']], [
-            'email.required' => __('validation.custom.dearSanta.email.required'),
-            'email.email' => __('validation.custom.dearSanta.email.format'),
+            'email.required' => __('validation.custom.organizer.email.required'),
+            'email.email' => __('validation.custom.organizer.email.format'),
         ]);
         $email = $request->string('email')->trim()->toString();
 

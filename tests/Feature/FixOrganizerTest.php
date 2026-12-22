@@ -114,7 +114,7 @@ test('the organizer has their email sent again to the same address', function (b
 
     fixOrganizer($draw, 'orga@example.com')->assertSuccessful()->assertExactJson([
         'title' => trans('common.notify.resent_organizer'),
-        'message' => trans('message.resentOrganizer', ['email' => 'orga@example.com']),
+        'message' => trans('message.fixedOrganizer', ['email' => 'orga@example.com']),
     ]);
 
     // Nothing changed: no warning to the address
@@ -134,7 +134,7 @@ test('an organizer taking part has their target sent again to the same address, 
     $this->travel(10)->minutes();
     Notification::fake(); // only what the request sends
 
-    fixOrganizer($draw, $draw->organizer_email)->assertSuccessful()->assertJsonPath('message', trans('message.resentOrganizer', ['email' => $draw->organizer_email]));
+    fixOrganizer($draw, $draw->organizer_email)->assertSuccessful()->assertJsonPath('message', trans('message.fixedOrganizer', ['email' => $draw->organizer_email]));
 
     Notification::assertCount(1);
     Notification::assertSentTo($draw->organizer, TargetDrawn::class);
@@ -198,7 +198,7 @@ test('the form says what is missing or malformed', function (array $fields, stri
 })->with([
     'no link' => [['url' => ''], 'url', 'validation.custom.fixOrganizer.url.required'],
     'no address' => [['email' => ''], 'email', 'validation.custom.fixOrganizer.email.required'],
-    'not an address' => [['email' => 'orga@gmail,com'], 'email', 'validation.custom.fixOrganizer.email.format'],
+    'not an address' => [['email' => 'orga@gmail,com'], 'email', 'validation.custom.organizer.email.format'],
 ]);
 
 test('a link is refused like an unknown one', function (Closure $link): void {

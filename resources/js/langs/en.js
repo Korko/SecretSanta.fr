@@ -201,9 +201,6 @@ export default {
                 "locationPlaceholder": "E.g. at Grandma's",
                 "saved": "Event day details saved"
             },
-            "date": {
-                "label": "Event date"
-            },
             "reveal": {
                 "done": "Targets revealed to you only on {date}. Participants only see that you viewed them.",
                 "expired": "The event is over: every participant's target is now visible.",
@@ -437,8 +434,6 @@ export default {
             },
             "day": {
                 "title": "The big day",
-                "location": "Location",
-                "budget": "Budget per gift, in €",
                 "save": "Save",
                 "help": "The participants see this information on their page. All the data will be deleted on {date}.",
                 "deletion": "All the data will be deleted on {date}."
@@ -489,10 +484,6 @@ export default {
                     "organizer": {
                         "name": {
                             "required": "The organizer name is required."
-                        },
-                        "email": {
-                            "required": "This email address is required.",
-                            "format": "The format of this address is invalid."
                         }
                     },
                     "participant": {
@@ -509,10 +500,6 @@ export default {
                 "dearSanta": {
                     "content": {
                         "required": "The message content is required."
-                    },
-                    "email": {
-                        "required": "The new address is required.",
-                        "format": "The address format is not valid."
                     },
                     "code": {
                         "required": "The code is required."
@@ -533,8 +520,7 @@ export default {
                         "format": "The URL is invalid."
                     },
                     "email": {
-                        "required": "The email address is required.",
-                        "format": "The address format is invalid."
+                        "required": "The email address is required."
                     }
                 }
             }

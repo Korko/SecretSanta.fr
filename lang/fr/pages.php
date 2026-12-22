@@ -165,8 +165,6 @@ return [
     ],
     'day' => [
         'title' => 'Le jour J',
-        'location' => 'Lieu',
-        'budget' => 'Budget par cadeau, en €',
         'save' => 'Enregistrer',
         'help' => 'Les participant(e)s voient ces informations sur leur page. Toutes les données seront supprimées le {date}.',
         'deletion' => 'Toutes les données seront supprimées le {date}.',
