@@ -11,12 +11,87 @@ use App\Services\DrawFormHandler;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 
-// Taking part, the organizer has a single page: their panel, with their participant part in it
-
 function organizerPanelUrl(Draw $draw): string
 {
     return URL::signedRoute('organizerPanel', ['draw' => $draw->hash]);
 }
+
+// The links given to the panel by its page, which are not in what it fetches
+function panelLinks(Draw $draw): array
+{
+    $page = test()->get(organizerPanelUrl($draw))->assertSuccessful()->getContent();
+    expect(preg_match("/\['routes'\] = ({.*?});/", $page, $routes))->toBe(1);
+
+    return json_decode($routes[1], true, flags: JSON_THROW_ON_ERROR);
+}
+
+// What the panel shows, and the links it uses. What each one does: see RequestOrganizerTest
+
+test('the panel shows the draw, who takes part and who left', function (): void {
+    Notification::fake();
+    config(['app.email' => 'admin@example.com', 'app.max_participants' => 30]);
+    $this->travelTo('2026-12-01 18:30');
+    $draw = drawInCircle(4, ['expires_at' => '2026-12-24', 'location' => 'Chez Martin', 'budget' => '15']);
+    [$participant, $gone] = $draw->participants;
+    withdraw($gone);
+
+    ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))
+        ->assertSuccessful()
+        ->assertJsonPath('drawn_at', '2026-12-01T17:30:00.000000Z')
+        ->assertJsonPath('expires_at', '2026-12-24')
+        ->assertJsonPath('ends_at', '2026-12-24T23:00:00.000000Z')
+        ->assertJsonPath('deleted_at', '2027-01-24')
+        ->assertJsonPath('location', 'Chez Martin')
+        ->assertJsonPath('budget', '15')
+        ->assertJsonPath('maxParticipants', 30)
+        ->assertJsonPath('contact', 'admin@example.com')
+        ->assertJsonPath('finalCsvAvailable', true)
+        ->assertJsonCount(3, 'participants')
+        ->assertJson(['participants' => [$participant->hash => ['hash' => $participant->hash, 'name' => $participant->name, 'email' => $participant->email]]])
+        ->assertJsonPath('withdrawn', [['hash' => $gone->hash, 'name' => $gone->name, 'email' => $gone->email, 'withdrawn_at' => '2026-12-01T17:30:00.000000Z']]);
+});
+
+test('the panel has a working link for each thing it does', function (): void {
+    Notification::fake();
+    $draw = drawInCircle(5);
+    [$participant, $gone, $removed] = $draw->participants;
+    withdraw($gone);
+
+    $links = panelLinks($draw);
+    $panel = ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->json();
+    $nextMonth = now()->addMonth()->toDateString();
+
+    // Each answer tells that the link did its own job
+    ajaxGet($links['fetchStateUrl'])->assertJsonPath('expired', false);
+    ajaxPost($panel['changeNameUrls'][$participant->hash], ['name' => 'Zoé'])->assertJsonPath('participant.name', 'Zoé');
+    ajaxPost($panel['changeEmailUrls'][$participant->hash], ['email' => 'zoe@example.com'])->assertJsonPath('message', trans('organizer.up_and_sent'));
+    ajaxPost($links['changeDateUrl'], ['expires_at' => $nextMonth])->assertJsonPath('expires_at', $nextMonth);
+    ajaxPost($links['changeEventDetailsUrl'], ['location' => 'Chez Martin'])->assertJsonPath('location', 'Chez Martin');
+    ajaxPost($links['restoreUrl'], ['participant' => $gone->hash, 'email' => $gone->email])->assertJsonCount(5, 'participants');
+    ajaxPost($links['changeParticipantsUrl'], ['remove' => [$removed->hash]])->assertJsonCount(4, 'participants');
+    ajaxPost($panel['channelAuthUrl'], ['socket_id' => 'not one'])->assertJsonValidationErrors('socket_id');
+    // Nobody has exclusions: the second list only has the targets there
+    expect(array_column(csvRows(ajaxGet($links['csvInitUrl'])->getContent()), 2))->toBe(['', '', '', '']);
+    ajaxPost($links['revealTargetsUrl'])->assertJsonCount(4, 'targets');
+    expect(array_column(csvRows(ajaxGet($links['csvFinalUrl'])->getContent()), 2))->toHaveCount(4)->not->toContain('');
+    ajaxDelete($links['deleteUrl'])->assertJsonPath('message', trans('organizer.deleted'));
+});
+
+test('the link to delete the draw stops working after an hour', function (): void {
+    $this->freezeSecond();
+    $draw = Draw::factory()->create();
+    $link = panelLinks($draw)['deleteUrl'];
+
+    $this->travel(3601)->seconds();
+    ajaxDelete($link)->assertForbidden();
+    expect($draw->fresh())->not->toBeNull();
+
+    $this->travel(-2)->seconds();
+    ajaxDelete($link)->assertSuccessful();
+    expect($draw->fresh())->toBeNull();
+});
+
+// Taking part, the organizer has a single page: their panel, with their participant part in it
 
 test("the organizer's participant link leads to their panel, the other participants stay on their page", function (): void {
     Notification::fake();
@@ -86,12 +161,10 @@ test('the emails give the organizer a single link, to their panel', function ():
     expect(new GiftSuggestion($suggestion)->toMail($organizer)->data()['dearSantaLink'])->toBe($panel);
 });
 
-test("the panel link carries the draw secret, and is the participating organizer's page link", function (): void {
+test('the link in the emails of the organizer opens their panel', function (): void {
     Notification::fake();
     $draw = createServiceDraw(generateParticipants(3));
-    [$organizer, $other] = $draw->participants;
 
-    expect($draw->panelUrl())->toBe(organizerPanelUrl($draw).'#'.base64_encode(DrawCrypt::getSecret()))
-        ->and($organizer->pageUrl())->toBe($draw->panelUrl())
-        ->and($other->pageUrl())->toStartWith(URL::signedRoute('dearSanta', ['participant' => $other->hash]).'#');
+    expect($draw->organizer->pageUrl())->toBe($draw->panelUrl());
+    openLink($draw->panelUrl())->assertSuccessful()->assertJsonPath('draw', $draw->hash)->assertJsonPath('participants.'.$draw->organizer->hash.'.name', $draw->organizer->name);
 });

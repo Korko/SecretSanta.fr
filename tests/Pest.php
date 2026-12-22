@@ -138,6 +138,17 @@ function participantLink(Draw $draw): string
     return URL::signedRoute('dearSanta', ['participant' => $draw->participants->last()->hash]).'#'.base64_encode(DrawCrypt::getSecret());
 }
 
+// What a browser does with the link of an email: the page, then its data, with the secret after the # and no other
+function openLink(string $link): TestResponse
+{
+    [$url, $secret] = explode('#', $link);
+    expect(preg_match('/ data-url="([^"]+)"/', test()->get($url)->assertSuccessful()->getContent(), $data))->toBe(1);
+
+    DrawCrypt::setSecret(random_bytes(16));
+
+    return ajaxGet(html_entity_decode($data[1]), ['X-DRAW-SECRET' => $secret]);
+}
+
 // From their page: a message to their santa, a gift idea for someone else than their target, their withdrawal
 
 function writeToSanta(Participant $participant, string $content): void

@@ -32,12 +32,6 @@ test('the organizer brings back someone who withdrew, at the right address', fun
     $participant->save();
     withdraw($participant);
 
-    ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))
-        ->assertJsonCount(4, 'participants')
-        ->assertJsonCount(1, 'withdrawn')
-        ->assertJsonPath('withdrawn.0.hash', $participant->hash)
-        ->assertJsonPath('withdrawn.0.name', $participant->name);
-
     Notification::fake(); // only what their return sends
     restore($draw, $participant, ' right@example.com ')
         ->assertSuccessful()
