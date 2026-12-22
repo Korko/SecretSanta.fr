@@ -293,7 +293,7 @@ it('sends again the emails a blacklist bounced to the people on that domain, wha
 
     Notification::assertCount(2);
     Notification::assertSentTo([$organizer, $participant], TargetDrawn::class);
-})->with(['with a plus in its link' => str_repeat("\xFB\xEF\xBE", 5)."\xFB"]);
+})->with(['with a slash in its link' => str_repeat("\xFF", 16), 'with a plus in its link' => str_repeat("\xFB\xEF\xBE", 5)."\xFB"]);
 
 it('asks before resending the bounced emails of blacklisted domains', function (): void {
     $this->mock(EmailClient::class)->shouldNotReceive('getMails');

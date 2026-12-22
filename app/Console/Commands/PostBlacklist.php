@@ -43,7 +43,7 @@ final class PostBlacklist extends Command
                 $content = str_replace("=\r\n", '', (string) $attachment?->content);
 
                 // A participant's page, or the panel in the organizer's email when they take part (Participant::pageUrl)
-                $pattern = '@'.preg_quote(config()->string('app.url'), '@').'/(?:dearSanta|org)/\w+\?signature=\w+#[\w+=]+@';
+                $pattern = '@'.preg_quote(config()->string('app.url'), '@').'/(?:dearSanta|org)/\w+\?signature=\w+#[\w+/=]+@';
                 if (! preg_match($pattern, $content, $match)) {
                     continue;
                 }
