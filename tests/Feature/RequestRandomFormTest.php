@@ -43,6 +43,33 @@ it('saves the draw as filled in the form', function (): void {
         ]);
 });
 
+// What the whole site is for
+it('tells everyone who to give to, where the organizer asked for it', function (): void {
+    Notification::fake();
+
+    // Their exclusions leave Alice only Bob, Bob only Carol and Carol only Alice
+    ajaxPost('/', drawForm([
+        'participants' => [
+            ['name' => 'Alice', 'email' => 'alice@example.com', 'exclusions' => ['2']],
+            ['name' => 'Bob', 'email' => 'bob@example.com', 'exclusions' => ['0']],
+            ['name' => 'Carol', 'email' => 'carol@example.com', 'exclusions' => ['1']],
+        ],
+        'title' => 'Christmas of {SANTA} and {TARGET}',
+        // Typed by hand, not with the buttons of the form
+        'content-email' => 'Hello {santa}, find something for {TARGET}',
+    ]))->assertSuccessful();
+
+    foreach (['Alice' => 'Bob', 'Bob' => 'Carol', 'Carol' => 'Alice'] as $santa => $target) {
+        $participant = Draw::query()->sole()->participants->firstWhere('name', $santa);
+        $mail = Notification::sent($participant, TargetDrawn::class)->sole()->toMail($participant);
+
+        expect($mail->subject)->toEndWith("Christmas of {$santa} and {$target}");
+        foreach (mailParts($mail) as $part) {
+            expect($part)->toContain("Hello {$santa}, find something for {$target}");
+        }
+    }
+});
+
 it('sends everyone a single email, with the recap in the one of the organizer taking part', function (): void {
     Notification::fake();
 
@@ -96,18 +123,21 @@ it('sends to the organizer the link to their panel', function (): void {
     expect(resolve(URLParser::class)->draw($link)?->is($draw))->toBeTrue();
 });
 
-it('attaches to the recap the participants and their exclusions, to fill in the form again next year', function (): void {
+it('attaches to the recap the participants and their exclusions, to fill in the form again next year', function (bool $takingPart): void {
     Notification::fake();
-
-    ajaxPost('/', outsiderForm(['participants' => [
+    $participants = [
         ['name' => 'Alice', 'email' => 'alice@example.com', 'exclusions' => ['1']],
         ['name' => 'Bob', 'email' => 'bob@example.com', 'exclusions' => ['0', '2']],
         ['name' => 'Carol', 'email' => 'carol@example.com'],
         ['name' => 'Dave', 'email' => 'dave@example.com'],
-    ]]))->assertSuccessful();
+    ];
+
+    ajaxPost('/', $takingPart ? drawForm(['participants' => $participants]) : outsiderForm(['participants' => $participants]))->assertSuccessful();
 
     $draw = Draw::query()->sole();
-    $attachments = Notification::sent($draw, OrganizerRecapNotif::class)->sole()->toMail($draw)->rawAttachments;
+    $attachments = $takingPart
+        ? Notification::sent($draw->organizer, TargetDrawn::class)->sole()->toMail($draw->organizer)->rawAttachments
+        : Notification::sent($draw, OrganizerRecapNotif::class)->sole()->toMail($draw)->rawAttachments;
 
     expect($attachments)->toHaveCount(1)
         ->and($attachments[0]['options']['mime'])->toBe('text/csv')
@@ -118,7 +148,7 @@ it('attaches to the recap the participants and their exclusions, to fill in the 
             ['Carol', 'carol@example.com', ''],
             ['Dave', 'dave@example.com', ''],
         ]);
-});
+})->with(['an organizer who does not take part' => false, 'an organizer taking part' => true]);
 
 it('can deal with hundreds of participants', function (): void {
     // The emails are jobs of their own: only the draw is about the number of participants
@@ -135,11 +165,13 @@ it('can deal with hundreds of participants', function (): void {
 it('records the participating organizer explicitly', function (): void {
     Notification::fake();
 
-    ajaxPost('/', drawForm())->assertSuccessful();
+    // Typed before they chose to take part: ignored
+    ajaxPost('/', drawForm(['organizer' => ['name' => 'foo', 'email' => 'foo@foobar.com']]))->assertSuccessful();
 
     $draw = Draw::query()->sole();
     $first = $draw->participants->first();
     expect($draw->organizer_participant_id)->toBe($first->id)
+        ->and($draw->organizer_email)->toBe($first->email)
         ->and($first->isOrganizer())->toBeTrue()
         ->and($draw->participants->get(1)->isOrganizer())->toBeFalse();
 
