@@ -242,11 +242,12 @@ final class Draw extends Model
         });
     }
 
-    // expires_at is the event day: the draw stays open all day long (late fixes) and ends the next midnight
+    // expires_at is the event day: the draw stays open all day long (late fixes) and ends the next midnight.
+    // Computed at each reading: Laravel would keep the first one, and the organizer may move the event since
     /** @return Attribute<CarbonImmutable, never> */
     protected function endsAt(): Attribute
     {
-        return Attribute::make(get: fn (): CarbonImmutable => $this->expires_at->startOfDay()->addDay());
+        return Attribute::make(get: fn (): CarbonImmutable => $this->expires_at->startOfDay()->addDay())->withoutObjectCaching();
     }
 
     /** @return Attribute<bool, never> */
