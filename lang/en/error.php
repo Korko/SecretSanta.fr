@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 return [
     'validation' => 'The submitted data is not valid',
-    'participantLimit' => 'This link for a bigger draw has already been used or is not valid. The usual participants limit applies.',
     'signature' => 'The requested action could not be performed. Please refresh the page before trying again.',
     'resend' => 'You must wait before resending this email.',
     'withdraw' => 'You cannot have fewer than 3 participants.',

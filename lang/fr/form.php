@@ -60,7 +60,7 @@ return [
         'failed' => [
             'title' => 'Le tirage n\'a pas pu se faire',
             'no_solution' => 'Aucun tirage ne respecte toutes les exclusions. Retirez-en quelques-unes, puis relancez le tirage.',
-            'limit' => 'Le tirage a pris trop de temps avec autant de participant(e)s et d\'exclusions. Retirez quelques exclusions, puis relancez le tirage.',
+            'limit' => 'Ce lien pour un tirage plus grand a déjà été utilisé ou n\'est pas valide. La limite habituelle de participant(e)s s\'applique.',
             'error' => 'Une erreur est survenue de notre côté. Vos participant(e)s sont toujours là : relancez le tirage dans quelques minutes.',
         ],
         'stepsNav' => 'Aller à une étape du formulaire',

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 return [
     'validation' => 'Les données remplies ne sont pas valides',
-    'participantLimit' => 'Ce lien pour un tirage plus grand a déjà été utilisé ou n\'est pas valide. La limite habituelle de participant(e)s s\'applique.',
     'signature' => 'L\'action demandée n\'a pas pu être effectuée. Veuillez rafraichir la page avant de retenter.',
     'resend' => 'Vous devez attendre avant de réenvoyer cet email.',
     'withdraw' => 'Vous ne pouvez pas avoir moins de 3 participants.',

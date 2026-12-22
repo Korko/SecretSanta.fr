@@ -278,9 +278,13 @@ it('lets an administrator link raise the limit for a single draw', function (): 
 
 it('only warns of an invalid administrator link when there is one', function (): void {
     config(['app.max_participants' => 50]);
+    // The same words as when another draw uses the link while this one is being filled in. In a script: quotes are escaped
+    $warning = addcslashes(trans('form.k.failed.limit'), "'\\");
 
     expect(formLimit(null))->toBe(['maxParticipants' => 50, 'limitCode' => null, 'limitInvalid' => false])
         ->and(formLimit('unknown'))->toBe(['maxParticipants' => 50, 'limitCode' => null, 'limitInvalid' => true]);
+    $this->get('/')->assertDontSee($warning, false);
+    $this->get('/?limit=unknown')->assertSee($warning, false);
 });
 
 it('creates the administrator links from the command line', function (): void {

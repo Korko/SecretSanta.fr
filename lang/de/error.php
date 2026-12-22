@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 return [
     'validation' => 'Die eingegebenen Daten sind ungültig.',
-    'participantLimit' => 'Dieser Link für eine größere Auslosung wurde bereits verwendet oder ist ungültig. Es gilt die übliche Teilnehmergrenze.',
     'signature' => 'Die angeforderte Aktion konnte nicht ausgeführt werden. Bitte laden Sie die Seite neu und versuchen Sie es erneut.',
     'resend' => 'Sie müssen warten, bevor Sie diese E-Mail erneut senden können.',
     'withdraw' => 'Es können nicht weniger als 3 Teilnehmer vorhanden sein.',

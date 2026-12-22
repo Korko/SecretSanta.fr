@@ -145,7 +145,7 @@ export default {
                 "failed": {
                     "title": "The draw could not be made",
                     "no_solution": "No draw fits all the exclusions. Remove a few of them, then run the draw again.",
-                    "limit": "The draw took too long with that many participants and exclusions. Remove a few exclusions, then run the draw again.",
+                    "limit": "This link for a bigger draw has already been used or is not valid. The usual participants limit applies.",
                     "error": "Something went wrong on our side. Your participants are still here: run the draw again in a few minutes."
                 },
                 "stepsNav": "Go to a step of the form",
