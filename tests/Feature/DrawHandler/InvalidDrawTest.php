@@ -6,25 +6,10 @@ use App\Exceptions\SolverException;
 use App\Models\Draw;
 use App\Models\Exclusion;
 use App\Models\Participant;
-use App\Services\DrawFormHandler;
 
-use function PHPUnit\Framework\assertEquals;
-
-it("throws an exception when there's no solution", function ($participants): void {
-    (new DrawFormHandler)->withParticipants($participants)->save();
-})->with('invalid participants list')->throws(SolverException::class);
-
-it('does not record anything in case of error', function ($participants): void {
-    assertEquals(0, Draw::query()->count());
-    assertEquals(0, Participant::query()->count());
-    assertEquals(0, Exclusion::query()->count());
-
-    try {
-        (new DrawFormHandler)->withParticipants($participants)->save();
-    } catch (Exception) {
-    }
-
-    assertEquals(0, Draw::query()->count());
-    assertEquals(0, Participant::query()->count());
-    assertEquals(0, Exclusion::query()->count());
+it("throws an exception and records nothing when there's no solution", function (array $participants): void {
+    expect(fn (): Draw => createServiceDraw($participants))->toThrow(SolverException::class)
+        ->and(Draw::query()->count())->toBe(0)
+        ->and(Participant::query()->count())->toBe(0)
+        ->and(Exclusion::query()->count())->toBe(0);
 })->with('invalid participants list');

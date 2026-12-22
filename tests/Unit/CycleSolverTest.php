@@ -123,6 +123,7 @@ final class CycleSolverTest extends TestCase
         $this->assertUnsolvable(['A', 'B', 'C'], [0 => [1, 2]]);
         $this->assertUnsolvable(['A', 'B', 'C'], [0 => [2], 1 => [2]]);
         $this->assertUnsolvable(['A']);
+        $this->assertUnsolvable([]);
     }
 
     /**
