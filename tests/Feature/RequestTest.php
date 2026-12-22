@@ -8,6 +8,7 @@ use App\Models\Draw;
 use App\Models\Participant;
 use DrawCrypt;
 use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Routing\Route as RegisteredRoute;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -168,6 +169,29 @@ it('answers an altered link with a client error, not a server one', function ():
     ajaxGet($fetch, ['X-DRAW-SECRET' => base64_encode('short')])->assertForbidden();
     ajaxGet($fetch, ['X-DRAW-SECRET' => base64_encode(random_bytes(mb_strlen(DrawCrypt::getSecret(), '8bit')))])->assertForbidden();
 });
+
+// Every address about a draw or one of its participants, those to come included. The secret comes after the # of the links: no log
+// has it. The pages open without it, as they hold nothing of the draw, and so do the channels, which only tell what became of an email
+it('opens nothing of a draw without a signed link and its secret', function (bool $signed, bool $secret, array $open): void {
+    Notification::fake();
+    $draw = drawInCircle(4, ['targets_revealed_at' => now()]);
+    $parameters = ['draw' => $draw, 'participant' => $draw->participants->first()];
+    $headers = ['X-DRAW-SECRET' => base64_encode($secret ? DrawCrypt::getSecret() : random_bytes(16))];
+
+    $opened = collect(Route::getRoutes()->getRoutes())
+        ->filter(fn (RegisteredRoute $route): bool => array_intersect($route->parameterNames(), array_keys($parameters)) !== [])
+        ->reject(function (RegisteredRoute $route) use ($signed, $parameters, $headers): bool {
+            $needed = Arr::only($parameters, $route->parameterNames());
+            $link = $signed ? URL::temporarySignedRoute($route->getName(), 3600, $needed) : route($route->getName(), $needed);
+
+            return prepareAjax($headers)->json($route->methods()[0], $link)->isForbidden();
+        });
+
+    expect($opened->map->getName()->values()->all())->toEqualCanonicalizing($open);
+})->with([
+    'not signed' => [false, true, []],
+    'with another secret' => [true, false, ['dearSanta', 'dearSanta.broadcastAuth', 'organizerPanel', 'organizerPanel.broadcastAuth']],
+]);
 
 it('still reads the draw secret from X-HASH-IV, sent by pages loaded before the rename', function (): void {
     $draw = Draw::factory()->hasParticipants(3)->create();
