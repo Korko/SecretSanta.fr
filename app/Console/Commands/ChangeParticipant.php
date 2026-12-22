@@ -36,8 +36,8 @@ final class ChangeParticipant extends Command
         $name = (string) $this->stringArgument('name');
         $email = (string) $this->stringArgument('email');
 
-        // Someone else takes their place: what they wrote to their santa goes
-        if (! $this->confirmOrForce('Replace '.$participant->name.' <'.$participant->email.'> (#'.$participant->id.') by '.$name.' <'.$email.'>, delete the messages they wrote to their santa and email both?')) {
+        // Someone else takes their place: what they wrote to their santa goes, and the ideas given for them
+        if (! $this->confirmOrForce('Replace '.$participant->name.' <'.$participant->email.'> (#'.$participant->id.') by '.$name.' <'.$email.'>, delete the messages they wrote to their santa and the gift ideas given for them, and email both?')) {
             return;
         }
 

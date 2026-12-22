@@ -183,7 +183,7 @@ it('asks first, and leaves everything as it was without a yes', function (string
     ]],
     'to replace them' => ['change-participant', fn (Participant $participant): array => [
         ['id' => $participant->id, 'name' => 'Someone else', 'email' => 'else@example.com'],
-        "Replace {$participant->name} <{$participant->email}> (#{$participant->id}) by Someone else <else@example.com>, delete the messages they wrote to their santa and email both?",
+        "Replace {$participant->name} <{$participant->email}> (#{$participant->id}) by Someone else <else@example.com>, delete the messages they wrote to their santa and the gift ideas given for them, and email both?",
     ]],
     'to send a whole draw again' => ['fix-draw', fn (Participant $participant): array => [
         [],
@@ -267,8 +267,13 @@ it('leaves an organizer taking part their panel when fixing their address', func
 it('replaces a participant without touching the pairs, nor giving the newcomer anything of theirs', function (): void {
     Notification::fake();
     $draw = drawInCircle(4);
-    [$santa, $participant, $target] = $draw->participants;
+    [$santa, $participant, $target, $other] = $draw->participants;
     writeToSanta($participant, 'What size are you?');
+    giveIdea($participant, $other, 'A board game');
+    giveIdea($other, $participant, 'Her favourite colour is blue');
+    $participant->requestEmailChange('moving@example.com');
+    $participant->report = ReportReason::NotParticipating;
+    $participant->save();
     Notification::fake(); // only what the command sends
 
     $this->artisan('secretsanta:change-participant', ['url' => participantLink($draw), 'id' => $participant->id, 'name' => 'Someone else', 'email' => 'else@example.com', '--force' => true])
@@ -281,8 +286,14 @@ it('replaces a participant without touching the pairs, nor giving the newcomer a
     Notification::assertSentTo($participant, TargetDrawn::class, fn (TargetDrawn $notification, array $channels, Participant $notifiable): bool => $notifiable->email === 'else@example.com');
     Notification::assertSentTo($santa, TargetWithdrawn::class);
 
-    ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->assertJsonPath('emails', []);
-    ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $santa]))->assertJsonPath('targetMessages', []);
+    ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))
+        ->assertJsonPath('emails', [])
+        ->assertJsonPath('suggestions', [])
+        ->assertJsonPath('pendingEmail', null)
+        ->assertJsonPath('report', null);
+    // Nor does their santa keep what was about the previous person. The ideas that one gave stay useful
+    ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $santa]))->assertJsonPath('targetMessages', [])->assertJsonPath('receivedSuggestions', []);
+    ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $target]))->assertJsonPath('receivedSuggestions.0.mail_body', 'A board game');
 });
 
 it('sends a whole draw again', function (): void {
