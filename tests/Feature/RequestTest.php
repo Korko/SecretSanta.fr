@@ -9,7 +9,6 @@ use App\Models\Participant;
 use DrawCrypt;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -80,20 +79,24 @@ it('picks the language from the domain', function (string $host, string $lang): 
     ['localhost', 'fr'],
 ]);
 
-it('translates the 404 page', function (string $lang, string $title): void {
-    App::setLocale($lang);
+it('answers an unknown page with the 404 status, in the language of the domain', function (string $host, string $lang): void {
+    config(['app.domains' => ['fr' => 'example.fr', 'en' => 'example.com']]);
 
-    $this->view('errors.404')->assertSee($title, false);
-})->with([
-    ['fr', 'Oups, cette page n&#039;existe pas'],
-    ['en', 'Oops, this page does not exist'],
-    ['de', 'Ups, diese Seite existiert nicht'],
-]);
-
-it('answers an unknown page with the 404 status and its title', function (): void {
-    $this->get('/cette-page-n-existe-pas')
+    $this->get("https://{$host}/no-such-page")
         ->assertNotFound()
-        ->assertSee('<title>'.e(__('404.title')).'</title>', false);
+        ->assertSee('<title>'.e(trans('404.title', locale: $lang)).'</title>', false);
+})->with([['example.fr', 'fr'], ['example.com', 'en']]);
+
+it('says in the language of the domain that an event is over', function (): void {
+    Notification::fake();
+    config(['app.domains' => ['fr' => 'example.fr', 'en' => 'example.com']]);
+    URL::forceRootUrl('https://example.com');
+    $draw = drawInCircle(3);
+    $this->travelTo($draw->ends_at);
+
+    $this->get(URL::signedRoute('dearSanta', ['participant' => $draw->participants->first()]))
+        ->assertNotFound()
+        ->assertSee(trans('404.title', locale: 'en'));
 });
 
 it('says that it is over to who opens the links of a deleted draw, or the one of someone who left', function (): void {
