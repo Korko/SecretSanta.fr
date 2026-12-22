@@ -272,6 +272,18 @@ test('the organizer can download initial data', function (): void {
         ->assertSuccessful();
 });
 
+test('an address with an escaped quote stays in its CSV cell', function (): void {
+    $draw = Draw::factory()->hasParticipants(3)->create();
+    $participant = $draw->participants->first();
+    // A valid address, that a participant can choose: \" used to end the cell, and what follows made its own, a formula
+    $participant->update(['email' => '"a\\",=1+1,\\"b"@example.com']);
+
+    // As a spreadsheet reads it (RFC 4180)
+    $rows = array_map(fn (string $line): array => str_getcsv($line, escape: ''), explode("\n", $draw->fresh()->initialCsv()));
+
+    expect($rows)->toContain([$participant->name, $participant->email, '']);
+});
+
 test('the CSV comments follow the locale', function (): void {
     $draw = Draw::factory()->hasParticipants(3)->create();
 
