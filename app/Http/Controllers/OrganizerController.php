@@ -242,6 +242,10 @@ final class OrganizerController extends Controller
 
         $names = $draw->participants->pluck('name')->all();
         $hashes = $draw->participants->pluck('hash')->all();
+        // Before the rules, which check each one: a second or more of work when there are thousands of them
+        throw_if(max(count($request->array('add')), count($request->array('remove'))) > max($draw->maxParticipants(), count($hashes)), ValidationException::withMessages([
+            'participants' => trans('validation.custom.randomform.participants.max', ['max' => $draw->maxParticipants(), 'email' => config()->string('app.email')]),
+        ]));
         $request->validate([
             'remove' => ['array'],
             'remove.*' => ['distinct', Rule::in($hashes)],

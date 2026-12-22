@@ -319,6 +319,36 @@ it('limits the number of participants and says who to contact', function (): voi
     Notification::assertNothingSent();
 });
 
+it('refuses a form over the limit without checking each of its participants', function (): void {
+    Notification::fake();
+    config(['app.max_participants' => 4]);
+
+    // A small form can hold thousands of them: checking each one takes a second or more
+    ajaxPost('/', ['participants' => array_fill(0, 5, ['name' => '', 'email' => 'not an email'])])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['participants', 'title'])
+        ->assertJsonMissingValidationErrors(['participants.0.name', 'participants.0.email']);
+});
+
+it('refuses more exclusions than there can be participants, without checking each one', function (): void {
+    Notification::fake();
+    config(['app.max_participants' => 4]);
+
+    $participants = generateParticipants(3, false);
+    $participants[1]['exclusions'] = array_fill(0, 5, 'x');
+
+    ajaxPost('/', [
+        'participant-organizer' => '1',
+        'participants' => $participants,
+        'title' => 'this is a test',
+        'content-email' => 'test mail {SANTA} => {TARGET}',
+        'data-expiration' => date('Y-m-d', strtotime('+2 days')),
+    ])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('participants.1.exclusions')
+        ->assertJsonMissingValidationErrors('participants.1.exclusions.0');
+});
+
 it('refuses a form another site makes its visitors send', function (): void {
     Notification::fake();
 

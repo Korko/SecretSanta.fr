@@ -23,11 +23,7 @@ final class RandomFormRequest extends Request
 
             'limit' => 'sometimes|nullable|string',
             'participants' => 'required|array|min:3|max:'.$this->maxParticipants(),
-
-            'participants.*.name' => 'required|string|max:255|distinct',
-            'participants.*.email' => 'required|email',
-            'participants.*.exclusions' => 'sometimes|array',
-            'participants.*.exclusions.*' => 'integer|in_keys:participants',
+            ...$this->participantRules(),
 
             'title' => 'required|string|max:255',
             'content-email' => 'required|string|max:10000|contains_text:{TARGET}',
@@ -79,5 +75,27 @@ final class RandomFormRequest extends Request
     public function maxParticipants(): int
     {
         return $this->participantLimit()->max ?? config()->integer('app.max_participants');
+    }
+
+    // Each participant and each exclusion is checked, a second or more of work for a small form holding thousands of
+    // them: not when there are more than there can be, the form is refused anyway
+    /** @return array<string, string> */
+    private function participantRules(): array
+    {
+        $participants = $this->array('participants');
+        $max = $this->maxParticipants();
+        if (count($participants) > $max) {
+            return [];
+        }
+
+        $rules = [
+            'participants.*.name' => 'required|string|max:255|distinct',
+            'participants.*.email' => 'required|email',
+            'participants.*.exclusions' => 'sometimes|array|max:'.$max,
+        ];
+
+        return array_any($participants, fn (mixed $participant): bool => count((array) data_get($participant, 'exclusions')) > $max)
+            ? $rules
+            : $rules + ['participants.*.exclusions.*' => 'integer|in_keys:participants'];
     }
 }
