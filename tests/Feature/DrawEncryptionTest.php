@@ -67,3 +67,20 @@ test('data written by the previous scheme is still readable and upgraded on save
     expect($stored)->toHaveKey('iv')
         ->and(Participant::query()->find($participant->id)->name)->toBe('Renamed');
 });
+
+test('data written by the previous scheme needs the right secret, and survives an APP_KEY rotation', function (): void {
+    $secret = random_bytes(16);
+    $legacy = new LegacyDrawEncrypter(drawTestAppKey(), config()->string('app.cipher'));
+    $legacy->setIV($secret);
+
+    $payload = $legacy->encrypt('a message long enough to span several AES blocks', false);
+
+    $encrypter = new DrawEncrypter(random_bytes(32), previousKeys: [drawTestAppKey()]);
+    $encrypter->setSecret($secret);
+
+    expect($encrypter->decryptString($payload))->toBe('a message long enough to span several AES blocks');
+
+    // Its secret was only the IV: without the MAC, all but the first 16 characters would be read
+    $encrypter->setSecret(random_bytes(16));
+    expect(fn (): string => $encrypter->decryptString($payload))->toThrow(DecryptException::class);
+});
