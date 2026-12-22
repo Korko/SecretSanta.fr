@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Korko\Validator\ValidatorServiceProvider;
+use Symfony\Component\Mailer\Exception\UnexpectedResponseException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withProviders([
@@ -66,6 +67,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'url' => Request::url(),
             'input_keys' => array_keys(Request::all()),
         ]);
+
+        // Nor the recipient, which the mail server quotes when it refuses an email
+        $exceptions->map(function (UnexpectedResponseException $e): UnexpectedResponseException {
+            new ReflectionProperty(Exception::class, 'message')->setValue($e, preg_replace('/[^\s<>"]*@[^\s<>"]+/', '[email]', $e->getMessage()));
+
+            return $e;
+        });
 
         $exceptions->render(fn (ValidationException $e, $request) => response()->json([
             'message' => trans('error.validation'),

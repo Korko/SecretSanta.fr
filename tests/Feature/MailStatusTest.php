@@ -10,10 +10,13 @@ use App\Models\Mail;
 use App\Notifications\TargetDrawn;
 use Illuminate\Contracts\Mail\Factory as MailFactory;
 use Illuminate\Contracts\Mail\Mailer;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Symfony\Component\Mailer\Exception\UnexpectedResponseException;
 
 it('marks a mail as failed whatever stopped its sending, not only the SMTP session', function (): void {
     Notification::fake();
@@ -63,4 +66,18 @@ it('broadcasts a status change only once its transaction is committed', function
     });
 
     Event::assertDispatched(MailStatusUpdated::class);
+});
+
+it('keeps the address refused by the mail server out of the log', function (): void {
+    $logged = [];
+    Log::listen(function (MessageLogged $log) use (&$logged): void {
+        $logged[] = $log;
+    });
+
+    report(new UnexpectedResponseException('Expected response code "250" but got code "550", with message "550 5.1.1 <someone@example.com>: User unknown".', 550));
+
+    expect($logged)->toHaveCount(1)
+        ->and($logged[0]->message.$logged[0]->context['exception'])->not->toContain('someone@example.com')
+        // The rest says what happened
+        ->and($logged[0]->message)->toContain('User unknown');
 });
