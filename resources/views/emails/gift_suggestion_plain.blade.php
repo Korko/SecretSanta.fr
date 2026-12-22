@@ -7,7 +7,7 @@
 @section('content')
 {!! __('emails.gift_suggestion.from_anonymous', ['name' => $targetName]) !!}
 
-> {!! $content !!}
+@include('emails/partials/quote_plain', ['text' => $content])
 
 {!! __('emails.gift_suggestion.secret', ['name' => $targetName]) !!}
 
