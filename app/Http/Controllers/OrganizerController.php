@@ -179,10 +179,13 @@ final class OrganizerController extends Controller
 
             $participant->createMetric('resend_email')->addTag('by', 'organizer');
         } else {
-            // The organizer fixing their own address: keep the draw in sync (recap in their target email, /fix)
+            // The organizer fixing their own address: keep the draw in sync (recap in their target email, /fix).
+            // Their links are those of this panel
             if ($participant->isOrganizer()) {
                 $participant->draw->organizer_email = $email;
                 $participant->draw->save();
+            } else {
+                $participant->replaceLink();
             }
 
             $participant->email = $email;
@@ -305,7 +308,12 @@ final class OrganizerController extends Controller
         );
 
         DB::transaction(function () use ($request, $draw, $participant): void {
-            $participant->email = $request->string('email')->trim()->toString();
+            $email = $request->string('email')->trim()->toString();
+            if ($participant->email !== $email) {
+                $participant->replaceLink();
+            }
+
+            $participant->email = $email;
             $participant->report = null;
             $participant->save();
             $participant->mail->markAsCreated();

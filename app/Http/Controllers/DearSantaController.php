@@ -51,7 +51,7 @@ final class DearSantaController extends Controller
             'withdrawUrl' => 'dearSanta.withdraw',
             'suggestUrl' => 'dearSanta.suggest',
             'broadcastAuthUrl' => 'dearSanta.broadcastAuth',
-        ])->map(fn (string $route): string => URL::signedRoute($route, ['participant' => $participant]));
+        ])->map($participant->signedRoute(...));
 
         return ['hash' => $participant->hash, ...$routes->all()];
     }
@@ -107,9 +107,7 @@ final class DearSantaController extends Controller
             'emails' => $participant->dearSantas->mapWithKeys(fn ($email): array => [
                 $email->mail->id => $this->publicDearSanta($email),
             ]),
-            'resendTargetEmailsUrl' => URL::signedRoute('dearSanta.resend_target', [
-                'participant' => $participant,
-            ]),
+            'resendTargetEmailsUrl' => $participant->signedRoute('dearSanta.resend_target'),
         ]);
     }
 

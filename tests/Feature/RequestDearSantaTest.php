@@ -200,7 +200,7 @@ it('lets a participant move to another address once they typed the code sent the
         ->and($participant->pending_email)->toBeNull();
     Notification::assertSentToTimes($participant, TargetDrawn::class, 2);
 
-    // Used once
+    // Used once. The page they did it from still works
     ajaxPost($confirm, ['code' => $code])->assertStatus(422);
 });
 

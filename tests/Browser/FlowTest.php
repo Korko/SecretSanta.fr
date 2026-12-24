@@ -301,6 +301,46 @@ test('static pages and the fix form', function (): void {
     visit('/faq')->click('#question0')->assertVisible('#answer0')->assertNoJavaScriptErrors();
     visit('/nope')->assertPresent('h1.e404__titre')->assertPresent('.polaroid img')->assertNoJavaScriptErrors();
     visit('/fix')->click('button[type=submit]')->assertPresent('.is-invalid')->assertNoJavaScriptErrors();
+    // The link of an address corrected once: the form lets it through, up to the server
+    visit('/fix')->type('#url', 'https://secretsanta.fr/dearSanta/abcde?v=1&signature=0123456789abcdef#c2VjcmV0c2VjcmV0c2VjcmU=')
+        ->type('#email', 'orga@example.com')
+        ->click('button[type=submit]')
+        ->assertSee(trans('error.fixOrganizer.drawNotFoundOrExpired'));
+});
+
+test('a participant whose address was corrected is told to use their latest link, on a page already open too', function (): void {
+    Notification::fake();
+    $draw = createServiceDraw(generateParticipants(3));
+    $participant = $draw->participants->last();
+    // Long enough ago for their page to offer sending it again
+    $this->travelTo(now()->subHour(), fn () => $participant->target->dearSantas()->create(['mail_body' => 'Un pull ?']));
+    $replaced = $participant->pageUrl();
+    $open = visit($replaced)->assertPresent('#mailContent');
+
+    // The organizer knows before correcting. Their own link is their panel, which stays
+    $panel = visit($draw->panelUrl())
+        ->click('.pg-table tr.participant-row >> nth=0 >> .participant-actions')
+        ->click('.pg-table tr.participant-row >> nth=0 >> .participant-fix')
+        ->assertDontSeeIn('[role=dialog]', trans('pages.fix.link'))
+        ->click('.k-dlg-cancel');
+    $panel->click('.pg-table tr.participant-row >> nth=2 >> .participant-actions')
+        ->click('.pg-table tr.participant-row >> nth=2 >> .participant-fix')
+        ->assertSeeIn('[role=dialog]', trans('pages.fix.link'))
+        ->type('[role=dialog] input', 'right@example.com')
+        ->click('.k-dlg-ok')
+        ->assertNotPresent('[role=dialog]')
+        ->assertSee('right@example.com')
+        ->assertNoJavaScriptErrors();
+
+    $open->type('#mailContent', 'Une écharpe ?')
+        ->click('.santa-compose button[type=submit]')
+        ->assertSeeIn('[role=dialog]', trans('404.replaced.body'))
+        ->click('.k-dlg-ok')
+        ->assertNotPresent('[role=dialog]')
+        ->click('.resend-target')
+        ->assertSeeIn('[role=dialog]', trans('404.replaced.body'));
+    visit($replaced)->assertSee(trans('404.replaced.title'))->assertSee(trans('404.replaced.body'));
+    visit($participant->fresh()->pageUrl())->assertPresent('#mailContent')->assertNoJavaScriptErrors();
 });
 
 test('removing a row keeps the other rows validation state', function (): void {

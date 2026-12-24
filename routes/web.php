@@ -7,6 +7,7 @@ use App\Http\Controllers\DearSantaController;
 use App\Http\Controllers\FixOrganizerController;
 use App\Http\Controllers\OrganizerController;
 use App\Http\Controllers\RandomFormController;
+use App\Http\Middleware\RefuseReplacedLink;
 use App\Models\Draw;
 use Illuminate\Support\Facades\Route;
 
@@ -40,16 +41,16 @@ Route::pattern('dearSanta', '[0-9a-zA-Z]{'.config()->integer('hashids.connection
 
 Route::middleware('signed')->group(function (): void {
     Route::get('/dearSanta/{participant}', [DearSantaController::class, 'view'])
-        ->name('dearSanta')
+        ->name('dearSanta')->middleware(RefuseReplacedLink::class)
         ->missing(fn () => response()->view('missingDraw', [], 404));
 
     // Private channels: the signed URL stands in for an account
     Route::post('/dearSanta/{participant}/broadcasting/auth', [BroadcastAuthController::class, 'participant'])
-        ->name('dearSanta.broadcastAuth');
+        ->name('dearSanta.broadcastAuth')->middleware(RefuseReplacedLink::class);
     Route::post('/draw/{draw}/broadcasting/auth', [BroadcastAuthController::class, 'draw'])
         ->name('organizerPanel.broadcastAuth');
 
-    Route::middleware('decrypt.secret:participant,name')->group(function (): void {
+    Route::middleware([RefuseReplacedLink::class, 'decrypt.secret:participant,name'])->group(function (): void {
         Route::get('/participant/{participant}', [DearSantaController::class, 'fetch'])
             ->name('dearSanta.fetch');
         Route::post('/dearSanta/{participant}', [DearSantaController::class, 'handle'])

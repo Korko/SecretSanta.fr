@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Http\Request;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\URL;
@@ -42,6 +43,7 @@ use STS\Metrics\Metric;
  * @property string|null $pending_email_code
  * @property CarbonImmutable|null $pending_email_at
  * @property int $pending_email_attempts
+ * @property int $link_version raised to replace their link (see replaceLink)
  * @property bool|null $dear_santas_exists loaded on demand (see OrganizerController::fetch)
  * @property CarbonImmutable|null $withdrawn_at withdrew from their page, kept aside (see ParticipantsEditor::withdraw)
  * @property-read array<int, string> $exclusionsNames
@@ -59,7 +61,7 @@ final class Participant extends Model
     }
 
     /** @var array<string, mixed> */
-    protected $attributes = ['report' => null];
+    protected $attributes = ['report' => null, 'link_version' => 0];
 
     // Typing it back on their page proves the participant owns the new address
     public function requestEmailChange(string $email): string
@@ -99,7 +101,27 @@ final class Participant extends Model
     {
         return $this->isOrganizer()
             ? $this->draw->panelUrl()
-            : URL::signedRoute('dearSanta', ['participant' => $this->hash]).'#'.base64_encode(DrawCrypt::getSecret());
+            : $this->signedRoute('dearSanta').'#'.base64_encode(DrawCrypt::getSecret());
+    }
+
+    // Their page, or one of its actions. The version only shows once raised: the links sent before it was added have none
+    public function signedRoute(string $name): string
+    {
+        return URL::signedRoute($name, array_filter(['participant' => $this->hash, 'v' => $this->link_version]));
+    }
+
+    // Their address corrected by the organizer, or someone else in their place: the links sent before stop working,
+    // whoever got them (see RefuseReplacedLink). Not when they move by themselves, the new address is proven theirs
+    public function replaceLink(): void
+    {
+        $this->link_version++;
+        $this->clearPendingEmail();
+    }
+
+    // The version is read from the query, signed with the link, never from what a request sends along
+    public function isCurrentLink(Request $link): bool
+    {
+        return $link->query->getInt('v') === $this->link_version;
     }
 
     // Private channel (see BroadcastAuthController), named after a secret so it isn't guessable from the hash either

@@ -57,8 +57,21 @@ test('the organizer brings back someone who withdrew, at the right address', fun
     // Their target at the right address, and one santa now gives to them
     Notification::assertSentTo($participant, TargetDrawn::class, fn ($n, $c, $notifiable): bool => $notifiable->email === 'right@example.com');
     Notification::assertSentTo($participant->santa, TargetChanged::class);
-    // Their page works again
-    ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->assertSuccessful();
+    // Their page works again, with the link of that email only
+    ajaxGet($participant->signedRoute('dearSanta.fetch'))->assertSuccessful();
+    ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->assertGone();
+});
+
+test('someone brought back at the same address keeps their link', function (): void {
+    Notification::fake();
+    $draw = Draw::factory()->hasParticipants(5)->create();
+    $participant = $draw->participants->first();
+    $link = URL::signedRoute('dearSanta', ['participant' => $participant->hash]);
+    withdraw($participant);
+
+    restore($draw, $participant, $participant->email)->assertSuccessful();
+
+    $this->get($link)->assertSuccessful();
 });
 
 test('bringing someone back respects their exclusions, unless the organizer forces it', function (): void {

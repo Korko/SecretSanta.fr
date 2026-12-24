@@ -275,3 +275,23 @@ test('the fix only takes a link that opens, not the hash of someone else with th
     $fix(str_replace('http://', 'https://', $link))->assertSuccessful();
     expect($draw->fresh()->organizer_email)->toBe('orga@example.com');
 });
+
+test('a link replaced since tells to use the latest one, which works', function (): void {
+    Notification::fake();
+    $draw = createServiceDraw(generateParticipants(3));
+    $draw->update(['organizer_name' => 'Orga', 'organizer_email' => 'orga@exampel.com']);
+    $this->travel(10)->minutes();
+
+    $participant = $draw->participants->last();
+    $replaced = $participant->pageUrl();
+    $participant->replaceLink();
+    $participant->save();
+
+    $fix = fn (string $url): TestResponse => ajaxPost(URL::route('fixOrganizer.handle'), ['url' => $url, 'email' => 'orga@example.com']);
+
+    $fix($replaced)->assertStatus(422)->assertJsonPath('errors.url.0', trans('404.replaced.body'));
+    expect($draw->fresh()->organizer_email)->toBe('orga@exampel.com');
+
+    $fix($participant->pageUrl())->assertSuccessful();
+    expect($draw->fresh()->organizer_email)->toBe('orga@example.com');
+});

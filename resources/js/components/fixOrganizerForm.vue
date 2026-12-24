@@ -27,7 +27,7 @@
                 required,
                 format(value) {
                     // return /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?(\?[;&a-z\d%_.~+=-]*)?#?([\w .-=]*)*\/?$/.test(value);
-                    return /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,})\/dearSanta\/[0-9a-zA-Z]{5}\?signature=[a-f\d]+#[A-Za-z0-9.-=+]+$/.test(value);
+                    return /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,})\/dearSanta\/[0-9a-zA-Z]{5}\?(v=\d+&)?signature=[a-f\d]+#[A-Za-z0-9.-=+]+$/.test(value);
                 }
             },
             email: {

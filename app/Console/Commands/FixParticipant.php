@@ -43,8 +43,9 @@ final class FixParticipant extends Command
             return;
         }
 
-        if ($email !== null) {
+        if ($email !== null && $email !== $participant->email) {
             $participant->email = $email;
+            $participant->replaceLink();
             $participant->save();
         }
 

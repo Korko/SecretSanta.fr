@@ -501,7 +501,7 @@
     .polaroid__scotch--d { @apply right-[-28px] rotate-[24deg]; }
     .e404__carte { @apply flex min-w-0 flex-col gap-4 rounded-[22px] bg-papier px-[38px] pb-[34px] pt-9; box-shadow: 0 18px 36px rgba(90, 55, 25, .2); }
     .e404__pastille { @apply m-0 inline-flex self-start rounded-full bg-[#F8E1DA] px-3 py-1 text-[13px] font-bold tracking-[.04em] text-ruban-fonce; }
-    .e404__titre { @apply m-0 font-happy text-[44px] font-normal leading-[1.1] text-encre; text-wrap: balance; }
+    .e404__titre { @apply m-0 font-happy text-[44px] font-normal leading-[1.25] text-encre; text-wrap: balance; }
     .e404__texte { @apply m-0 text-base leading-[1.65] text-brun; }
     .e404__aide { @apply m-0 flex items-start gap-3 rounded-[14px] bg-creme px-4 py-3.5 text-[15px] leading-[1.55] text-brun; }
     .e404__aide svg { @apply mt-0.5 shrink-0 text-mention-rouge; }

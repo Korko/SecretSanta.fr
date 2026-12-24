@@ -491,8 +491,10 @@ test('a participant report shows on the organizer panel, and fixing the address 
         ->assertSuccessful();
     assertNull($participant->fresh()->report);
 
-    ajaxPost(URL::signedRoute('dearSanta.report', ['participant' => $participant]), ['reason' => 'not_participating']);
-    ajaxPost(URL::signedRoute('dearSanta.report', ['participant' => $participant]), [])->assertJson(['report' => null]);
+    // From the link sent to the fixed address
+    $report = $participant->fresh()->signedRoute('dearSanta.report');
+    ajaxPost($report, ['reason' => 'not_participating'])->assertJson(['report' => 'not_participating']);
+    ajaxPost($report, [])->assertJson(['report' => null]);
     assertNull($participant->fresh()->report);
 });
 

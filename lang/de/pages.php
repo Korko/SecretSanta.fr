@@ -129,6 +129,7 @@ return [
         'button' => 'Adresse korrigieren',
         'title' => 'Adresse von {name} korrigieren',
         'body' => 'Die E-Mail der Ziehung geht in den folgenden Minuten an die neue Adresse.',
+        'link' => 'Der an die vorherige Adresse gesendete Link funktioniert dann nicht mehr.',
         'ok' => 'Korrigieren und senden',
     ],
     'add' => [

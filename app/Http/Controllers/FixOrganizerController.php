@@ -11,6 +11,7 @@ use App\Notifications\TargetDrawn;
 use App\Services\URLParser;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,9 @@ final class FixOrganizerController extends Controller
 
         // A link without its secret (after #) or its signature, unknown, removed, or of a draw that ended
         throw_unless($parser->setSecretFromUrl($url) && $parser->hasValidSignature($url), $notFound);
-        $draw = $parser->participant($url)->draw ?? throw $notFound;
+        $participant = $parser->participant($url) ?? throw $notFound;
+        throw_unless($participant->isCurrentLink(Request::create($url)), ValidationException::withMessages(['url' => trans('404.replaced.body')]));
+        $draw = $participant->draw;
 
         try {
             // A wrong secret in the link can't decrypt the draw

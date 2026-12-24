@@ -129,6 +129,7 @@ return [
         'button' => 'Fix the address',
         'title' => 'Fix the address of {name}',
         'body' => 'The draw email goes to the new address within the next few minutes.',
+        'link' => 'The link sent to the previous address will no longer work.',
         'ok' => 'Fix and send again',
     ],
     'add' => [

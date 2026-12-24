@@ -129,6 +129,7 @@ return [
         'button' => 'Corriger l\'adresse',
         'title' => 'Corriger l\'adresse de {name}',
         'body' => 'L\'e-mail du tirage repart vers la nouvelle adresse dans les minutes qui suivent.',
+        'link' => 'Le lien envoyé à l\'adresse précédente ne fonctionnera plus.',
         'ok' => 'Corriger et renvoyer',
     ],
     'add' => [

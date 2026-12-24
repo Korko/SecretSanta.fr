@@ -54,6 +54,7 @@ final class ParticipantsEditor
             $participant->dearSantas()->lazy()->each->delete();
             $participant->name = $name;
             $participant->email = $email;
+            $participant->replaceLink();
             $participant->save();
 
             return $participant;

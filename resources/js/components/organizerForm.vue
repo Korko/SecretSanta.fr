@@ -246,11 +246,13 @@
                     }
                 }, () => {});
             },
-            // The address fixed, the email goes again (it says nothing to the others)
+            // The address fixed, the email goes again (it says nothing to the others). With another link, but for the
+            // organizer: theirs is this panel
             fixEmail(k) {
+                const own = this.participants[k].hash === this.participation?.hash;
                 this.$refs.dialog.open({
                     title: this.$t('pages.fix.title', { name: this.participants[k].name }),
-                    body: this.$t('pages.fix.body'),
+                    body: this.$t('pages.fix.body') + (own ? '' : ' ' + this.$t('pages.fix.link')),
                     fields: [{ name: 'email', label: this.$t('organizer.list.email'), type: 'email', value: this.participants[k].email, required: true, autocomplete: 'email' }],
                     ok: this.$t('pages.fix.ok')
                 }).then(({ email }) => this.updateEmail(k, email.trim()).catch(error => error.errors?.email

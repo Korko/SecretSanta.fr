@@ -92,6 +92,8 @@ it('asks before fixing a participant email', function (): void {
 
     expect($participant->fresh()->email)->toBe('fixed@example.com');
     Notification::assertSentToTimes($participant, TargetDrawn::class, 1);
+    // The link sent to the previous address
+    $this->get(URL::signedRoute('dearSanta', ['participant' => $participant->hash]))->assertGone();
 });
 
 it('asks before replacing a participant', function (): void {
@@ -117,6 +119,8 @@ it('asks before replacing a participant', function (): void {
         ->and($participant->dearSantas()->count())->toBe(0);
     Notification::assertSentTo($participant, TargetDrawn::class);
     Notification::assertSentTo($participant->santa, TargetWithdrawn::class);
+    // The link of the person they replace
+    $this->get(URL::signedRoute('dearSanta', ['participant' => $participant->hash]))->assertGone();
 });
 
 it('replaces a participant without touching the pairs', function (): void {
@@ -158,11 +162,11 @@ it('asks before resending the bounced emails of blacklisted domains', function (
         ->assertSuccessful();
 });
 
-it('sends again the bounced emails of those domains, from the links they hold', function (): void {
+it('sends again the bounced emails of those domains, from the links they hold', function (int $corrections): void {
     Notification::fake();
     DrawCrypt::setSecret(base64_decode('+/+/+/+/+/+/+/+/+/+/+w==')); // every character base64 may have
     $participant = Draw::factory()->hasParticipants(3)->create()->participants()->firstOrFail();
-    $participant->forceFill(['email' => 'santa@example.com'])->save();
+    $participant->forceFill(['email' => 'santa@example.com', 'link_version' => $corrections])->save();
     Notification::fake();
 
     // The bounce holds the message it is about, encoded as it was sent
@@ -180,7 +184,7 @@ it('sends again the bounced emails of those domains, from the links they hold', 
     $this->artisan('secretsanta:post-blacklist', ['folder' => 'Bounces', 'domains' => ['example.com'], '--force' => true])->assertSuccessful();
 
     Notification::assertSentToTimes($participant, TargetDrawn::class, 1);
-});
+})->with(['their first link' => 0, 'a link sent since their address was corrected' => 1]);
 
 it('asks before revoking an administrator link', function (): void {
     [$id] = ParticipantLimit::generate(80);
