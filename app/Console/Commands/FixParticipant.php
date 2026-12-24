@@ -48,6 +48,8 @@ final class FixParticipant extends Command
             if ($participant->isOrganizer()) {
                 $draw->organizer_email = $email;
                 $draw->save();
+            } elseif ($email !== $participant->email) {
+                $participant->replaceLink();
             }
 
             $participant->email = $email;

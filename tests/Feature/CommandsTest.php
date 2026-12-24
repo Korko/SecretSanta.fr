@@ -266,8 +266,9 @@ it('sends a participant their target again, at another address if given', functi
     expect($participant->fresh()->email)->toBe($expected);
     Notification::assertCount(1);
     Notification::assertSentTo($participant, TargetDrawn::class, fn (TargetDrawn $notification, array $channels, Participant $notifiable): bool => $notifiable->email === $expected);
-    // As from the panel: a fixed address answers the report
+    // As from the panel: a fixed address answers the report, and replaces the link sent to the previous one
     expect($participant->fresh()->report)->toBe($email === null ? ReportReason::NotMe : null);
+    $this->get(URL::signedRoute('dearSanta', ['participant' => $participant]))->assertStatus($email === null ? 200 : 410);
 })->with(['the same' => null, 'another' => 'fixed@example.com']);
 
 it('asks for the address of the organizer when not given, and sends their recap there', function (): void {
@@ -358,7 +359,9 @@ it('replaces a participant without touching the pairs, nor giving the newcomer a
     Notification::assertSentTo($participant, TargetDrawn::class, fn (TargetDrawn $notification, array $channels, Participant $notifiable): bool => $notifiable->email === 'else@example.com');
     Notification::assertSentTo($santa, TargetWithdrawn::class);
 
-    ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))
+    // Nor their link: the newcomer gets their own
+    $this->get(URL::signedRoute('dearSanta', ['participant' => $participant]))->assertGone();
+    ajaxGet($participant->fresh()->signedRoute('dearSanta.fetch'))
         ->assertJsonPath('emails', [])
         ->assertJsonPath('suggestions', [])
         ->assertJsonPath('pendingEmail', null)
@@ -406,19 +409,19 @@ it('sends again the emails a blacklist bounced to the people on that domain, wha
     DrawCrypt::setSecret($secret);
     // The first one organizes the draw: the link in their email is the one of their panel
     $participants = Draw::factory()
-        ->has(Participant::factory()->count(5)->sequence(['email' => 'orga@Example.com'], ['email' => 'one@example.com'], ['email' => 'two@notexample.com'], ['email' => 'three@example.org'], ['email' => 'gone@example.com']))
+        ->has(Participant::factory()->count(6)->sequence(['email' => 'orga@Example.com'], ['email' => 'one@example.com'], ['email' => 'two@notexample.com'], ['email' => 'three@example.org'], ['email' => 'gone@example.com'], ['email' => 'corrected@example.com', 'link_version' => 1]))
         ->create(['organizer_email' => 'orga@Example.com'])->participants;
-    [$organizer, $participant, , , $gone] = $participants;
+    [$organizer, $participant, , , $gone, $corrected] = $participants;
     $bounces = $participants->map(bounceOf(...))->all();
     $gone->delete();
     Notification::fake(); // only what the command sends
 
     // One without the email it is about first: it doesn't stop there
     $unreadable = Message::fromString("From: MAILER-DAEMON@mx.example.com\r\nTo: noreply@example.com\r\n\r\nUndeliverable");
-    expect(resendToExampleDotCom($unreadable, ...$bounces))->toBe([1, 2]);
+    expect(resendToExampleDotCom($unreadable, ...$bounces))->toBe([1, 2, 6]);
 
-    Notification::assertCount(2);
-    Notification::assertSentTo([$organizer, $participant], TargetDrawn::class);
+    Notification::assertCount(3);
+    Notification::assertSentTo([$organizer, $participant, $corrected], TargetDrawn::class);
 })->with(['with a slash in its link' => str_repeat("\xFF", 16), 'with a plus in its link' => str_repeat("\xFB\xEF\xBE", 5)."\xFB"]);
 
 it('asks before resending the bounced emails of blacklisted domains', function (): void {

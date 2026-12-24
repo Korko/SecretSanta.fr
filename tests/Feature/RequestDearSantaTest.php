@@ -312,6 +312,8 @@ it('lets a participant move to another address once they typed the code sent the
     // Their target again, at that address
     Notification::assertCount(1);
     Notification::assertSentTo($participant, TargetDrawn::class, fn (TargetDrawn $notification, array $channels, Participant $notifiable): bool => $notifiable->email === 'new@example.com');
+    // Proven theirs: the page they did it from, and the links they have, still work
+    ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->assertSuccessful();
 });
 
 it('starts the delivery to a new address afresh: neither the report nor the bounce of the former one', function (): void {
