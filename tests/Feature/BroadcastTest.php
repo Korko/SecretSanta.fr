@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 
 test('mail statuses are broadcast on channels the URL hashes do not give away', function (): void {
     Notification::fake();
@@ -81,3 +82,23 @@ test('channels are private, authorized only through the signed links and only fo
     ajaxPost(route('dearSanta.broadcastAuth', ['participant' => $participant]), ['socket_id' => '1234.5678'])->assertForbidden();
     ajaxPost('/broadcasting/auth', ['socket_id' => '1234.5678', 'channel_name' => 'private-'.$participant->broadcastChannel()])->assertForbidden();
 });
+
+// Reverb compares the host of the page (its Origin header) with these patterns
+it('only lets the pages of the site open a websocket', function (string $host, bool $allowed): void {
+    $server = $_SERVER;
+    $_SERVER = [...$server, 'APP_URL' => 'https://example.fr', 'APP_DOMAIN_FR' => 'example.fr', 'APP_DOMAIN_EN' => 'example.com'];
+    try {
+        $config = require config_path('reverb.php');
+    } finally {
+        $_SERVER = $server;
+    }
+
+    expect(Str::is($config['apps']['apps'][0]['allowed_origins'], $host))->toBe($allowed);
+})->with([
+    'the site' => ['example.fr', true],
+    'a subdomain' => ['www.example.fr', true],
+    'the domain of another language' => ['example.com', true],
+    'another site' => ['example.org', false],
+    'a name that ends the same' => ['not-example.fr', false],
+    'no page' => ['', false],
+]);
