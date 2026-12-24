@@ -10,6 +10,11 @@ use App\Services\EmailClient;
 use App\Services\ParticipantsEditor;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
+use Mockery\MockInterface;
+use Webklex\PHPIMAP\Attachment;
+use Webklex\PHPIMAP\Message;
+use Webklex\PHPIMAP\Support\AttachmentCollection;
+use Webklex\PHPIMAP\Support\MessageCollection;
 
 // The link a participant got, as an administrator would paste it
 function participantLink(Draw $draw): string
@@ -151,6 +156,30 @@ it('asks before resending the bounced emails of blacklisted domains', function (
     $this->artisan('secretsanta:post-blacklist', ['folder' => 'Bounces', 'domains' => ['example.com', 'example.org']])
         ->expectsConfirmation('Send their emails again to the participants on example.com, example.org bounced in Bounces, and delete those bounces?', 'no')
         ->assertSuccessful();
+});
+
+it('sends again the bounced emails of those domains, from the links they hold', function (): void {
+    Notification::fake();
+    DrawCrypt::setSecret(base64_decode('+/+/+/+/+/+/+/+/+/+/+w==')); // every character base64 may have
+    $participant = Draw::factory()->hasParticipants(3)->create()->participants()->firstOrFail();
+    $participant->forceFill(['email' => 'santa@example.com'])->save();
+    Notification::fake();
+
+    // The bounce holds the message it is about, encoded as it was sent
+    $attachment = new ReflectionClass(Attachment::class)->newInstanceWithoutConstructor();
+    $attachment->content_type = 'message/rfc822';
+    $attachment->content = quoted_printable_encode("Votre page :\r\n".$participant->pageUrl()."\r\n");
+
+    $bounce = Mockery::mock(Message::class);
+    $bounce->shouldReceive('getAttachments')->andReturn(new AttachmentCollection([$attachment]));
+    $this->mock(EmailClient::class, function (MockInterface $client) use ($bounce): void {
+        $client->shouldReceive('getMails')->once()->with('Bounces')->andReturn(new MessageCollection([$bounce]));
+        $client->shouldReceive('delete')->once()->with($bounce);
+    });
+
+    $this->artisan('secretsanta:post-blacklist', ['folder' => 'Bounces', 'domains' => ['example.com'], '--force' => true])->assertSuccessful();
+
+    Notification::assertSentToTimes($participant, TargetDrawn::class, 1);
 });
 
 it('asks before revoking an administrator link', function (): void {
