@@ -14,6 +14,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
@@ -55,6 +56,9 @@ final class AppServiceProvider extends ServiceProvider
         $this->bootJobs();
         $this->bootMail();
         $this->bootRateLimiters();
+
+        // No migrate:fresh, db:wipe... in production. Essentials only does it when APP_ENV is "production", not "prod"
+        DB::prohibitDestructiveCommands($this->app->environment(['prod', 'production']));
     }
 
     // Here and not in routes/web.php, which is not loaded once the routes are cached
