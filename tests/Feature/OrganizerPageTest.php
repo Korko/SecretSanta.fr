@@ -83,13 +83,26 @@ test('the link to delete the draw stops working after an hour', function (): voi
     $link = panelLinks($draw)['deleteUrl'];
 
     $this->travel(3601)->seconds();
-    ajaxDelete($link)->assertForbidden();
+    ajaxDelete($link)->assertForbidden()->assertJsonPath('message', trans('error.signature'));
     expect($draw->fresh())->not->toBeNull();
 
     $this->travel(-2)->seconds();
     ajaxDelete($link)->assertSuccessful();
     expect($draw->fresh())->toBeNull();
 });
+
+// The panel is read at the same address, by a link which never expires, and a signature doesn't cover the method
+test('only a link with a deadline, as the site signed it, deletes the draw', function (Closure $link, array $data = []): void {
+    $draw = Draw::factory()->create();
+
+    prepareAjax()->json('DELETE', $link($draw), $data)->assertForbidden();
+    expect($draw->fresh())->not->toBeNull();
+})->with([
+    'not the one which reads the panel' => [fn (Draw $draw): string => URL::signedRoute('organizerPanel.fetch', ['draw' => $draw])],
+    'nor with a deadline added to it' => [fn (Draw $draw): string => URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]).'&expires='.now()->addHour()->timestamp],
+    'nor with a deadline sent along' => [fn (Draw $draw): string => URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]), ['expires' => now()->addHour()->timestamp]],
+    'nor the one which deletes, its deadline put off' => [fn (Draw $draw): string => preg_replace('/expires=\d+/', 'expires='.now()->addDay()->timestamp, panelLinks($draw)['deleteUrl'])],
+]);
 
 // Taking part, the organizer has a single page: their panel, with their participant part in it
 
