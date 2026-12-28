@@ -17,20 +17,16 @@ enum DeliveryStatus: string
     // Confirmed: the recipient replied, visited their page, or an auto-reply came back
     case Read = 'read';
 
-    // What the sender of a message or a gift idea may be told as is, and pushed when it happens: whether it left and got there.
-    // Not when it was read (that would tell who their santa is), nor that it bounced (only the organizer can fix that)
+    // What the sender of a message or a gift idea may be told, and is pushed when it happens: whether it left, no more.
+    // Not whether it got there, bounced or was read: that would help find out who their santa is, and only the organizer can fix it
     public function isVisibleToSender(): bool
     {
-        return in_array($this, [self::Created, self::Sending, self::Sent, self::Received], true);
+        return in_array($this, [self::Created, self::Sending, self::Sent], true);
     }
 
-    // How the sender sees it: a read mail is a received one, no more, a bounce or a delay still a sent one
+    // How the sender sees it: once sent, it stays so whatever happens
     public function forSender(): self
     {
-        return match ($this) {
-            self::Read => self::Received,
-            self::Error, self::Delayed => self::Sent,
-            default => $this,
-        };
+        return $this->isVisibleToSender() ? $this : self::Sent;
     }
 }

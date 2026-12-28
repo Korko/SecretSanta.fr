@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Enums\DeliveryStatus;
 use App\Enums\ReportReason;
 use App\Events\MailStatusUpdated;
-use App\Jobs\ParseBounces;
 use App\Models\Draw;
 use App\Models\GiftSuggestion as GiftSuggestionModel;
 use App\Models\Participant;
@@ -79,8 +78,8 @@ it('counts the characters of a message, not its bytes', function (): void {
     expect($participant->dearSantas()->sole()->mail_body)->toBe(str_repeat('é', 2000));
 });
 
-// Either would tell who that santa is, and so would the date of the change
-it('never tells the sender of a message or a gift idea whether it was read or bounced', function (DeliveryStatus $status): void {
+// Any of it would help find out who that santa is, and so would the date of the change
+it('only tells the sender of a message or a gift idea that it was sent, whatever happened since', function (DeliveryStatus $status): void {
     Notification::fake();
     [$sender, , , $recipient] = drawInCircle(4)->participants;
     writeToSanta($sender, 'What size are you?');
@@ -100,25 +99,7 @@ it('never tells the sender of a message or a gift idea whether it was read or bo
             'created_at' => $mail->created_at->toJSON(),
         ]);
     }
-})->with([DeliveryStatus::Read, DeliveryStatus::Error, DeliveryStatus::Delayed]);
-
-// Received is what the bounce job says of any mail after a while: a read one reads the same, but not sooner
-it('tells a message sender it was received, a read one only once it could have been called received', function (): void {
-    Notification::fake();
-    $participant = Draw::factory()->hasParticipants(3)->create()->participants->first();
-    writeToSanta($participant, 'What size are you?');
-    $mail = $participant->dearSantas()->sole()->mail;
-    $status = fn (): string => ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->json("emails.{$mail->id}.mail.delivery_status");
-
-    $mail->updateDeliveryStatus(DeliveryStatus::Received);
-    expect($status())->toBe('received');
-
-    $mail->updateDeliveryStatus(DeliveryStatus::Read);
-    expect($status())->toBe('sent');
-
-    $this->travel(ParseBounces::RECEIVED_AFTER_MINUTES)->minutes();
-    expect($status())->toBe('received');
-});
+})->with([DeliveryStatus::Received, DeliveryStatus::Read, DeliveryStatus::Error, DeliveryStatus::Delayed]);
 
 it('confirms a reception once: reloading the page neither writes nor broadcasts it again', function (): void {
     Notification::fake();

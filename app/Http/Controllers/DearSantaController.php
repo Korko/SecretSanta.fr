@@ -8,7 +8,6 @@ use App\Enums\DeliveryStatus;
 use App\Enums\ReportReason;
 use App\Events\ParticipantUpdated;
 use App\Http\Requests\DearSantaRequest;
-use App\Jobs\ParseBounces;
 use App\Models\DearSanta;
 use App\Models\GiftSuggestion;
 use App\Models\Mail;
@@ -399,21 +398,15 @@ final class DearSantaController extends Controller
         ];
     }
 
-    // Up to "received", never what came after: seeing when someone's santa read their email, or that it bounced,
-    // would tell who that santa is. The sender could not fix a bounce anyway, the organizer resends.
-    // A mail read before the bounce job would have called it received stays "sent" until then: no earlier news.
+    // Whether it was sent, never what came after: seeing that someone's santa got or read their email, or that it
+    // bounced, would tell who that santa is. The sender could not fix a bounce anyway, the organizer resends.
     // Nor its updated_at, which changes with the status hidden here
     /** @return array{id: int, delivery_status: DeliveryStatus, created_at: mixed} */
     private function senderMail(Mail $mail): array
     {
-        $status = $mail->delivery_status->forSender();
-        if ($mail->delivery_status === DeliveryStatus::Read && $mail->created_at?->isAfter(now()->subMinutes(ParseBounces::RECEIVED_AFTER_MINUTES))) {
-            $status = DeliveryStatus::Sent;
-        }
-
         return [
             'id' => $mail->id,
-            'delivery_status' => $status,
+            'delivery_status' => $mail->delivery_status->forSender(),
             'created_at' => $mail->created_at,
         ];
     }
