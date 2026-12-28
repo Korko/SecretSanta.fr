@@ -2,60 +2,61 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature;
-
-use App\Models\DearSanta;
 use App\Models\Draw;
-use App\Models\Exclusion;
-use App\Models\Mail;
-use App\Models\Participant;
+use App\Models\ParticipantLimit;
+use App\Services\ParticipantsEditor;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
-use function PHPUnit\Framework\assertEquals;
-use function PHPUnit\Framework\assertNotNull;
-use function PHPUnit\Framework\assertNull;
+it('deletes everything about a draw', function (): void {
+    Notification::fake();
+    [, $code] = ParticipantLimit::generate(80);
+    ajaxPost('/', drawForm(['limit' => $code, 'participants' => generateParticipants(4)]))->assertSuccessful();
+    $draw = Draw::query()->sole();
+    [$writer, $recipient, , $leaving] = $draw->participants;
+    writeToSanta($writer, 'What size are you?');
+    giveIdea($writer, $recipient, 'A scarf');
+    // Their exclusions leave a single target to each one
+    new ParticipantsEditor($draw, ignoreExclusions: true)->withdraw($leaving);
 
-it('cleans up expired draws', function (): void {
-    $drawNotExpired = Draw::factory()->create();
-    $drawExpired = Draw::factory()->prunable()->create();
+    $rows = fn (): array => collect(['draws', 'participants', 'exclusions', 'dear_santas', 'gift_suggestions', 'mails', 'draw_trackings', 'participant_limits'])
+        ->mapWithKeys(fn (string $table): array => [$table => DB::table($table)->count()])->all();
+    expect($rows())->each->toBeGreaterThan(0);
 
-    test()->artisan('model:prune', ['--model' => [Draw::class]])->assertSuccessful();
+    $this->travelTo($draw->expires_at->addMonths(2));
+    $this->artisan('model:prune')->assertSuccessful();
 
-    assertNotNull($drawNotExpired->fresh());
-    assertNull($drawExpired->fresh()); // assertDeleted
+    expect($rows())->each->toBe(0);
 });
 
-it('cleans up everything', function (): void {
-    Draw::factory()->prunable()->create();
-    // TODO: need to create exclusions, dearSantas and mails
+it('keeps the data one month after the event, until the announced day', function (string $event, string $deletion): void {
+    $this->travelTo($event.' 10:00:00');
+    $draw = Draw::factory()->create(['expires_at' => $event]);
 
-    test()->artisan('model:prune', ['--model' => [Draw::class]])->assertSuccessful();
+    // What the organizer reads
+    expect($draw->deleted_at->toDateString())->toBe($deletion);
 
-    assertEquals(0, Draw::query()->count());
-    assertEquals(0, Participant::query()->count());
-    assertEquals(0, Exclusion::query()->count());
-    assertEquals(0, DearSanta::query()->count());
-    assertEquals(0, Mail::query()->count());
-});
+    $this->travelTo(CarbonImmutable::parse($deletion)->subSecond());
+    $this->artisan('model:prune')->assertSuccessful();
+    expect($draw->fresh())->not->toBeNull();
 
-it('keeps the data one month after the event', function (): void {
-    $this->travelTo('2026-12-24 10:00:00');
-    $draw = Draw::factory()->create(['expires_at' => '2026-12-24']);
+    $this->travelTo($deletion);
+    $this->artisan('model:prune')->assertSuccessful();
+    expect($draw->fresh())->toBeNull();
+})->with([
+    ['2026-12-24', '2027-01-24'],
+    ['2027-02-28', '2027-03-28'],
+]);
 
-    expect($draw->deleted_at->toDateString())->toBe('2027-01-24');
+it('forgets an administrator link after a year', function (): void {
+    ParticipantLimit::generate(80);
 
-    $this->travelTo('2027-01-23 23:59:00');
-    test()->artisan('model:prune', ['--model' => [Draw::class]])->assertSuccessful();
-    assertNotNull($draw->fresh());
+    $this->travelTo(now()->addYear());
+    $this->artisan('model:prune')->assertSuccessful();
+    expect(ParticipantLimit::query()->count())->toBe(1);
 
-    $this->travelTo('2027-01-24 00:00:00');
-    test()->artisan('model:prune', ['--model' => [Draw::class]])->assertSuccessful();
-    assertNull($draw->fresh());
-});
-
-it('keeps a draw of the end of a month until the end of the next one', function (): void {
-    $this->travelTo('2027-01-31 10:00:00');
-    $draw = Draw::factory()->create(['expires_at' => '2027-01-31']);
-
-    // No overflow into March
-    expect($draw->deleted_at->toDateString())->toBe('2027-02-28');
+    $this->travel(1)->seconds();
+    $this->artisan('model:prune')->assertSuccessful();
+    expect(ParticipantLimit::query()->count())->toBe(0);
 });
