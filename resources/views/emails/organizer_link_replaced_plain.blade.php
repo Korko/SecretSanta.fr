@@ -11,7 +11,7 @@
 
 {!! __('emails.organizer_link_replaced.body') !!}
 
-{!! __('emails.organizer_link_replaced.ignore') !!}
+{!! __('emails.organizer_email_changed.ignore') !!}
 
 {!! __('emails.organizer_link_replaced.otherwise', ['email' => config('app.email')]) !!}
 @endsection

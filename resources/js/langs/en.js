@@ -35,6 +35,7 @@ export default {
                 "understood": "Understood",
                 "enter_code": "Enter the code",
                 "fixed_organizer": "Address fixed",
+                "fix_requested": "Fix requested",
                 "resent_organizer": "Email sent again",
                 "code_sent": "Code sent",
                 "email_changed": "Address changed",

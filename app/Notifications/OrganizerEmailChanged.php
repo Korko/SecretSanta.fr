@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Contracts\WithDrawSecret;
+use App\Jobs\ChangeOrganizerEmail;
 use App\Models\Draw;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -15,7 +16,8 @@ use Illuminate\Queue\Attributes\Backoff;
 use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Support\Facades\Lang;
 
-// Sent to the previous organizer address when /fix replaces it: if it wasn't them, their panel link still works
+// Sent to the organizer's address when /fix is asked to replace it, half an hour later (ChangeOrganizerEmail). If it
+// wasn't them, they only have to open their panel
 #[Backoff(30)]
 #[Tries(10)]
 final class OrganizerEmailChanged extends Notification implements ShouldBeEncrypted, ShouldQueueAfterCommit, WithDrawSecret
@@ -45,6 +47,7 @@ final class OrganizerEmailChanged extends Notification implements ShouldBeEncryp
             ->view(['emails.organizer_email_changed', 'emails.organizer_email_changed_plain'], [
                 'organizerName' => $this->draw->organizer_name,
                 'newEmail' => $this->newEmail,
+                'minutes' => ChangeOrganizerEmail::DELAY_MINUTES,
             ]);
     }
 }
