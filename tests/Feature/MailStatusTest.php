@@ -7,6 +7,7 @@ use App\Enums\DeliveryStatus;
 use App\Events\MailStatusUpdated;
 use App\Models\Draw;
 use App\Models\Mail;
+use App\Notifications\OrganizerRecap;
 use App\Notifications\TargetDrawn;
 use Illuminate\Contracts\Mail\Factory as MailFactory;
 use Illuminate\Contracts\Mail\Mailer;
@@ -36,6 +37,19 @@ it('sends each email to its participant alone, asking for its bounces and receip
 
         return [[$participant->email], 'santa-bounce-'.$participant->mail->notification.'@example.com', $receipts, $receipts, $receipts];
     })->all());
+});
+
+// Until then nothing followed it
+it('follows the recap of a draw made before recaps were, from its next sending', function (): void {
+    $draw = Draw::factory()->create(['organizer_participates' => false]);
+    $draw->mail()->delete();
+
+    $draw->fresh()->notify(new OrganizerRecap($draw->fresh()));
+    $draw->fresh()->notify(new OrganizerRecap($draw->fresh()));
+
+    // The same mail both times
+    expect($draw->fresh()->mail->delivery_status)->toBe(DeliveryStatus::Sent)
+        ->and(Mail::query()->count())->toBe(1);
 });
 
 it('marks a mail as failed whatever stopped its sending, not only the SMTP session', function (): void {
