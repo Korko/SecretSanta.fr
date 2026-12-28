@@ -143,6 +143,7 @@ it('counts the emails of the draws to come in each delivery status', function (D
     [DeliveryStatus::Created, 'Created'],
     [DeliveryStatus::Sending, 'Sending'],
     [DeliveryStatus::Sent, 'Sent'],
+    [DeliveryStatus::Delayed, 'Delayed'],
     [DeliveryStatus::Received, 'Received'],
     [DeliveryStatus::Read, 'Read'],
     [DeliveryStatus::Error, 'Bounced'],

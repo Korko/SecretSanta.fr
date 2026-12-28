@@ -23,12 +23,13 @@ final class ListDraws extends Command
         foreach ($draws as $draw) {
             $this->info('Draw #'.$draw->id.' ('.$draw->created_at.' - '.$draw->expires_at.')');
             $this->table(
-                ['Participants', 'Created', 'Sending', 'Sent', 'Received', 'Read', 'Bounced'],
+                ['Participants', 'Created', 'Sending', 'Sent', 'Delayed', 'Received', 'Read', 'Bounced'],
                 [[
                     $draw->participants->count(),
                     $draw->participants->filter(fn ($p): bool => $p->mail->delivery_status === DeliveryStatus::Created)->count(),
                     $draw->participants->filter(fn ($p): bool => $p->mail->delivery_status === DeliveryStatus::Sending)->count(),
                     $draw->participants->filter(fn ($p): bool => $p->mail->delivery_status === DeliveryStatus::Sent)->count(),
+                    $draw->participants->filter(fn ($p): bool => $p->mail->delivery_status === DeliveryStatus::Delayed)->count(),
                     $draw->participants->filter(fn ($p): bool => $p->mail->delivery_status === DeliveryStatus::Received)->count(),
                     $draw->participants->filter(fn ($p): bool => $p->mail->delivery_status === DeliveryStatus::Read)->count(),
                     $draw->participants->filter(fn ($p): bool => $p->mail->delivery_status === DeliveryStatus::Error)->count(),
