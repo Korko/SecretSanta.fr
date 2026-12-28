@@ -190,13 +190,16 @@ export default {
                 "newDraw": "Organiser un autre tirage",
                 "seal": "Gardé secret par SecretSanta.fr : vos données sont chiffrées et ne sont jamais partagées.",
                 "solving": "Tirage en cours… Les e-mails partent dès qu'il est terminé.",
-                "success": "C'est parti ! Chaque participant(e) reçoit son e-mail dans les minutes qui suivent."
+                "success": "C'est parti ! Chaque participant(e) reçoit son e-mail dans les minutes qui suivent.",
+                "organizerEmail": "Votre e-mail part à {email}."
             }
         },
         "organizer": {
             "url": "Lien reçu par un participant par email",
             "fix": "Corriger",
             "fix_title": "Corriger l'adresse de l'organisateur",
+            "fix_same_browser": "Vous avez lancé un tirage depuis ce navigateur le {date}.",
+            "fix_other_draw": "Corriger l'adresse d'un autre tirage",
             "eventDetails": {
                 "locationPlaceholder": "Par exemple : chez Mamie",
                 "saved": "Infos du jour J enregistrées"

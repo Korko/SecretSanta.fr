@@ -125,6 +125,73 @@ test('a non participating organizer gets a separate recap', function (): void {
     Notification::assertCount(4);
 });
 
+test('an organizer who mistyped their address corrects it from the browser that made the draw, until they open their panel', function (): void {
+    Notification::fake();
+    $page = visit('/');
+    $page->click('.organizer-participates');
+    $page->type('[name="organizer[name]"]', 'Orga')->type('[name="organizer[email]"]', 'someone.else@example.net');
+    submitDraw($page, ['gus', 'hugo', 'ines']);
+    $draw = Draw::query()->sole();
+    $wrong = $draw->panelUrl();
+
+    // The address shows once the form is sent. The link of a participant isn't asked for in this browser
+    $page->assertSeeIn('.organizer-address', 'someone.else@example.net')
+        ->click('.organizer-address a')
+        ->assertPathIs('/fix')
+        ->assertNotPresent('#url')
+        ->click('button[type=submit]')
+        ->assertSeeIn('.invalid-tooltip', trans('validation.custom.fixOrganizer.email.required'))
+        ->type('#email', 'orga@example.com')
+        ->click('button[type=submit]')
+        ->assertSeeIn('[role=dialog]', trans('common.notify.fixed_organizer'))
+        ->click('.k-dlg-ok')
+        ->assertNotPresent('[role=dialog]');
+    expect($draw->fresh()->organizer_email)->toBe('orga@example.com');
+
+    // For another draw, the usual form, link included. This one is still known after a reload
+    $page->click('.other-draw')
+        ->assertPresent('#url')
+        ->refresh()
+        ->assertNotPresent('#url');
+
+    // The link sent to the wrong address leads nowhere, and leaves this browser its way to correct
+    $page->navigate($wrong)->assertSee(trans('404.replaced.title'))
+        ->navigate('/fix')->assertNotPresent('#url');
+
+    // With their panel, the organizer changes it there: the browser has nothing left to keep
+    $kept = 'Object.values(localStorage).join().includes("'.base64_encode(DrawCrypt::getSecret()).'")';
+    expect($page->script($kept))->toBeTrue();
+    $page->navigate($draw->fresh()->panelUrl())->assertSee('Gus');
+    expect($page->script($kept))->toBeFalse();
+    $page->navigate('/fix')->assertPresent('#url')->assertNoJavaScriptErrors();
+});
+
+test('the browser only keeps a draw that was made, until its event', function (): void {
+    Notification::fake();
+    $keeps = 'Object.keys(localStorage).includes("madeDraw")';
+
+    // Nobody can draw anyone: the form is shown again, nothing was made
+    $page = visit('/')
+        ->click('.participants-import')
+        ->attach('#uploadCsv input[type=file]', __DIR__.'/no-solution.csv')
+        ->click('button:has-text("'.trans('form.csv.import').'") >> nth=-1')
+        ->type('[name=title]', 'Noel')
+        ->type('#mailContent', 'Salut {SANTA}, offre a {TARGET}')
+        ->type('[name=data-expiration]', now()->addDays(5)->format('Y-m-d'))
+        ->click('#randomForm button[type=submit]')
+        ->assertSeeIn('[role=dialog]', trans('form.k.failed.no_solution'))
+        ->assertNotPresent('.organizer-address');
+    expect($page->script($keeps))->toBeFalse();
+
+    $made = fn (string $until): string => "localStorage.setItem('madeDraw', JSON.stringify({ id: '1', token: '2', secret: '3', at: Date.now(), until: '{$until}' }))";
+    // Whatever the time zone of the browser
+    $page->script($made(today()->addDay()->toDateString()));
+    $page->navigate('/fix')->assertNotPresent('#url');
+    $page->script($made(today()->subDays(2)->toDateString()));
+    $page->refresh()->assertPresent('#url')->assertNoJavaScriptErrors();
+    expect($page->script($keeps))->toBeFalse();
+});
+
 test('the full flow: draw, dearSanta report, organizer panel with their participant part', function (): void {
     Notification::fake();
     submitDraw(visit('/'), ['alice', 'bob', 'chloe']);

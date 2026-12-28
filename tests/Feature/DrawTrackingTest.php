@@ -11,6 +11,7 @@ use App\Models\Participant;
 use App\Models\ParticipantLimit;
 use App\Notifications\TargetDrawn;
 use Illuminate\Mail\Mailer;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -42,6 +43,19 @@ it('keeps the form out of the job payload in clear', function (): void {
 
     $payload = (string) DB::table('jobs')->value('payload');
     expect($payload)->toContain('SolveDraw')->not->toContain('Secret title')->not->toContain('hidden.santa');
+});
+
+it('gives the browser the secret of its draw, even made by a worker', function (): void {
+    config(['queue.default' => 'database']);
+    $tracking = ajaxPost('/', drawForm(['title' => 'Christmas at home']))->assertStatus(202)->assertJsonPath('tracking.state', 'pending')->json('tracking');
+
+    // Until then it waits encrypted, like the form
+    expect(DB::table('jobs')->value('payload'))->toContain('SolveDraw')->not->toContain($tracking['secret']);
+
+    Artisan::call('queue:work', ['connection' => 'database', '--once' => true]);
+
+    DrawCrypt::setSecret(base64_decode((string) $tracking['secret']));
+    expect(Draw::query()->sole()->mail_title)->toBe('Christmas at home');
 });
 
 it('gives the participants in the form order once drawn', function (): void {

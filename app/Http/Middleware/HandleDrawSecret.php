@@ -36,7 +36,7 @@ final class HandleDrawSecret
             // Accessing the attribute is enough
             $model = $request->route($parameterToCheck);
             if ($model instanceof Model) {
-                $model->getAttribute($fieldToCheck);
+                data_get($model, $fieldToCheck);
             }
         } catch (DecryptException) {
             // Wrong secret: the link was altered, nothing the server can fix
