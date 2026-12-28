@@ -7,11 +7,14 @@ use App\Models\Draw;
 use App\Notifications\OrganizerEmailChanged;
 use App\Notifications\OrganizerRecap;
 use App\Notifications\TargetDrawn;
-use App\Notifications\TargetMessages;
 use App\Services\DrawFormHandler;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\TestResponse;
+
+// /fix: an organizer who mistyped their address got nothing. They correct it from the link of any participant, as long
+// as nothing proves that the address works: a participant could take the panel over
 
 // The organizer doesn't take part: the recap is their only email
 function createOrganizedDraw(string $organizerEmail): Draw
@@ -27,230 +30,199 @@ function createOrganizedDraw(string $organizerEmail): Draw
 
 function fixOrganizer(Draw $draw, string $email): TestResponse
 {
-    $url = URL::signedRoute('dearSanta', ['participant' => $draw->participants->last()->hash]).'#'.base64_encode(DrawCrypt::getSecret());
-
-    return ajaxPost(URL::route('fixOrganizer.handle'), ['url' => $url, 'email' => $email]);
+    return ajaxPost(URL::route('fixOrganizer.handle'), ['url' => participantLink($draw), 'email' => $email]);
 }
 
-test('the organizer can fix a mistyped address until they received their email', function (): void {
+test('the organizer corrects an address their recap could not reach', function (): void {
     Notification::fake();
-    $draw = createServiceDraw(generateParticipants(3));
-    $draw->update(['organizer_name' => 'Orga', 'organizer_email' => 'orga@exampel.com']);
+    $draw = createOrganizedDraw('orga@exampel.com');
+    $draw->recapMail()->markAsError('5.1.2');
     $this->travel(10)->minutes();
+    Notification::fake(); // only what the correction sends
 
-    fixOrganizer($draw, 'orga@example.com')->assertSuccessful();
+    fixOrganizer($draw, 'orga@example.com')->assertSuccessful()->assertExactJson([
+        'title' => trans('common.notify.fixed_organizer'),
+        'message' => trans('message.fixedOrganizer', ['email' => 'orga@example.com']),
+    ]);
+
+    expect($draw->fresh()->organizer_email)->toBe('orga@example.com')
+        ->and($draw->fresh()->mail->only(['delivery_status', 'error_code']))->toBe(['delivery_status' => DeliveryStatus::Created, 'error_code' => null]);
+    Notification::assertCount(2);
+    Notification::assertSentTo($draw, OrganizerRecap::class, fn (OrganizerRecap $notification, array $channels, Draw $notifiable): bool => $notifiable->organizer_email === 'orga@example.com');
     // The previous address is told, in case it wasn't them
-    Notification::assertSentOnDemand(OrganizerEmailChanged::class, fn ($n, $c, $notifiable): bool => array_key_exists('orga@exampel.com', $notifiable->routes['mail']));
-    expect($draw->fresh()->organizer_email)->toBe('orga@example.com');
-
-    // Opening the panel proves the address works: /fix can't redirect it anymore
-    $this->travel(10)->minutes();
-    ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->assertSuccessful();
-    fixOrganizer($draw, 'orga@exampl.com')->assertStatus(422)->assertJsonValidationErrors('email');
-    expect($draw->fresh()->organizer_email)->toBe('orga@example.com');
+    Notification::assertSentOnDemand(OrganizerEmailChanged::class, fn (OrganizerEmailChanged $notification, array $channels, AnonymousNotifiable $notifiable): bool => $notifiable->routes['mail'] === ['orga@exampel.com' => 'Orga']
+        && str_contains(mailParts($notification->toMail($notifiable))['text'], 'orga@example.com'));
 });
 
-test('the fix refuses a malformed address, even close to the previous one', function (): void {
-    Notification::fake();
-    $draw = createServiceDraw(generateParticipants(3));
-    $draw->update(['organizer_name' => 'Orga', 'organizer_email' => 'orga@gmail.com']);
-    $this->travel(10)->minutes();
-
-    fixOrganizer($draw, 'orga@gmail,com')
-        ->assertStatus(422)
-        ->assertJsonPath('errors.email.0', __('validation.custom.fixOrganizer.email.format'));
-    expect($draw->fresh()->organizer_email)->toBe('orga@gmail.com');
-});
-
-test('a participating organizer whose email was received cannot be fixed', function (): void {
-    Notification::fake();
-    $draw = createServiceDraw(generateParticipants(3));
-    $organizer = $draw->participants->first();
-    $draw->update(['organizer_name' => $organizer->name, 'organizer_email' => $organizer->email]);
-    $organizer->mail->updateDeliveryStatus(DeliveryStatus::Read);
-    $this->travel(10)->minutes();
-
-    fixOrganizer($draw->fresh(), $organizer->email.'x')->assertStatus(422)->assertJsonValidationErrors('email');
-});
-
-test('the fix is locked for the first minutes after the draw, without telling when it opens', function (): void {
-    Notification::fake();
-    $draw = createServiceDraw(generateParticipants(3));
-    $draw->update(['organizer_name' => 'Orga', 'organizer_email' => 'orga@exampel.com']);
-
-    $tooEarly = trans('error.fixOrganizer.tooEarly', ['minutes' => 10]);
-
-    fixOrganizer($draw, 'orga@example.com')->assertStatus(422)->assertJsonPath('errors.email.0', $tooEarly);
-    $this->travel(9)->minutes();
-    fixOrganizer($draw, 'orga@example.com')->assertStatus(422)->assertJsonPath('errors.email.0', $tooEarly);
-    expect($draw->fresh()->organizer_email)->toBe('orga@exampel.com');
-
-    $this->travel(1)->minutes();
-    fixOrganizer($draw, 'orga@example.com')->assertSuccessful();
-    expect($draw->fresh()->organizer_email)->toBe('orga@example.com');
-});
-
-test('an organizer whose recap was confirmed received cannot be fixed either', function (): void {
-    Notification::fake();
-    $draw = createServiceDraw(generateParticipants(3));
-    $draw->update(['organizer_name' => 'Orga', 'organizer_email' => 'orga@exampel.com']);
-    // A read receipt or an auto-reply on the recap's tracked return path
-    $draw->recapMail()->markAsRead();
-    $this->travel(10)->minutes();
-
-    fixOrganizer($draw->fresh(), 'orga@example.com')->assertStatus(422)->assertJsonValidationErrors('email');
-    expect($draw->fresh()->organizer_email)->toBe('orga@exampel.com');
-});
-
-test('an organizer who received their email can have it sent again to the same address', function (): void {
-    Notification::fake();
-    $draw = createOrganizedDraw('orga@example.com');
-    $this->travel(10)->minutes();
-    ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->assertSuccessful();
-    $this->travel(10)->minutes();
-
-    fixOrganizer($draw, 'orga@example.com')->assertSuccessful()->assertJsonPath('message', trans('message.resentOrganizer', ['email' => 'orga@example.com']));
-    Notification::assertSentToTimes($draw, OrganizerRecap::class, 1);
-    // Nothing changed: no warning to the address
-    Notification::assertSentOnDemandTimes(OrganizerEmailChanged::class, 0);
-    expect($draw->fresh()->organizer_email)->toBe('orga@example.com');
-
-    // Still throttled: a participant can't flood the organizer with it
-    fixOrganizer($draw, 'orga@example.com')->assertStatus(422)->assertJsonPath('errors.email.0', trans('error.fixOrganizer.resendDelayTooShort'));
-    Notification::assertSentToTimes($draw, OrganizerRecap::class, 1);
-});
-
-test('a participating organizer who received their email gets their target email again', function (): void {
-    Notification::fake();
-    $draw = createServiceDraw(generateParticipants(3));
-    $organizer = $draw->participants->first();
-    $draw->update(['organizer_name' => $organizer->name, 'organizer_email' => $organizer->email]);
-    $organizer->mail->updateDeliveryStatus(DeliveryStatus::Read);
-    $this->travel(10)->minutes();
-
-    fixOrganizer($draw->fresh(), $organizer->email)->assertSuccessful()->assertJsonPath('message', trans('message.resentOrganizer', ['email' => $organizer->email]));
-    // Once at the draw, once now. With the recap inside, like at the draw: no separate one
-    Notification::assertSentToTimes($organizer, TargetDrawn::class, 2);
-    Notification::assertSentTo($organizer, TargetDrawn::class, fn (TargetDrawn $notification): bool => $notification->toMail($organizer)->data()['organizer'] !== null);
-    Notification::assertSentToTimes($draw, OrganizerRecap::class, 0);
-    Notification::assertSentOnDemandTimes(OrganizerEmailChanged::class, 0);
-    expect($organizer->fresh()->email)->toBe($organizer->email);
-});
-
-test('a participating organizer fixing their address gets their target email there, with what their target wrote', function (): void {
+test('an organizer taking part gets their target at the corrected address, with the recap and what their target wrote', function (): void {
     Notification::fake();
     $draw = createServiceDraw(generateParticipants(3));
     $organizer = $draw->organizer;
-    $organizer->target->dearSantas()->create(['mail_body' => 'Un pull ?']);
-    $mistyped = $organizer->email;
+    writeToSanta($organizer->target, 'What size are you?');
+    $organizer->mail->markAsError('5.1.2');
     $this->travel(10)->minutes();
+    Notification::fake(); // only what the correction sends
 
-    fixOrganizer($draw->fresh(), $mistyped.'x')->assertSuccessful()->assertJsonPath('message', trans('message.fixedOrganizer', ['email' => $mistyped.'x']));
+    fixOrganizer($draw, $corrected = $organizer->email.'x')->assertSuccessful()->assertJsonPath('message', trans('message.fixedOrganizer', ['email' => $corrected]));
 
-    expect($organizer->fresh()->email)->toBe($mistyped.'x')
-        ->and($draw->fresh()->organizer_email)->toBe($mistyped.'x');
-    Notification::assertSentToTimes($draw, OrganizerRecap::class, 0);
-    // Like any other change of address: the new one never got the messages of their target, they come in that email
-    Notification::assertSentToTimes($organizer, TargetDrawn::class, 2);
-    Notification::assertSentTo($organizer, TargetDrawn::class, fn (TargetDrawn $notification): bool => str_contains((string) $notification->toMail($organizer)->render(), 'Un pull ?'));
-    Notification::assertNotSentTo($organizer, TargetMessages::class);
+    expect($draw->fresh()->organizer_email)->toBe($corrected)
+        ->and($organizer->fresh()->email)->toBe($corrected)
+        ->and($organizer->fresh()->mail->only(['delivery_status', 'error_code']))->toBe(['delivery_status' => DeliveryStatus::Created, 'error_code' => null]);
+    // No recap of its own: only the warning goes with it
+    Notification::assertCount(2);
+    Notification::assertSentOnDemand(OrganizerEmailChanged::class);
+    $mail = Notification::sent($organizer, TargetDrawn::class)->sole()->toMail($organizer->fresh());
+    expect(mailParts($mail)['text'])->toContain('What size are you?')
+        ->and(array_column($mail->rawAttachments, 'name'))->toBe([$draw->initialCsvName()]);
 });
 
-test('sending the email again keeps the received address locked', function (): void {
+test('an address that works can no longer be corrected', function (bool $takesPart, Closure $proof): void {
+    Notification::fake();
+    $draw = $takesPart ? createServiceDraw(generateParticipants(3)) : createOrganizedDraw('orga@example.com');
+    $proof($draw);
+    $this->travel(10)->minutes();
+    $email = $draw->organizer_email;
+    Notification::fake(); // only what the correction sends
+
+    fixOrganizer($draw, $email.'x')->assertStatus(422)->assertJsonPath('errors.email.0', trans('error.fixOrganizer.alreadyReceived'));
+
+    expect($draw->fresh()->organizer_email)->toBe($email);
+    Notification::assertNothingSent();
+})->with([
+    'the panel was opened' => [false, fn (Draw $draw): TestResponse => ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->assertSuccessful()],
+    // A read receipt, or an auto-reply
+    'the recap was confirmed received' => [false, fn (Draw $draw) => $draw->recapMail()->markAsRead()],
+    'taking part, their target email was' => [true, fn (Draw $draw) => $draw->organizer->mail->markAsRead()],
+]);
+
+test('the organizer has their email sent again to the same address', function (bool $received): void {
     Notification::fake();
     $draw = createOrganizedDraw('orga@example.com');
-    // Only the recap's read receipt proves the address works, and sending it again resets its status
-    $draw->recapMail()->markAsRead();
-    $this->travel(10)->minutes();
-
-    fixOrganizer($draw->fresh(), 'orga@example.com')->assertSuccessful();
+    if ($received) {
+        $draw->recapMail()->markAsRead();
+    }
 
     $this->travel(10)->minutes();
-    fixOrganizer($draw->fresh(), 'orga@exampl.com')->assertStatus(422)->assertJsonPath('errors.email.0', trans('error.fixOrganizer.alreadyReceived'));
-    expect($draw->fresh()->organizer_email)->toBe('orga@example.com');
-});
+    Notification::fake(); // only what the request sends
 
-test('an unconfirmed address entered again as is is sent again, without the change warning', function (): void {
-    Notification::fake();
-    $draw = createOrganizedDraw('orga@exampel.com');
+    fixOrganizer($draw, 'orga@example.com')->assertSuccessful()->assertExactJson([
+        'title' => trans('common.notify.resent_organizer'),
+        'message' => trans('message.resentOrganizer', ['email' => 'orga@example.com']),
+    ]);
+
+    // Nothing changed: no warning to the address
+    Notification::assertCount(1);
+    Notification::assertSentTo($draw, OrganizerRecap::class);
+    expect($draw->fresh()->mail->delivery_status)->toBe(DeliveryStatus::Created);
+
+    // The delivery starts over, which neither proves that the address works nor forgets that it does
     $this->travel(10)->minutes();
+    fixOrganizer($draw, 'orga@example.org');
+    expect($draw->fresh()->organizer_email)->toBe($received ? 'orga@example.com' : 'orga@example.org');
+})->with(['known to work' => true, 'not known to work' => false]);
 
-    fixOrganizer($draw, 'orga@exampel.com')->assertSuccessful()->assertJsonPath('message', trans('message.resentOrganizer', ['email' => 'orga@exampel.com']));
-    Notification::assertSentToTimes($draw, OrganizerRecap::class, 1);
-    Notification::assertSentOnDemandTimes(OrganizerEmailChanged::class, 0);
-
-    // Not a proof of reception: the address can still be fixed afterwards
-    $this->travel(10)->minutes();
-    fixOrganizer($draw, 'orga@example.com')->assertSuccessful()->assertJsonPath('message', trans('message.fixedOrganizer', ['email' => 'orga@example.com']));
-    expect($draw->fresh()->organizer_email)->toBe('orga@example.com');
-});
-
-test('the fix-organizer command asks for the organizer email when not given', function (): void {
-    Notification::fake();
-    $draw = createOrganizedDraw('orga@exampel.com');
-    $url = URL::signedRoute('dearSanta', ['participant' => $draw->participants->last()->hash]).'#'.base64_encode(DrawCrypt::getSecret());
-
-    $this->artisan('secretsanta:fix-organizer', ['url' => $url])
-        ->expectsQuestion('What is the correct email of the organizer?', 'orga@example.com')
-        ->expectsConfirmation('Change the organizer email from orga@exampel.com to orga@example.com and send their emails again?', 'yes')
-        ->assertSuccessful();
-
-    expect($draw->fresh()->organizer_email)->toBe('orga@example.com');
-    Notification::assertSentToTimes($draw, OrganizerRecap::class, 1);
-});
-
-test('the fix-organizer command changes nothing and sends nothing when not confirmed', function (): void {
-    Notification::fake();
-    $draw = createOrganizedDraw('orga@exampel.com');
-    $url = URL::signedRoute('dearSanta', ['participant' => $draw->participants->last()->hash]).'#'.base64_encode(DrawCrypt::getSecret());
-    Notification::fake(); // Only what the command sends from here
-
-    $this->artisan('secretsanta:fix-organizer', ['url' => $url, 'email' => 'orga@example.com'])
-        ->expectsConfirmation('Change the organizer email from orga@exampel.com to orga@example.com and send their emails again?', 'no')
-        ->assertSuccessful();
-    $this->artisan('secretsanta:fix-organizer', ['url' => $url, 'email' => 'orga@exampel.com'])
-        ->expectsConfirmation('Send the organizer their emails again, to orga@exampel.com?', 'no')
-        ->assertSuccessful();
-
-    expect($draw->fresh()->organizer_email)->toBe('orga@exampel.com');
-    Notification::assertNothingSent();
-});
-
-test('keeping the current address in the fix-organizer command only sends the emails again', function (): void {
+test('an organizer taking part has their target sent again to the same address, without a recap of its own', function (): void {
     Notification::fake();
     $draw = createServiceDraw(generateParticipants(3));
-    $organizer = $draw->participants->first();
-    $draw->update(['organizer_name' => $organizer->name, 'organizer_email' => $organizer->email, 'organizer_participant_id' => $organizer->id]);
-    // The participant changed their own address since: the organizer address isn't theirs to overwrite it
-    $organizer->update(['email' => 'new-'.$organizer->email]);
-    $url = URL::signedRoute('dearSanta', ['participant' => $draw->participants->last()->hash]).'#'.base64_encode(DrawCrypt::getSecret());
+    $this->travel(10)->minutes();
+    Notification::fake(); // only what the request sends
 
-    $this->artisan('secretsanta:fix-organizer', ['url' => $url, 'email' => $draw->organizer_email, '--force' => true])->assertSuccessful();
+    fixOrganizer($draw, $draw->organizer_email)->assertSuccessful()->assertJsonPath('message', trans('message.resentOrganizer', ['email' => $draw->organizer_email]));
 
-    expect($organizer->fresh()->email)->toBe('new-'.$draw->organizer_email);
-    // Their target email holds the recap: no separate one
-    Notification::assertSentToTimes($draw, OrganizerRecap::class, 0);
-    Notification::assertSentToTimes($organizer, TargetDrawn::class, 2);
+    Notification::assertCount(1);
+    Notification::assertSentTo($draw->organizer, TargetDrawn::class);
 });
 
-test('a link without its secret, of a removed participant or of a draw that ended is refused like an unknown one', function (): void {
+test('nothing can be corrected in the first ten minutes after the draw, without telling when it opens', function (): void {
+    Notification::fake();
+    $this->freezeSecond();
+    $draw = createOrganizedDraw('orga@exampel.com');
+    Notification::fake(); // only what the correction sends
+
+    $this->travel(599)->seconds();
+    fixOrganizer($draw, 'orga@example.com')->assertStatus(422)->assertJsonPath('errors.email.0', trans('error.fixOrganizer.tooEarly', ['minutes' => 10]));
+    expect($draw->fresh()->organizer_email)->toBe('orga@exampel.com');
+    Notification::assertNothingSent();
+
+    $this->travel(1)->seconds();
+    fixOrganizer($draw, 'orga@example.com')->assertSuccessful();
+});
+
+test('the organizer is not sent their email more than every five minutes', function (bool $takesPart): void {
+    $this->freezeSecond();
+    $draw = $takesPart ? createServiceDraw(generateParticipants(3)) : createOrganizedDraw('orga@example.com');
+    $this->travel(10)->minutes();
+    fixOrganizer($draw, $draw->organizer_email)->assertSuccessful();
+    Notification::fake(); // only what comes next
+
+    $this->travel(300)->seconds();
+    fixOrganizer($draw, $draw->organizer_email)->assertStatus(422)->assertJsonPath('errors.email.0', trans('error.fixOrganizer.resendDelayTooShort'));
+    Notification::assertNothingSent();
+
+    $this->travel(1)->seconds();
+    fixOrganizer($draw, $draw->organizer_email)->assertSuccessful();
+    Notification::assertCount(1);
+})->with(['who takes part' => true, 'who does not' => false]);
+
+test('only a typo is corrected: up to three characters', function (string $email, bool $typo): void {
+    Notification::fake();
+    $draw = createOrganizedDraw('orga@example.com');
+    $this->travel(10)->minutes();
+    Notification::fake(); // only what the correction sends
+
+    $response = fixOrganizer($draw, $email);
+
+    if ($typo) {
+        $response->assertSuccessful();
+        expect($draw->fresh()->organizer_email)->toBe($email);
+    } else {
+        $response->assertStatus(422)->assertJsonPath('errors.email.0', trans('error.fixOrganizer.distanceEmailTooBig'));
+        expect($draw->fresh()->organizer_email)->toBe('orga@example.com');
+        Notification::assertNothingSent();
+    }
+})->with([
+    'three' => ['orgaxyz@example.com', true],
+    'four' => ['orgawxyz@example.com', false],
+]);
+
+test('the form says what is missing or malformed', function (array $fields, string $field, string $error): void {
+    ajaxPost(URL::route('fixOrganizer.handle'), $fields + ['url' => 'https://example.com', 'email' => 'orga@example.com'])
+        ->assertStatus(422)->assertJsonPath('errors', [$field => [trans($error)]]);
+})->with([
+    'no link' => [['url' => ''], 'url', 'validation.custom.fixOrganizer.url.required'],
+    'no address' => [['email' => ''], 'email', 'validation.custom.fixOrganizer.email.required'],
+    'not an address' => [['email' => 'orga@gmail,com'], 'email', 'validation.custom.fixOrganizer.email.format'],
+]);
+
+test('a link is refused like an unknown one', function (Closure $link): void {
     Notification::fake();
     $draw = createServiceDraw(generateParticipants(4));
-    $draw->update(['organizer_name' => 'Orga', 'organizer_email' => 'orga@exampel.com']);
+    $email = $draw->organizer_email;
+    $secret = DrawCrypt::getSecret();
     $this->travel(10)->minutes();
+    $url = $link($draw);
+    Notification::fake(); // only what the correction sends
 
-    $url = URL::signedRoute('dearSanta', ['participant' => $draw->participants->last()->hash]).'#'.base64_encode(DrawCrypt::getSecret());
-    $fix = fn (string $url): TestResponse => ajaxPost(URL::route('fixOrganizer.handle'), ['url' => $url, 'email' => 'orga@example.com']);
+    ajaxPost(URL::route('fixOrganizer.handle'), ['url' => $url, 'email' => $email.'x'])
+        ->assertStatus(422)->assertJsonPath('errors.url.0', trans('error.fixOrganizer.drawNotFoundOrExpired'));
 
+    DrawCrypt::setSecret($secret); // not the one of the link
+    expect($draw->fresh()->organizer_email)->toBe($email);
+    Notification::assertNothingSent();
+})->with([
     // The part after # is the draw secret
-    $fix(explode('#', $url, 2)[0])->assertStatus(422)->assertJsonValidationErrors('url');
+    'without its secret' => fn (Draw $draw): string => explode('#', participantLink($draw))[0],
+    'with another secret' => fn (Draw $draw): string => explode('#', participantLink($draw))[0].'#'.base64_encode(random_bytes(16)),
+    'of a participant who left' => function (Draw $draw): string {
+        $link = participantLink($draw);
+        $draw->participants->last()->delete();
 
-    $draw->participants->last()->delete();
-    $fix($url)->assertStatus(422)->assertJsonValidationErrors('url');
+        return $link;
+    },
+    'of a draw that ended' => function (Draw $draw): string {
+        $draw->update(['expires_at' => today()->subDay()]);
 
-    $ended = Draw::factory()->hasParticipants(3)->expired()->create();
-    fixOrganizer($ended, 'orga@example.com')->assertStatus(422)->assertJsonValidationErrors('url');
-
-    Notification::assertSentOnDemandTimes(OrganizerEmailChanged::class, 0);
-    expect($draw->fresh()->organizer_email)->toBe('orga@exampel.com');
-});
+        return participantLink($draw);
+    },
+    'to something else' => fn (Draw $draw): string => 'https://example.com/#'.base64_encode(DrawCrypt::getSecret()),
+]);

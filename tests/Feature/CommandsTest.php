@@ -7,6 +7,7 @@ use App\Enums\ReportReason;
 use App\Models\Draw;
 use App\Models\Participant;
 use App\Models\ParticipantLimit;
+use App\Notifications\OrganizerRecap;
 use App\Notifications\TargetDrawn;
 use App\Notifications\TargetWithdrawn;
 use App\Services\EmailClient;
@@ -18,12 +19,6 @@ use Illuminate\Support\Facades\URL;
 use Symfony\Component\Mailer\SentMessage;
 use Webklex\PHPIMAP\Message;
 use Webklex\PHPIMAP\Support\MessageCollection;
-
-// The link a participant got, as an administrator would paste it
-function participantLink(Draw $draw): string
-{
-    return URL::signedRoute('dearSanta', ['participant' => $draw->participants->first()->hash]).'#'.base64_encode(DrawCrypt::getSecret());
-}
 
 // The bounce of the email a participant got: the report of their server, with that email attached
 function bounceOf(Participant $participant): Message
@@ -157,7 +152,7 @@ it('asks first, and leaves everything as it was without a yes', function (string
     $participant = $draw->participants->last();
     writeToSanta($participant, 'What size are you?');
     [$arguments, $question] = $call($participant);
-    $data = fn (): array => [DB::table('participants')->get()->toArray(), DB::table('dear_santas')->get()->toArray()];
+    $data = fn (): array => array_map(fn (string $table): array => DB::table($table)->get()->toArray(), ['draws', 'participants', 'dear_santas']);
     $before = $data();
     Notification::fake(); // only what the command sends
 
@@ -184,6 +179,14 @@ it('asks first, and leaves everything as it was without a yes', function (string
     'to replace them' => ['change-participant', fn (Participant $participant): array => [
         ['id' => $participant->id, 'name' => 'Someone else', 'email' => 'else@example.com'],
         "Replace {$participant->name} <{$participant->email}> (#{$participant->id}) by Someone else <else@example.com>, delete the messages they wrote to their santa and the gift ideas given for them, and email both?",
+    ]],
+    "to change the organizer's address" => ['fix-organizer', fn (Participant $participant): array => [
+        ['email' => 'fixed@example.com'],
+        "Change the organizer email from {$participant->draw->organizer_email} to fixed@example.com and send their emails again?",
+    ]],
+    'to send the organizer their email again' => ['fix-organizer', fn (Participant $participant): array => [
+        ['email' => $participant->draw->organizer_email],
+        "Send the organizer their emails again, to {$participant->draw->organizer_email}?",
     ]],
     'to send a whole draw again' => ['fix-draw', fn (Participant $participant): array => [
         [],
@@ -236,6 +239,7 @@ it('sends a participant their target again, at another address if given', functi
     // Whoever got their email said it was not for them
     $participant->report = ReportReason::NotMe;
     $participant->save();
+
     $expected = $email ?? $participant->email;
     Notification::fake(); // only what the command sends
 
@@ -247,6 +251,45 @@ it('sends a participant their target again, at another address if given', functi
     // As from the panel: a fixed address answers the report
     expect($participant->fresh()->report)->toBe($email === null ? ReportReason::NotMe : null);
 })->with(['the same' => null, 'another' => 'fixed@example.com']);
+
+it('asks for the address of the organizer when not given, and sends their recap there', function (): void {
+    Notification::fake();
+    $draw = drawInCircle(3, ['organizer_email' => 'orga@exampel.com', 'organizer_participates' => false]);
+    $draw->recapMail()->markAsError('5.1.2');
+    Notification::fake(); // only what the command sends
+
+    $this->artisan('secretsanta:fix-organizer', ['url' => participantLink($draw)])
+        ->expectsQuestion('What is the correct email of the organizer?', 'orga@example.com')
+        ->expectsConfirmation('Change the organizer email from orga@exampel.com to orga@example.com and send their emails again?', 'yes')
+        ->assertSuccessful();
+
+    expect($draw->fresh()->organizer_email)->toBe('orga@example.com')
+        ->and($draw->fresh()->mail->delivery_status)->toBe(DeliveryStatus::Created);
+    Notification::assertCount(1);
+    Notification::assertSentTo($draw, OrganizerRecap::class, fn (OrganizerRecap $notification, array $channels, Draw $notifiable): bool => $notifiable->organizer_email === 'orga@example.com');
+});
+
+it('sends an organizer taking part their target, which holds the recap', function (?string $email, string $theirs): void {
+    Notification::fake();
+    $draw = drawInCircle(3, ['organizer_email' => 'orga@exampel.com', 'organizer_participates' => true]);
+    $organizer = $draw->participants->first();
+    $draw->organizer_participant_id = $organizer->id;
+    $draw->save();
+    // They changed the address of their participant page since
+    $organizer->update(['email' => 'mine@example.com']);
+    Notification::fake(); // only what the command sends
+
+    $this->artisan('secretsanta:fix-organizer', ['url' => participantLink($draw), 'email' => $email ?? $draw->organizer_email, '--force' => true])->assertSuccessful();
+
+    expect($draw->fresh()->organizer_email)->toBe($email ?? 'orga@exampel.com')
+        ->and($organizer->fresh()->email)->toBe($theirs);
+    Notification::assertCount(1);
+    Notification::assertSentTo($organizer, TargetDrawn::class, fn (TargetDrawn $notification, array $channels, Participant $notifiable): bool => $notifiable->email === $theirs);
+})->with([
+    'at the new address given' => ['orga@example.com', 'orga@example.com'],
+    // Nothing to fix: it is not a reason to overwrite theirs
+    'at their own address when the one of the organizer is kept' => [null, 'mine@example.com'],
+]);
 
 it('leaves an organizer taking part their panel when fixing their address', function (): void {
     Notification::fake();

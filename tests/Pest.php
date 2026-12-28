@@ -132,6 +132,12 @@ function drawAs(array $targets, array $attributes = []): Draw
     return $draw->fresh();
 }
 
+// The link one of the participants got, as pasted by an administrator or in /fix
+function participantLink(Draw $draw): string
+{
+    return URL::signedRoute('dearSanta', ['participant' => $draw->participants->last()->hash]).'#'.base64_encode(DrawCrypt::getSecret());
+}
+
 // From their page: a message to their santa, a gift idea for someone else than their target, their withdrawal
 
 function writeToSanta(Participant $participant, string $content): void
