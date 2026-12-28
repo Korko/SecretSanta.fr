@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\DeliveryStatus;
+use App\Enums\ReportReason;
 use App\Models\Draw;
 use App\Models\Participant;
 use App\Models\ParticipantLimit;
@@ -232,6 +233,9 @@ it('sends a participant their target again, at another address if given', functi
     Notification::fake();
     $draw = drawInCircle(3);
     $participant = $draw->participants->last();
+    // Whoever got their email said it was not for them
+    $participant->report = ReportReason::NotMe;
+    $participant->save();
     $expected = $email ?? $participant->email;
     Notification::fake(); // only what the command sends
 
@@ -240,7 +244,25 @@ it('sends a participant their target again, at another address if given', functi
     expect($participant->fresh()->email)->toBe($expected);
     Notification::assertCount(1);
     Notification::assertSentTo($participant, TargetDrawn::class, fn (TargetDrawn $notification, array $channels, Participant $notifiable): bool => $notifiable->email === $expected);
+    // As from the panel: a fixed address answers the report
+    expect($participant->fresh()->report)->toBe($email === null ? ReportReason::NotMe : null);
 })->with(['the same' => null, 'another' => 'fixed@example.com']);
+
+it('leaves an organizer taking part their panel when fixing their address', function (): void {
+    Notification::fake();
+    $draw = drawInCircle(3);
+    $organizer = $draw->participants->first();
+    // Draws made before the organizer was recorded only know them by the address both have
+    $draw->organizer_participates = null;
+    $draw->organizer_email = $organizer->email;
+    $draw->save();
+    Notification::fake(); // only what the command sends
+
+    $this->artisan('secretsanta:fix-participant', ['url' => participantLink($draw), 'id' => $organizer->id, 'email' => 'fixed@example.com', '--force' => true])->assertSuccessful();
+
+    expect($draw->fresh()->organizer_email)->toBe('fixed@example.com')
+        ->and($draw->fresh()->organizer?->is($organizer))->toBeTrue();
+});
 
 it('replaces a participant without touching the pairs, nor giving the newcomer anything of theirs', function (): void {
     Notification::fake();
