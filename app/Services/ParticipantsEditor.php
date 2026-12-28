@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Collections\ParticipantsCollection;
 use App\Events\ParticipantUpdated;
 use App\Jobs\ComputeNextSolvable;
 use App\Models\Draw;
@@ -42,8 +43,9 @@ final class ParticipantsEditor
         $this->apply([$participant], []);
     }
 
-    // Someone else takes a participant's place, same pairs: what the previous person wrote to their santa goes,
-    // the newcomer gets their target (with what the target wrote) and the santa learns their target changed.
+    // Someone else takes a participant's place, same pairs: what the previous person wrote to their santa goes, and
+    // whatever else is about them (the ideas given for them, their report, the address they were moving to).
+    // The newcomer gets their target (with what the target wrote) and the santa learns their target changed.
     // now: send without the queue (artisan commands)
     public function replace(Participant $participant, string $name, string $email, bool $now = false): void
     {
@@ -51,7 +53,9 @@ final class ParticipantsEditor
             Draw::query()->lockForUpdate()->findOrFail($this->draw->id);
 
             $participant = $this->draw->participants()->findOrFail($participant->id);
-            $participant->dearSantas()->lazy()->each->delete();
+            $participant->forgetMessages();
+            $participant->clearPendingEmail();
+            $participant->report = null;
             $participant->name = $name;
             $participant->email = $email;
             $participant->replaceLink();
@@ -99,11 +103,22 @@ final class ParticipantsEditor
                 $this->insert('new'.$i);
             }
 
-            // Back from a withdrawal: with their exclusions, which the pairs must respect
+            // Back from a withdrawal: saved before reading the exclusions, theirs and those towards them, which the
+            // pairs must respect (Participant::exclusions() leaves out the ones who withdrew)
             $restored = [];
             foreach ($restore as $participant) {
-                $restored[$participant->id] = $participants[$participant->id] = $this->draw->withdrawnParticipants()->with('exclusions')->findOrFail($participant->id);
-                $this->insertExisting($restored[$participant->id], $participants);
+                $participant = $this->draw->withdrawnParticipants()->findOrFail($participant->id);
+                $participant->withdrawn_at = null;
+                $participant->save();
+                $restored[$participant->id] = $participants[$participant->id] = $participant;
+            }
+
+            if ($restored !== []) {
+                new ParticipantsCollection($participants)->load('exclusions');
+            }
+
+            foreach ($restored as $participant) {
+                $this->insertExisting($participant, $participants);
             }
 
             throw_if(count($this->targets) < 3, ValidationException::withMessages(['participants' => trans('error.withdraw')]));
@@ -130,12 +145,8 @@ final class ParticipantsEditor
                 }
             }
 
-            foreach ($restored as $id => $participant) {
-                $participant->withdrawn_at = null;
-                $participant->save();
-                // Their target email again, like a new participant (see below)
-                $created[$id] = $participant;
-            }
+            // Their target email again, like a new participant (see below)
+            $created += $restored;
 
             $model = fn (int|string $id): Participant => $created[$id] ?? $participants[$id];
             foreach ($this->targets as $santa => $target) {

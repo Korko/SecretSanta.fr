@@ -18,7 +18,6 @@ return [
     ],
     'gift' => [
         'for' => 'Für:',
-        'from' => 'Von:',
         'anonymous' => 'Von: anonym',
     ],
     'event' => [
@@ -167,8 +166,6 @@ return [
     ],
     'day' => [
         'title' => 'Der große Tag',
-        'location' => 'Ort',
-        'budget' => 'Budget pro Geschenk, in €',
         'save' => 'Speichern',
         'help' => 'Die Teilnehmer sehen diese Angaben auf ihrer Seite. Alle Daten werden am {date} gelöscht.',
         'deletion' => 'Alle Daten werden am {date} gelöscht.',

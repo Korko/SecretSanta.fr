@@ -1,1 +1,1 @@
-@extends('errors/404', ['texts' => '404.replaced'])
+@extends('errors/404', ['texts' => __('404.replaced')])

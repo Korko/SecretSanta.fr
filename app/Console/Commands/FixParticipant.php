@@ -43,9 +43,17 @@ final class FixParticipant extends Command
             return;
         }
 
-        if ($email !== null && $email !== $participant->email) {
+        if ($email !== null) {
+            // As from the organizer panel: the organizer's address is the draw's too, and a fixed one answers a report
+            if ($participant->isOrganizer()) {
+                $draw->organizer_email = $email;
+                $draw->save();
+            } elseif ($email !== $participant->email) {
+                $participant->replaceLink();
+            }
+
             $participant->email = $email;
-            $participant->replaceLink();
+            $participant->report = null;
             $participant->save();
         }
 

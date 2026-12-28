@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 return [
     'nav' => [
-        'go' => 'Los geht\'s!',
         'contact' => 'Ich habe noch eine Frage',
     ],
 

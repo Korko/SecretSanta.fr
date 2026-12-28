@@ -80,7 +80,14 @@ final class Draw extends Model
     /** @return Builder<self> */
     public function prunable(): Builder
     {
-        return self::query()->where('expires_at', '<=', Date::now()->subMonthsNoOverflow(self::MONTHS_BEFORE_DELETION));
+        $lastEvent = Date::now()->subMonthsNoOverflow(self::MONTHS_BEFORE_DELETION);
+        // The last day of a month is also the one announced for the days this month doesn't have (deletedAt):
+        // 2027-02-28 for an event on 2027-01-29, 30 or 31
+        if (Date::now()->isLastOfMonth()) {
+            $lastEvent = $lastEvent->endOfMonth();
+        }
+
+        return self::query()->where('expires_at', '<=', $lastEvent);
     }
 
     // Those taking part: the ones who withdrew are kept aside (withdrawnParticipants)
@@ -235,11 +242,12 @@ final class Draw extends Model
         });
     }
 
-    // expires_at is the event day: the draw stays open all day long (late fixes) and ends the next midnight
+    // expires_at is the event day: the draw stays open all day long (late fixes) and ends the next midnight.
+    // Computed at each reading: Laravel would keep the first one, and the organizer may move the event since
     /** @return Attribute<CarbonImmutable, never> */
     protected function endsAt(): Attribute
     {
-        return Attribute::make(get: fn (): CarbonImmutable => $this->expires_at->startOfDay()->addDay());
+        return Attribute::make(get: fn (): CarbonImmutable => $this->expires_at->startOfDay()->addDay())->withoutObjectCaching();
     }
 
     /** @return Attribute<bool, never> */

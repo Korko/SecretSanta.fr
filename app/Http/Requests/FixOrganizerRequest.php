@@ -26,7 +26,7 @@ final class FixOrganizerRequest extends Request
         return [
             'url.required' => __('validation.custom.fixOrganizer.url.required'),
             'email.required' => __('validation.custom.fixOrganizer.email.required'),
-            'email.email' => __('validation.custom.fixOrganizer.email.format'),
+            'email.email' => __('validation.custom.organizer.email.format'),
         ];
     }
 }

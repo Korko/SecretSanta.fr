@@ -183,10 +183,6 @@ return [
     */
 
     'custom' => [
-        'g-recaptcha-response' => [
-            'required' => 'The captcha is required',
-            'recaptcha' => 'The captcha is invalid',
-        ],
         'randomform' => [
             'participant-organizer' => [
                 'required' => 'You must specify whether the organizer takes part in the event.',
@@ -219,10 +215,6 @@ return [
                 'name' => [
                     'required' => 'The organizer name is required.',
                 ],
-                'email' => [
-                    'required' => 'This email address is required.',
-                    'format' => 'The format of this address is invalid.',
-                ],
             ],
             'participant' => [
                 'name' => [
@@ -238,10 +230,6 @@ return [
         'dearSanta' => [
             'content' => [
                 'required' => 'The message content is required.',
-            ],
-            'email' => [
-                'required' => 'The new address is required.',
-                'format' => 'The address format is not valid.',
             ],
             'code' => [
                 'required' => 'The code is required.',
@@ -263,7 +251,6 @@ return [
             ],
             'email' => [
                 'required' => 'The email address is required.',
-                'format' => 'The address format is invalid.',
             ],
         ],
     ],
@@ -279,8 +266,6 @@ return [
     |
     */
 
-    'attributes' => [
-        'g-recaptcha-response' => 'Recaptcha',
-    ],
+    'attributes' => [],
 
 ];

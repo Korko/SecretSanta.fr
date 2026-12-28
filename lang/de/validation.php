@@ -79,8 +79,6 @@ return [
     'unique' => 'Der Wert des Feldes :attribute wird bereits verwendet.',
     'url' => 'Das Format der URL von :attribute ist ungültig.',
 
-    'recaptcha' => 'Das Captcha konnte nicht validiert werden.',
-
     /*
     |--------------------------------------------------------------------------
     | Custom Validation Language Lines
@@ -93,10 +91,6 @@ return [
     */
 
     'custom' => [
-        'g-recaptcha-response' => [
-            'required' => 'Das Captcha ist erforderlich.',
-            'recaptcha' => 'Das Captcha ist ungültig.',
-        ],
         'randomform' => [
             'participant-organizer' => [
                 'required' => 'Sie müssen angeben, ob der Organisator/die Organisatorin an der Veranstaltung teilnimmt oder nicht.',
@@ -129,10 +123,6 @@ return [
                 'name' => [
                     'required' => 'Der Name des Organisators/der Organisatorin ist erforderlich.',
                 ],
-                'email' => [
-                    'required' => 'Diese E-Mail-Adresse ist erforderlich.',
-                    'format' => 'Das Format dieser Adresse ist ungültig.',
-                ],
             ],
             'participant' => [
                 'name' => [
@@ -148,10 +138,6 @@ return [
         'dearSanta' => [
             'content' => [
                 'required' => 'Der Inhalt der Nachricht ist erforderlich.',
-            ],
-            'email' => [
-                'required' => 'Die neue Adresse ist erforderlich.',
-                'format' => 'Das Adressformat ist ungültig.',
             ],
             'code' => [
                 'required' => 'Der Code ist erforderlich.',
@@ -173,7 +159,6 @@ return [
             ],
             'email' => [
                 'required' => 'Die E-Mail-Adresse ist erforderlich.',
-                'format' => 'Das Format der Adresse ist ungültig.',
             ],
         ],
     ],
@@ -219,6 +204,5 @@ return [
         'time' => 'Uhrzeit',
         'available' => 'Verfügbar',
         'size' => 'Größe',
-        'g-recaptcha-response' => 'Recaptcha',
     ],
 ];

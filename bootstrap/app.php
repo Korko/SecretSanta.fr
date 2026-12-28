@@ -49,7 +49,8 @@ return Application::configure(basePath: dirname(__DIR__))
             ShareErrorsFromSession::class,
             PreventRequestForgery::class,
         ]);
-        // For every answer, the pages not found included. Locale from the domain (APP_DOMAIN_*), APP_LOCALE otherwise
+        // For every answer: an unknown page has no route, and the link of an ended or deleted draw is refused while binding it,
+        // before the middleware of the web routes. Locale from the domain (APP_DOMAIN_*), APP_LOCALE otherwise
         $middleware->append([Language::class, SecurityHeaders::class]);
         // Before the draw or the participant of a link is looked for: a link leading nowhere counts in the limit too
         $middleware->web(prepend: [RefuseCrossSite::class, ThrottleRequests::using('global')]);

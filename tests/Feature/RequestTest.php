@@ -5,24 +5,66 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Draw;
+use App\Models\Participant;
 use DrawCrypt;
-use Illuminate\Support\Facades\App;
+use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Routing\Route as RegisteredRoute;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
+use RuntimeException;
 
-use function PHPUnit\Framework\assertNotEquals;
+it('stores nothing people typed in clear', function (): void {
+    Notification::fake();
 
-it('stores database crypted entries', function (): void {
-    $draw = Draw::factory()
-        ->hasParticipants(3)
-        ->create();
+    // "typed-" can't appear by chance in an encrypted value, which is base64
+    ajaxPost('/', drawForm([
+        'participant-organizer' => null,
+        'organizer' => ['name' => 'typed-organizer', 'email' => 'typed-organizer@example.com'],
+        'participants' => [
+            ['name' => 'typed-one', 'email' => 'typed-one@example.com'],
+            ['name' => 'typed-two', 'email' => 'typed-two@example.com'],
+            ['name' => 'typed-three', 'email' => 'typed-three@example.com'],
+        ],
+        'title' => 'typed-title',
+        'content-email' => 'typed-content {TARGET}',
+        'data-location' => 'typed-place',
+        'data-budget' => '4242.42',
+    ]))->assertSuccessful();
 
-    $decrypted = $draw->participants[0]->name;
+    $draw = Draw::query()->sole();
+    $participant = $draw->participants->first();
+    ajaxPost(URL::signedRoute('dearSanta.contact', ['participant' => $participant]), ['content' => 'typed-message'])->assertSuccessful();
+    ajaxPost(URL::signedRoute('dearSanta.suggest', ['participant' => $participant]), ['recipient' => $participant->santa->hash, 'content' => 'typed-idea'])->assertSuccessful();
+    ajaxPost(URL::signedRoute('dearSanta.request_email_change', ['participant' => $participant]), ['email' => 'typed-new@example.com'])->assertSuccessful();
+    ajaxPost(URL::signedRoute('dearSanta.report', ['participant' => $participant]), ['reason' => 'not_me'])->assertSuccessful();
 
-    DrawCrypt::shouldReceive('decrypt')
-        ->andReturnArg(0);
+    // It is all there, for who has the draw secret
+    expect($draw)->mail_title->toBe('typed-title')->mail_body->toBe('typed-content {TARGET}')->location->toBe('typed-place')->budget->toBe('4242.42')
+        ->and($participant->fresh())->name->toBe('typed-one')->pending_email->toBe('typed-new@example.com')
+        ->and($participant->dearSantas->sole()->mail_body)->toBe('typed-message')
+        ->and($participant->sentSuggestions->sole()->mail_body)->toBe('typed-idea');
 
-    assertNotEquals($draw->participants[0]->name, $decrypted);
+    $stored = collect(Schema::getTables())->map(fn (array $table): string => DB::table($table['name'])->get()->toJson())->implode("\n");
+    expect($stored)->not->toContain('typed-')
+        ->not->toContain('4242.42');
+});
+
+it('logs an unexpected error without what people typed, nor their link', function (): void {
+    $contexts = [];
+    Log::listen(function (MessageLogged $logged) use (&$contexts): void {
+        $contexts[] = Arr::except($logged->context, 'exception');
+    });
+    Route::post('/failing', fn (): never => throw new RuntimeException('Out of order'));
+
+    ajaxPost('/failing?signature=typed-signature', ['name' => 'typed-name', 'participants' => [['email' => 'typed@example.com']]])->assertServerError();
+
+    expect($contexts)->toBe([['url' => url('/failing'), 'input_keys' => ['name', 'participants', 'signature']]]);
 });
 
 it('picks the language from the domain', function (string $host, string $lang): void {
@@ -38,21 +80,59 @@ it('picks the language from the domain', function (string $host, string $lang): 
     ['localhost', 'fr'],
 ]);
 
-it('translates the 404 page', function (string $lang, string $title): void {
-    App::setLocale($lang);
+it('answers an unknown page with the 404 status, in the language of the domain', function (string $host, string $lang): void {
+    config(['app.domains' => ['fr' => 'example.fr', 'en' => 'example.com']]);
 
-    $this->view('errors.404')->assertSee($title, false);
-})->with([
-    ['fr', 'Oups, cette page n&#039;existe pas'],
-    ['en', 'Oops, this page does not exist'],
-    ['de', 'Ups, diese Seite existiert nicht'],
-]);
-
-it('answers an unknown page with the 404 status and its title', function (): void {
-    $this->get('/cette-page-n-existe-pas')
+    $this->get("https://{$host}/no-such-page")
         ->assertNotFound()
-        ->assertSee('<title>'.e(__('404.title')).'</title>', false);
+        ->assertSee('<title>'.e(trans('404.title', locale: $lang)).'</title>', false);
+})->with([['example.fr', 'fr'], ['example.com', 'en']]);
+
+it('says in the language of the domain that an event is over', function (): void {
+    Notification::fake();
+    config(['app.domains' => ['fr' => 'example.fr', 'en' => 'example.com']]);
+    URL::forceRootUrl('https://example.com');
+    $draw = drawInCircle(3);
+    $this->travelTo($draw->ends_at);
+
+    $this->get(URL::signedRoute('dearSanta', ['participant' => $draw->participants->first()]))
+        ->assertNotFound()
+        ->assertSee(trans('404.title', locale: 'en'));
 });
+
+it('says that it is over to who opens the links of a deleted draw, or the one of someone who left', function (): void {
+    Notification::fake();
+    $draw = drawInCircle(4);
+    [$left, $other] = $draw->participants;
+    $page = fn (Participant $participant): string => URL::signedRoute('dearSanta', ['participant' => $participant]);
+    $panel = URL::signedRoute('organizerPanel', ['draw' => $draw]);
+
+    withdraw($left);
+    $this->get($page($left))->assertNotFound()->assertViewIs('missingDraw');
+    $this->get($page($other))->assertSuccessful()->assertViewIs('dearSanta');
+
+    $draw->delete();
+    foreach ([$page($other), $panel] as $link) {
+        $this->get($link)->assertNotFound()->assertViewIs('missingDraw');
+    }
+});
+
+it('shows every question of the FAQ, with its answer', function (): void {
+    $page = $this->get('/faq')->assertSuccessful();
+
+    foreach (trans('faq.questions') as $questions) {
+        foreach ($questions as $question => $answer) {
+            $page->assertSeeInOrder([$question, $answer]);
+        }
+    }
+});
+
+it('shows the pages around the draws', function (string $url, string $view): void {
+    $this->get($url)->assertSuccessful()->assertViewIs($view);
+})->with([
+    'the legal notice' => ['/legal', 'legal'],
+    'the correction of an address' => ['/fix', 'fixOrganizer'],
+]);
 
 it('sends the security headers', function (): void {
     $this->get('/')
@@ -92,22 +172,14 @@ it('counts the links leading nowhere in the limit of requests', function (): voi
     $this->get($url)->assertTooManyRequests();
 });
 
-it('says a draw is over in the language of the domain', function (): void {
-    config(['app.domains' => ['fr' => 'example.fr', 'en' => 'example.com']]);
-    URL::useOrigin('https://example.com');
-
-    $this->get(URL::signedRoute('organizerPanel', ['draw' => 'zzzzz']))
-        ->assertNotFound()
-        ->assertSee('<html class="no-js" lang="en">', false);
-});
-
 it('only lets the site scripts run, the inline one through its nonce', function (): void {
     $response = $this->get('/')->assertSuccessful();
 
     $csp = (string) $response->headers->get('Content-Security-Policy');
     expect($csp)->toContain("frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'")
         ->and($csp)->toMatch("/script-src 'self' 'nonce-[^']+'(;|$)/")
-        ->and($csp)->not->toContain('https:', '*');
+        ->and($csp)->not->toContain('https:')
+        ->and($csp)->not->toContain('*');
 
     // The @javascript block (window.global) carries the nonce of the header, a new one on each response
     preg_match("/'nonce-([^']+)'/", $csp, $nonce);
@@ -127,6 +199,29 @@ it('answers an altered link with a client error, not a server one', function ():
     ajaxGet($fetch, ['X-DRAW-SECRET' => base64_encode('short')])->assertForbidden();
     ajaxGet($fetch, ['X-DRAW-SECRET' => base64_encode(random_bytes(mb_strlen(DrawCrypt::getSecret(), '8bit')))])->assertForbidden();
 });
+
+// Every address about a draw or one of its participants, those to come included. The secret comes after the # of the links: no log
+// has it. The pages open without it, as they hold nothing of the draw, and so do the channels, which only tell what became of an email
+it('opens nothing of a draw without a signed link and its secret', function (bool $signed, bool $secret, array $open): void {
+    Notification::fake();
+    $draw = drawInCircle(4, ['targets_revealed_at' => now()]);
+    $parameters = ['draw' => $draw, 'participant' => $draw->participants->first()];
+    $headers = ['X-DRAW-SECRET' => base64_encode($secret ? DrawCrypt::getSecret() : random_bytes(16))];
+
+    $opened = collect(Route::getRoutes()->getRoutes())
+        ->filter(fn (RegisteredRoute $route): bool => array_intersect($route->parameterNames(), array_keys($parameters)) !== [])
+        ->reject(function (RegisteredRoute $route) use ($signed, $parameters, $headers): bool {
+            $needed = Arr::only($parameters, $route->parameterNames());
+            $link = $signed ? URL::temporarySignedRoute($route->getName(), 3600, $needed) : route($route->getName(), $needed);
+
+            return prepareAjax($headers)->json($route->methods()[0], $link)->isForbidden();
+        });
+
+    expect($opened->map->getName()->values()->all())->toEqualCanonicalizing($open);
+})->with([
+    'not signed' => [false, true, []],
+    'with another secret' => [true, false, ['dearSanta', 'dearSanta.broadcastAuth', 'organizerPanel', 'organizerPanel.broadcastAuth']],
+]);
 
 it('still reads the draw secret from X-HASH-IV, sent by pages loaded before the rename', function (): void {
     $draw = Draw::factory()->hasParticipants(3)->create();
