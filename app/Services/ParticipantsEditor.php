@@ -43,8 +43,9 @@ final class ParticipantsEditor
         $this->apply([$participant], []);
     }
 
-    // Someone else takes a participant's place, same pairs: what the previous person wrote to their santa goes,
-    // the newcomer gets their target (with what the target wrote) and the santa learns their target changed.
+    // Someone else takes a participant's place, same pairs: what the previous person wrote to their santa goes, and
+    // whatever else is about them (the ideas given for them, their report, the address they were moving to).
+    // The newcomer gets their target (with what the target wrote) and the santa learns their target changed.
     // now: send without the queue (artisan commands)
     public function replace(Participant $participant, string $name, string $email, bool $now = false): void
     {
@@ -52,7 +53,9 @@ final class ParticipantsEditor
             Draw::query()->lockForUpdate()->findOrFail($this->draw->id);
 
             $participant = $this->draw->participants()->findOrFail($participant->id);
-            $participant->dearSantas()->lazy()->each->delete();
+            $participant->forgetMessages();
+            $participant->clearPendingEmail();
+            $participant->report = null;
             $participant->name = $name;
             $participant->email = $email;
             $participant->save();

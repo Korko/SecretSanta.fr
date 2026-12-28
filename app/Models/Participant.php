@@ -179,6 +179,15 @@ final class Participant extends Model
         }
     }
 
+    // When they leave for good, or someone else takes their place
+    public function forgetMessages(): void
+    {
+        $this->dearSantas()->lazy()->each(fn (DearSanta $dearSanta): ?bool => $dearSanta->delete());
+        // Their ideas stay useful to the santas who got them
+        $this->sentSuggestions()->update(['sender_id' => null]);
+        $this->receivedSuggestions()->lazy()->each(fn (GiftSuggestion $suggestion): ?bool => $suggestion->delete());
+    }
+
     public function createMetric(string $name, int $value = 1): Metric
     {
         return Metrics::create($name, $value)
@@ -197,10 +206,7 @@ final class Participant extends Model
     protected static function booted(): void
     {
         self::deleting(function (Participant $participant): void {
-            $participant->dearSantas()->lazy()->each(fn (DearSanta $dearSanta): ?bool => $dearSanta->delete());
-            // Their ideas stay useful to the santas who got them
-            $participant->sentSuggestions()->update(['sender_id' => null]);
-            $participant->receivedSuggestions()->lazy()->each(fn (GiftSuggestion $suggestion): ?bool => $suggestion->delete());
+            $participant->forgetMessages();
             $participant->exclusions()->detach(); // pivot rows only (delete() would remove the excluded participants)
         });
     }
