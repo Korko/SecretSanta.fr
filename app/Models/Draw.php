@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\Request;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\URL;
@@ -48,6 +49,7 @@ use STS\Metrics\Metric;
  * @property-read ParticipantsCollection $withdrawnParticipants
  * @property list<string>|null $refused_emails
  * @property int|null $max_participants
+ * @property int $link_version raised to replace the links of the panel (see OrganizerEditor::correct)
  */
 #[Fillable(['mail_title', 'mail_body', 'expires_at', 'next_solvable', 'organizer_name', 'organizer_email', 'organizer_participant_id', 'location', 'budget'])]
 final class Draw extends Model
@@ -55,7 +57,9 @@ final class Draw extends Model
     /** @use HasFactory<DrawFactory> */
     use HasFactory;
 
-    use HashId;
+    use HashId {
+        resolveRouteBinding as private baseResolver;
+    }
     use HasTrackedMail;
     use Notifiable;
     use Prunable;
@@ -65,6 +69,9 @@ final class Draw extends Model
 
     // Currency of the budget per gift (ISO 4217), as asked by the form ("en €")
     public const string BUDGET_CURRENCY = 'EUR';
+
+    /** @var array<string, mixed> */
+    protected $attributes = ['link_version' => 0];
 
     /** @param array{touch?: bool|null} $options */
     public function save(array $options = []): bool
@@ -104,13 +111,39 @@ final class Draw extends Model
         return $this->hasMany(Participant::class)->whereNotNull('withdrawn_at');
     }
 
-    // Private channel (see BroadcastAuthController), named after a secret so it isn't guessable from the hash either
+    // In the address of the panel and of each of its actions, so that none is forgotten. The version only shows once
+    // raised: the links sent before it was added have none
+    public function getRouteKey(): string
+    {
+        return $this->hash.($this->link_version === 0 ? '' : '-'.$this->link_version);
+    }
+
+    /**
+     * Whatever the version of the link: RefuseReplacedLink has a better answer than "not found", and the commands take any
+     *
+     * @param  mixed  $value
+     * @param  ?string  $field
+     */
+    public function resolveRouteBinding($value, $field = null): self
+    {
+        /** @var self $draw */
+        $draw = $this->baseResolver(is_string($value) ? explode('-', $value)[0] : $value, $field);
+
+        return $draw;
+    }
+
+    public function isCurrentLink(Request $link): bool
+    {
+        return $link->route()?->originalParameter('draw') === $this->getRouteKey();
+    }
+
     // The organizer panel, signed, with the draw secret in the hash: the link of the organizer's emails
     public function panelUrl(): string
     {
-        return URL::signedRoute('organizerPanel', ['draw' => $this->hash]).'#'.base64_encode(DrawCrypt::getSecret());
+        return URL::signedRoute('organizerPanel', ['draw' => $this]).'#'.base64_encode(DrawCrypt::getSecret());
     }
 
+    // Private channel (see BroadcastAuthController), named after a secret so it isn't guessable from the hash either
     public function broadcastChannel(): string
     {
         return 'draw.'.hash_hmac('sha256', 'draw.'.$this->id, config()->string('app.key'));

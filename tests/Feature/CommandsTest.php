@@ -321,7 +321,7 @@ it('sends an organizer taking part their target, which holds the recap', functio
     'at their own address when the one of the organizer is kept' => [null, 'mine@example.com'],
 ]);
 
-it('leaves an organizer taking part their panel when fixing their address', function (): void {
+it('gives an organizer taking part another link to their panel when fixing their address', function (): void {
     Notification::fake();
     $draw = drawInCircle(3);
     $organizer = $draw->participants->first();
@@ -329,12 +329,25 @@ it('leaves an organizer taking part their panel when fixing their address', func
     $draw->organizer_participates = null;
     $draw->organizer_email = $organizer->email;
     $draw->save();
+
+    $replaced = $draw->panelUrl();
     Notification::fake(); // only what the command sends
 
-    $this->artisan('secretsanta:fix-participant', ['url' => participantLink($draw), 'id' => $organizer->id, 'email' => 'fixed@example.com', '--force' => true])->assertSuccessful();
+    $this->artisan('secretsanta:fix-participant', ['url' => $replaced, 'id' => $organizer->id, 'email' => 'fixed@example.com', '--force' => true])->assertSuccessful();
 
     expect($draw->fresh()->organizer_email)->toBe('fixed@example.com')
-        ->and($draw->fresh()->organizer?->is($organizer))->toBeTrue();
+        ->and($draw->fresh()->organizer?->is($organizer))->toBeTrue()
+        ->and($organizer->fresh()->email)->toBe('fixed@example.com');
+    $this->get($replaced)->assertGone();
+    $this->get($draw->fresh()->panelUrl())->assertSuccessful();
+
+    // The administrator still finds the draw of whoever writes to them with the old link
+    expect(commandTables('secretsanta:list-draw', ['url' => $replaced]))->not->toBeEmpty();
+
+    // Sent again to the same address: the same link
+    $link = $draw->fresh()->panelUrl();
+    $this->artisan('secretsanta:fix-participant', ['url' => $link, 'id' => $organizer->id, 'email' => 'fixed@example.com', '--force' => true])->assertSuccessful();
+    expect($draw->fresh()->panelUrl())->toBe($link);
 });
 
 it('replaces a participant without touching the pairs, nor giving the newcomer anything of theirs', function (): void {
@@ -405,12 +418,12 @@ it('sends a whole draw again', function (): void {
     }
 });
 
-it('sends again the emails a blacklist bounced to the people on that domain, whatever the draw secret is', function (string $secret): void {
+it('sends again the emails a blacklist bounced to the people on that domain, whatever the draw secret is', function (string $secret, int $version): void {
     DrawCrypt::setSecret($secret);
     // The first one organizes the draw: the link in their email is the one of their panel
     $participants = Draw::factory()
         ->has(Participant::factory()->count(6)->sequence(['email' => 'orga@Example.com'], ['email' => 'one@example.com'], ['email' => 'two@notexample.com'], ['email' => 'three@example.org'], ['email' => 'gone@example.com'], ['email' => 'corrected@example.com', 'link_version' => 1]))
-        ->create(['organizer_email' => 'orga@Example.com'])->participants;
+        ->create(['organizer_email' => 'orga@Example.com', 'link_version' => $version])->participants;
     [$organizer, $participant, , , $gone, $corrected] = $participants;
     $bounces = $participants->map(bounceOf(...))->all();
     $gone->delete();
@@ -422,7 +435,10 @@ it('sends again the emails a blacklist bounced to the people on that domain, wha
 
     Notification::assertCount(3);
     Notification::assertSentTo([$organizer, $participant, $corrected], TargetDrawn::class);
-})->with(['with a slash in its link' => str_repeat("\xFF", 16), 'with a plus in its link' => str_repeat("\xFB\xEF\xBE", 5)."\xFB"]);
+})->with([
+    'with a slash in its link' => [str_repeat("\xFF", 16), 0],
+    'with a plus in its link, the one of the panel having been replaced' => [str_repeat("\xFB\xEF\xBE", 5)."\xFB", 1],
+]);
 
 it('asks before resending the bounced emails of blacklisted domains', function (): void {
     $this->mock(EmailClient::class)->shouldNotReceive('getMails');

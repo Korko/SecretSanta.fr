@@ -35,22 +35,23 @@ Route::middleware('throttle:tracking')->group(function (): void {
 Route::get('/faq', [RandomFormController::class, 'faq'])->name('faq');
 Route::view('/legal', 'legal')->name('legal');
 
-Route::pattern('draw', '[0-9a-zA-Z]{'.config()->integer('hashids.connections.draw.length').',}');
+// Followed by the version of its links, once replaced (see Draw::getRouteKey)
+Route::pattern('draw', '[0-9a-zA-Z]{'.config()->integer('hashids.connections.draw.length').',}(?:-[0-9]+)?');
 Route::pattern('participant', '[0-9a-zA-Z]{'.config()->integer('hashids.connections.santa.length').',}');
 Route::pattern('dearSanta', '[0-9a-zA-Z]{'.config()->integer('hashids.connections.dearSanta.length').',}');
 
-Route::middleware('signed')->group(function (): void {
+Route::middleware(['signed', RefuseReplacedLink::class])->group(function (): void {
     Route::get('/dearSanta/{participant}', [DearSantaController::class, 'view'])
-        ->name('dearSanta')->middleware(RefuseReplacedLink::class)
+        ->name('dearSanta')
         ->missing(fn () => response()->view('missingDraw', [], 404));
 
     // Private channels: the signed URL stands in for an account
     Route::post('/dearSanta/{participant}/broadcasting/auth', [BroadcastAuthController::class, 'participant'])
-        ->name('dearSanta.broadcastAuth')->middleware(RefuseReplacedLink::class);
+        ->name('dearSanta.broadcastAuth');
     Route::post('/draw/{draw}/broadcasting/auth', [BroadcastAuthController::class, 'draw'])
         ->name('organizerPanel.broadcastAuth');
 
-    Route::middleware([RefuseReplacedLink::class, 'decrypt.secret:participant,name'])->group(function (): void {
+    Route::middleware('decrypt.secret:participant,name')->group(function (): void {
         Route::get('/participant/{participant}', [DearSantaController::class, 'fetch'])
             ->name('dearSanta.fetch');
         Route::post('/dearSanta/{participant}', [DearSantaController::class, 'handle'])
