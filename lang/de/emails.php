@@ -39,7 +39,6 @@ return [
     'organizer_email_changed.ignore' => 'Wenn Sie das waren oder diese Veranstaltung nicht Ihre ist, können Sie diese Nachricht ignorieren.',
     'organizer_email_changed.otherwise' => 'Andernfalls öffnen Sie vorher Ihre Übersicht mit dem bereits erhaltenen Link: Die Adresse ändert sich dann nicht. Der Link funktioniert auch danach noch.',
     'organizer_link_replaced.body' => 'Die Adresse der Organisation dieser Veranstaltung wurde soeben korrigiert, und zwar über den Browser, der die Ziehung gestartet hat. Der an diese Adresse gesendete Link zur Übersicht funktioniert nicht mehr.',
-    'organizer_link_replaced.ignore' => 'Wenn Sie das waren oder diese Veranstaltung nicht Ihre ist, können Sie diese Nachricht ignorieren.',
     'organizer_link_replaced.otherwise' => 'Andernfalls schreiben Sie uns an :email.',
     'participant_email_code.heading' => 'Bestätigung Ihrer neuen Adresse',
     'participant_email_code.body' => 'Um die E-Mails Ihrer :app-Veranstaltung künftig an diese Adresse zu erhalten, geben Sie diesen Code auf Ihrer Teilnehmerseite ein:',

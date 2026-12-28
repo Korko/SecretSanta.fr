@@ -39,7 +39,6 @@ return [
     'organizer_email_changed.ignore' => 'Si c\'est bien vous, ou si cet événement n\'est pas le vôtre, ignorez ce message.',
     'organizer_email_changed.otherwise' => 'Sinon, ouvrez votre tableau de bord d\'ici là, avec le lien déjà reçu : l\'adresse ne changera pas. Ensuite, ce lien fonctionnera toujours.',
     'organizer_link_replaced.body' => 'L\'adresse organisateur de cet événement vient d\'être corrigée, depuis le navigateur qui a lancé le tirage. Le lien du tableau de bord reçu à cette adresse ne fonctionne plus.',
-    'organizer_link_replaced.ignore' => 'Si c\'est bien vous, ou si cet événement n\'est pas le vôtre, ignorez ce message.',
     'organizer_link_replaced.otherwise' => 'Sinon, écrivez-nous à :email.',
     'participant_email_code.heading' => 'Confirmez votre nouvelle adresse',
     'participant_email_code.body' => 'Pour recevoir désormais les e-mails de votre événement à cette adresse, saisissez ce code sur votre page de participant(e) :',

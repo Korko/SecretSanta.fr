@@ -39,7 +39,6 @@ return [
     'organizer_email_changed.ignore' => 'If it was you, or if this event is not yours, you can ignore this message.',
     'organizer_email_changed.otherwise' => 'Otherwise, open your dashboard before then, with the link you already received: the address will not change. That link will still work afterwards.',
     'organizer_link_replaced.body' => 'The organizer address of this event has just been corrected, from the browser that started the draw. The dashboard link received at this address no longer works.',
-    'organizer_link_replaced.ignore' => 'If it was you, or if this event is not yours, you can ignore this message.',
     'organizer_link_replaced.otherwise' => 'Otherwise, write to us at :email.',
     'participant_email_code.heading' => 'Confirming your new address',
     'participant_email_code.body' => 'To receive the emails of your :app event at this address from now on, type this code on your participant page:',
