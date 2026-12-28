@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\TrackingState;
+use App\Http\Requests\FixFromSameBrowserRequest;
 use App\Http\Requests\FixOrganizerRequest;
+use App\Models\Draw;
+use App\Models\DrawTracking;
 use App\Notifications\OrganizerEmailChanged;
-use App\Notifications\OrganizerRecap;
-use App\Notifications\TargetDrawn;
+use App\Notifications\OrganizerLinkReplaced;
+use App\Services\OrganizerEditor;
 use App\Services\URLParser;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +26,14 @@ use Illuminate\Validation\ValidationException;
 final class FixOrganizerController extends Controller
 {
     public const int LOCK_MINUTES = 10;
+
+    // From the browser that made the draw, how long whoever opened the panel is taken for someone else
+    public const int SAME_BROWSER_MINUTES = 60;
+
+    public static function noDraw(): ValidationException
+    {
+        return ValidationException::withMessages(['email' => trans('error.fixOrganizer.drawNotFoundOrExpired')]);
+    }
 
     public function view(): Response
     {
@@ -65,49 +77,100 @@ final class FixOrganizerController extends Controller
 
         throw_if(levenshtein($email, $organizerEmail) > 3, ValidationException::withMessages(['email' => trans('error.fixOrganizer.distanceEmailTooBig')]));
 
-        // The organizer's own email: their target email when taking part, else the recap
-        $organizerMail = $draw->organizer->mail ?? $draw->recapMail();
-        throw_if(($organizerMail->updated_at?->diffInSeconds(Date::now()) ?? PHP_INT_MAX) <= config('mail.resend_delay'), ValidationException::withMessages([
-            'email' => trans('error.fixOrganizer.resendDelayTooShort'),
-        ]));
-
         // All or nothing: the emails only go once everything is saved (queued after the commit)
-        DB::transaction(function () use ($draw, $organizerEmail, $email, $sameEmail): void {
-            $organizer = $draw->organizer;
+        return DB::transaction(function () use ($draw, $organizerEmail, $email, $sameEmail): JsonResponse {
+            $this->waitBeforeResending($draw);
 
             if ($sameEmail) {
-                // Sending again resets the delivery statuses: keep the proof of reception, it locks /fix
-                if ($draw->organizer_received_at === null && $draw->organizerReceived()) {
-                    $draw->organizer_received_at = Date::now();
-                    $draw->save();
-                }
-            } else {
-                Notification::route('mail', [$organizerEmail => $draw->organizer_name])
-                    ->notify(new OrganizerEmailChanged($draw, $email));
-
-                $draw->organizer_email = $email;
-                $draw->save();
-
-                if ($organizer !== null) {
-                    $organizer->email = $email;
-                    $organizer->save();
-                }
+                return $this->sendAgain($draw);
             }
 
-            // Like at the draw: taking part, the organizer gets the recap within their target email only
+            Notification::route('mail', [$organizerEmail => $draw->organizer_name])
+                ->notify(new OrganizerEmailChanged($draw, $email));
+
+            $organizer = $draw->organizer;
+
+            $draw->organizer_email = $email;
+            $draw->save();
+
             if ($organizer !== null) {
-                // With what their target wrote or was given: a new address never got it
-                $organizer->mail->markAsCreated();
-                $organizer->notify(new TargetDrawn);
-            } else {
-                $draw->recapMail()->markAsCreated();
-                $draw->notify(new OrganizerRecap($draw));
+                $organizer->email = $email;
+                $organizer->save();
             }
-        });
 
+            new OrganizerEditor($draw)->send();
+
+            return $this->sent($draw, trans('common.notify.fixed_organizer'));
+        });
+    }
+
+    // From the browser that made the draw: nobody else was given the token of its tracking. Without the link of a
+    // participant then, at once and to any address. The panel sent to the previous one stops opening
+    public function fromSameBrowser(FixFromSameBrowserRequest $request, DrawTracking $tracking): JsonResponse
+    {
+        abort_unless($tracking->checkToken($request->header('X-TRACKING-TOKEN')), 403);
+
+        throw_if($tracking->state === TrackingState::Pending, ValidationException::withMessages(['email' => trans('form.k.solving')]));
+
+        $email = $request->string('email')->toString();
+
+        return DB::transaction(function () use ($tracking, $email): JsonResponse {
+            // One correction at a time
+            $draw = $tracking->draw()->lockForUpdate()->first();
+            // It failed, or is over. A draw that was deleted is gone with its tracking (see the route)
+            throw_if(! $draw instanceof Draw || $draw->expired, self::noDraw());
+
+            if ($email === $draw->organizer_email) {
+                $this->waitBeforeResending($draw);
+
+                return $this->sendAgain($draw);
+            }
+
+            // Whoever got the email at a wrong address may have opened the panel. Later on, it is more likely the
+            // organizer, who has it to change their address
+            $recent = $draw->created_at?->isAfter(Date::now()->subMinutes(self::SAME_BROWSER_MINUTES)) ?? false;
+            throw_if(! $recent && $draw->organizerReceived(), ValidationException::withMessages(['email' => trans('error.fixOrganizer.alreadyReceived')]));
+
+            throw_if($draw->refusesEmail($email), ValidationException::withMessages(['email' => trans('organizer.report.refused_email')]));
+
+            Notification::route('mail', [$draw->organizer_email => $draw->organizer_name])
+                ->notify(new OrganizerLinkReplaced($draw->id, $draw->organizer_name));
+
+            $editor = new OrganizerEditor($draw);
+            $editor->correct($email);
+            $editor->send();
+
+            return $this->sent($draw, trans('common.notify.fixed_organizer'));
+        });
+    }
+
+    private function waitBeforeResending(Draw $draw): void
+    {
+        // The organizer's own email: their target email when taking part, else the recap
+        $mail = $draw->organizer->mail ?? $draw->recapMail();
+        throw_if(($mail->updated_at?->diffInSeconds(Date::now()) ?? PHP_INT_MAX) <= config('mail.resend_delay'), ValidationException::withMessages([
+            'email' => trans('error.fixOrganizer.resendDelayTooShort'),
+        ]));
+    }
+
+    private function sendAgain(Draw $draw): JsonResponse
+    {
+        // Sending again resets the delivery statuses: keep the proof of reception, it locks /fix
+        if ($draw->organizer_received_at === null && $draw->organizerReceived()) {
+            $draw->organizer_received_at = Date::now();
+            $draw->save();
+        }
+
+        new OrganizerEditor($draw)->send();
+
+        return $this->sent($draw, trans('common.notify.resent_organizer'));
+    }
+
+    private function sent(Draw $draw, string $title): JsonResponse
+    {
         return response()->json([
-            'title' => trans($sameEmail ? 'common.notify.resent_organizer' : 'common.notify.fixed_organizer'),
-            'message' => trans('message.fixedOrganizer', ['email' => $email]),
+            'title' => $title,
+            'message' => trans('message.fixedOrganizer', ['email' => $draw->organizer_email]),
         ]);
     }
 }

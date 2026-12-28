@@ -117,5 +117,8 @@ Route::middleware(['signed', RefuseReplacedLink::class])->group(function (): voi
 
 Route::get('/fix', [FixOrganizerController::class, 'view'])->name('fixOrganizer');
 Route::post('/fix', [FixOrganizerController::class, 'handle'])->name('fixOrganizer.handle')->middleware('throttle:email');
+Route::post('/tracking/{tracking:uuid}/organizer', [FixOrganizerController::class, 'fromSameBrowser'])
+    ->name('fixOrganizer.fromSameBrowser')->middleware(['throttle:email', 'decrypt.secret:tracking,draw.organizer_email'])
+    ->missing(fn (): never => throw FixOrganizerController::noDraw());
 
 // Route::get( '/{status}', fn( int | null $status = null ) => Illuminate\Support\Facades\App::abort( $status ) )->where('status', '[0-9]{3}');

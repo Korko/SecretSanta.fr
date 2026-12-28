@@ -106,5 +106,6 @@ return [
         'seal' => 'Geheim gehalten von SecretSanta.fr: Ihre Daten sind verschlüsselt und werden nie weitergegeben.',
         'solving' => 'Auslosung läuft… Die E-Mails werden verschickt, sobald sie abgeschlossen ist.',
         'success' => 'Los geht\'s! Alle Teilnehmer erhalten ihre E-Mail in den folgenden Minuten.',
+        'organizerEmail' => 'Ihre E-Mail geht an {email}.',
     ],
 ];

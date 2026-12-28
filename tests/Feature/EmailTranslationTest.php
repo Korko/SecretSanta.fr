@@ -6,6 +6,7 @@ use App\Enums\ReportReason;
 use App\Notifications\DearSanta;
 use App\Notifications\GiftSuggestion;
 use App\Notifications\OrganizerEmailChanged;
+use App\Notifications\OrganizerLinkReplaced;
 use App\Notifications\OrganizerRecap;
 use App\Notifications\ParticipantEmailCode;
 use App\Notifications\ParticipantReported;
@@ -51,6 +52,7 @@ function everyMail(string $typed): array
         new ParticipantEmailCode($typed, '012345')->toMail(new AnonymousNotifiable),
         new OrganizerRecap($draw)->toMail($draw),
         new OrganizerEmailChanged($draw, 'new@example.com')->toMail(new AnonymousNotifiable),
+        new OrganizerLinkReplaced($draw->id, $typed)->toMail(new AnonymousNotifiable),
         new ParticipantWithdrew($typed)->toMail($draw),
         ...array_map(fn (ReportReason $reason): MailMessage => new ParticipantReported($typed, 'zoe@example.com', $reason)->toMail($draw), ReportReason::cases()),
     ];

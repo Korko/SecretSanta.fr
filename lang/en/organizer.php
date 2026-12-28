@@ -6,6 +6,8 @@ return [
     'url' => 'Link received by a participant by email',
     'fix' => 'Fix',
     'fix_title' => 'Fix the organizer\'s address',
+    'fix_same_browser' => 'You started a draw from this browser on {date}.',
+    'fix_other_draw' => 'Fix the address of another draw',
     'eventDetails' => [
         'locationPlaceholder' => 'E.g. at Grandma\'s',
         'saved' => 'Event day details saved',

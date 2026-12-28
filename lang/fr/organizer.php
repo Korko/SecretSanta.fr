@@ -6,6 +6,8 @@ return [
     'url' => 'Lien reçu par un participant par email',
     'fix' => 'Corriger',
     'fix_title' => 'Corriger l\'adresse de l\'organisateur',
+    'fix_same_browser' => 'Vous avez lancé un tirage depuis ce navigateur le {date}.',
+    'fix_other_draw' => 'Corriger l\'adresse d\'un autre tirage',
     'eventDetails' => [
         'locationPlaceholder' => 'Par exemple : chez Mamie',
         'saved' => 'Infos du jour J enregistrées',

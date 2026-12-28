@@ -190,13 +190,16 @@ export default {
                 "newDraw": "Organize another draw",
                 "seal": "Kept secret by SecretSanta.fr: your data is encrypted and never shared.",
                 "solving": "Drawing in progress… Emails go out as soon as it is done.",
-                "success": "Here we go! Every participant gets their email within the next few minutes."
+                "success": "Here we go! Every participant gets their email within the next few minutes.",
+                "organizerEmail": "Your email goes to {email}."
             }
         },
         "organizer": {
             "url": "Link received by a participant by email",
             "fix": "Fix",
             "fix_title": "Fix the organizer's address",
+            "fix_same_browser": "You started a draw from this browser on {date}.",
+            "fix_other_draw": "Fix the address of another draw",
             "eventDetails": {
                 "locationPlaceholder": "E.g. at Grandma's",
                 "saved": "Event day details saved"

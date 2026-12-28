@@ -2,8 +2,9 @@
     import useVuelidate from '@vuelidate/core';
 
 
-    import { required, email } from '@vuelidate/validators'
+    import { required, requiredIf, email } from '@vuelidate/validators'
 
+    import { madeDraw } from '../partials/madeDraw.js';
     import { success } from '../partials/notify.js';
     import DefaultForm from './form.vue';
 
@@ -18,21 +19,33 @@
         },
         data() {
             return {
+                // Made from this browser: corrected without the link of a participant
+                draw: madeDraw(),
                 url: '',
                 email: ''
             };
         },
-        validations: {
-            url: {
-                required,
-                format(value) {
+        validations() {
+            return {
+                url: {
+                    required: requiredIf(() => !this.draw),
                     // return /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?(\?[;&a-z\d%_.~+=-]*)?#?([\w .-=]*)*\/?$/.test(value);
-                    return /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,})\/dearSanta\/[0-9a-zA-Z]{5}\?(v=\d+&)?signature=[a-f\d]+#[A-Za-z0-9.-=+]+$/.test(value);
+                    format: value => !!this.draw || /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,})\/dearSanta\/[0-9a-zA-Z]{5}\?(v=\d+&)?signature=[a-f\d]+#[A-Za-z0-9.-=+]+$/.test(value)
+                },
+                email: {
+                    required,
+                    format: email
                 }
+            };
+        },
+        computed: {
+            request() {
+                return this.draw
+                    ? { action: `/tracking/${this.draw.id}/organizer`, headers: { 'X-TRACKING-TOKEN': this.draw.token, 'X-DRAW-SECRET': this.draw.secret } }
+                    : { action: this.action };
             },
-            email: {
-                required,
-                format: email
+            drawnAt() {
+                return new Date(this.draw.at).toLocaleString(this.$i18n.locale, { dateStyle: 'long', timeStyle: 'short' });
             }
         },
         methods: {
@@ -48,9 +61,10 @@
 </script>
 
 <template>
-    <ajax-form :action="action" :validator="v$" @success="success" @reset="reset" :autoReset="true" class="pg-form">
+    <ajax-form v-bind="request" :validator="v$" @success="success" @reset="reset" :autoReset="true" class="pg-form">
         <template #default="{ fieldError }">
-            <div class="champ">
+            <p v-if="draw" class="pg-p">{{ $t('organizer.fix_same_browser', { date: drawnAt }) }} {{ $t('pages.fix.body') }} {{ $t('pages.fix.link') }}</p>
+            <div v-else class="champ">
                 <label for="url" class="champ__label">{{ $t('organizer.url') }}</label>
                 <input id="url" name="url" type="url" class="field" :class="{'is-invalid': v$.url.$error || fieldError('url')}" :aria-invalid="v$.url.$error || !!fieldError('url')" v-model.trim="v$.url.$model" placeholder="https://secretsanta.fr/dearSanta/..." />
                 <div class="invalid-tooltip" v-if="v$.url.$error || fieldError('url')">
@@ -74,6 +88,7 @@
                 <button v-if="sent" type="button" class="tag-action tag-action--petit" @click="onReset">{{ $t('common.form.reset') }}</button>
                 <button v-else type="submit" class="tag-action tag-action--petit" :disabled="sending">{{ sending ? $t('common.form.sending') : $t('organizer.fix') }}</button>
             </span>
+            <button v-if="draw" type="button" class="pg-link other-draw" @click="draw = null">{{ $t('organizer.fix_other_draw') }}</button>
         </template>
     </ajax-form>
 </template>

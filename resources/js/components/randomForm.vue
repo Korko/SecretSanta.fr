@@ -18,6 +18,7 @@
     import { dateFromNow } from '../partials/helpers.js';
     import fetch from '../partials/fetch.js';
     import { follow } from '../partials/echo.js';
+    import { forgetDraw, rememberDraw } from '../partials/madeDraw.js';
 
     const DRAFT_KEY = 'randomFormDraft';
     const DRAFT_TTL = 3600 * 1000;
@@ -149,6 +150,12 @@
             sync();
         },
 
+        computed: {
+            organizerEmail() {
+                return this.participantOrganizer ? this.participants[0]?.email : this.organizer.email;
+            }
+        },
+
         methods: {
             addExclusion(participant, other) {
                 participant.exclusions.push(other);
@@ -238,6 +245,8 @@
             // fetched once subscribed (and polled without websockets) not to miss its end
             onSent(response) {
                 const tracking = response.tracking;
+                // Before the draw is done: this page may be closed by then
+                rememberDraw({ id: tracking.id, token: tracking.token, secret: tracking.secret, at: Date.now(), until: this.expiration });
                 this.drawState = tracking.state;
                 this.scrollToSuccess();
                 if (tracking.state !== 'pending') {
@@ -263,6 +272,7 @@
 
                 // Nothing was kept: the form is still filled in, to fix and send again
                 if (data.state === 'failed') {
+                    forgetDraw();
                     this.$refs.form.sent = false;
                     const reason = ['no_solution', 'limit'].includes(data.reason) ? data.reason : 'error';
                     errorPopup({ title: this.$t('form.k.failed.title'), body: this.$t('form.k.failed.' + reason), ok: this.$t('common.notify.close') });
@@ -624,6 +634,9 @@
             <template #buttons="{ sending, sent, onReset }">
                 <div class="k-envoi">
                     <p v-show="sent" id="success-wrapper" class="k-succes" role="status" tabindex="-1">{{ drawState === 'pending' ? $t('form.k.solving') : $t('form.k.success') }}</p>
+                    <p v-if="sent && drawState !== 'pending'" class="k-aide organizer-address">
+                        <i18n-t keypath="form.k.organizerEmail" tag="span"><template #email><strong>{{ organizerEmail }}</strong></template></i18n-t> <a class="pg-link" href="/fix">{{ $t('pages.fix.button') }}</a>
+                    </p>
                     <span v-if="sent && drawState !== 'pending'" class="tag-wrap tag-wrap--kraft"><button type="button" class="tag-kraft" @click="onReset">{{ $t('form.k.newDraw') }}</button></span>
                     <span v-if="!sent" class="tag-wrap tag-wrap--kraft"><button type="button" class="tag-kraft" :disabled="sending" @click="restart">{{ $t('form.k.restart') }}</button></span>
                     <span v-if="!sent" class="tag-wrap" style="--hole: var(--color-papier)"><button type="submit" class="tag-action tag-action--grand" :disabled="sending" :aria-busy="sending">{{ sending ? $t('form.k.sending') : $t('form.k.submit') }}</button></span>

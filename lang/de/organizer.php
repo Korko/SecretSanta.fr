@@ -6,6 +6,8 @@ return [
     'url' => 'Link, den ein(e) Teilnehmer(in) per E-Mail erhalten hat',
     'fix' => 'Korrigieren',
     'fix_title' => 'Adresse der Organisation korrigieren',
+    'fix_same_browser' => 'Sie haben über diesen Browser am {date} eine Ziehung gestartet.',
+    'fix_other_draw' => 'Adresse einer anderen Ziehung korrigieren',
     'eventDetails' => [
         'locationPlaceholder' => 'Z. B. bei Oma',
         'saved' => 'Angaben zum großen Tag gespeichert',

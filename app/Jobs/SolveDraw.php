@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Enums\TrackingState;
 use App\Events\DrawTrackingUpdated;
 use App\Exceptions\SolverException;
+use App\Facades\DrawCrypt;
 use App\Models\Draw;
 use App\Models\DrawTracking;
 use App\Models\ParticipantLimit;
@@ -33,14 +34,20 @@ final class SolveDraw implements ShouldBeEncrypted, ShouldQueue
 
     public int $timeout;
 
+    // The one the browser was given (RandomFormController): encrypted here with the form
+    private readonly string $secret;
+
     /** @param Form $form */
     public function __construct(public int $trackingId, public array $form, public ?int $limitId = null)
     {
         $this->timeout = config()->integer('app.solve_timeout');
+        $this->secret = base64_encode(DrawCrypt::getSecret());
     }
 
     public function handle(): void
     {
+        DrawCrypt::setSecret(base64_decode($this->secret));
+
         try {
             $draw = DB::transaction(function (): ?Draw {
                 // Locked: a job run again (timeout, retry) must not make a second draw

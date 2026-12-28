@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Draw;
+use App\Notifications\OrganizerRecap;
+use App\Notifications\TargetDrawn;
 
 // The organizer's own address, when their panel can't fix it: its link went to a wrong one
 final readonly class OrganizerEditor
@@ -30,5 +32,19 @@ final readonly class OrganizerEditor
         }
 
         ($organizer->mail ?? $this->draw->recapMail())->markAsCreated();
+    }
+
+    // Like at the draw: taking part, the organizer gets the recap within their target email only
+    public function send(): void
+    {
+        $organizer = $this->draw->organizer;
+        if ($organizer !== null) {
+            // With what their target wrote or was given: a new address never got it
+            $organizer->mail->markAsCreated();
+            $organizer->notify(new TargetDrawn);
+        } else {
+            $this->draw->recapMail()->markAsCreated();
+            $this->draw->notify(new OrganizerRecap($this->draw));
+        }
     }
 }

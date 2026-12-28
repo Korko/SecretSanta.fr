@@ -10,6 +10,10 @@
                 type: String,
                 default: ''
             },
+            headers: {
+                type: Object,
+                default: null
+            },
             button: {
                 type: Boolean,
                 default: true
@@ -70,7 +74,7 @@
 
                     this.sending = true;
 
-                    return fetch(url, 'POST', options.data)
+                    return fetch(url, 'POST', options.data, this.headers)
                         .then(response => {
                             this.fieldErrors = [];
                             this.sending = false;

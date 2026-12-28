@@ -456,7 +456,7 @@
     .pg-todo-a { @apply flex flex-wrap gap-2; }
     .pg-withdrawn { @apply flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] bg-creme px-3.5 py-3 text-[15px]; }
     .pg-actions { @apply flex flex-wrap items-center gap-x-5 gap-y-3; }
-    .pg-form { @apply flex flex-col gap-5; }
+    .pg-form, .pg-form > fieldset { @apply m-0 flex min-w-0 flex-col gap-5 border-0 p-0; }
     .pg-form__send { @apply mt-5 inline-block; }
     .pg-field { @apply flex flex-col gap-1.5; }
     .pg-field label { @apply text-sm font-bold; }
