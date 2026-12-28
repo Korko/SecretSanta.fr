@@ -48,7 +48,19 @@ test('the organizer brings back someone who withdrew, at the right address', fun
     Notification::assertSentTo($participant, TargetDrawn::class, fn (TargetDrawn $notification, array $channels, Participant $notifiable): bool => $notifiable->email === 'right@example.com');
     expect((string) Notification::sent($santa, TargetChanged::class)->sole()->toMail($santa)->render())->toContain('What size are you?');
 
-    // Their page works again
+    // Their page works again, with the link of that email only
+    ajaxGet($participant->signedRoute('dearSanta.fetch'))->assertSuccessful();
+    ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->assertGone();
+});
+
+test('someone brought back at the same address keeps their link', function (): void {
+    Notification::fake();
+    $draw = drawInCircle(4);
+    [$participant] = $draw->participants;
+    withdraw($participant);
+
+    restore($draw, $participant, $participant->email)->assertSuccessful();
+
     ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->assertSuccessful();
 });
 

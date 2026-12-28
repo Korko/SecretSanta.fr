@@ -223,7 +223,7 @@
             resend_target() {
                 this.targetDearSantaLastUpdate = new Date().getTime();
 
-                return fetch(this.resendTargetEmailsUrl, 'POST');
+                return fetch(this.resendTargetEmailsUrl, 'POST').catch(this.alertError);
             },
             readTargetHidden() {
                 try {

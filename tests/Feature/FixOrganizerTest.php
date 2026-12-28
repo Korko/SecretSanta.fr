@@ -247,3 +247,21 @@ test('a link is taken in http or in https', function (): void {
     expect($count)->toBe(1);
     ajaxPost(URL::route('fixOrganizer.handle'), ['url' => $link, 'email' => $draw->organizer_email.'x'])->assertSuccessful();
 });
+
+test('a link replaced since tells to use the latest one, which works', function (): void {
+    Notification::fake();
+    $draw = createOrganizedDraw('orga@exampel.com');
+    $participant = $draw->participants->last();
+    $replaced = $participant->pageUrl();
+    $participant->replaceLink();
+    $participant->save();
+
+    $this->travel(10)->minutes();
+    $fix = fn (string $url): TestResponse => ajaxPost(URL::route('fixOrganizer.handle'), ['url' => $url, 'email' => 'orga@example.com']);
+
+    $fix($replaced)->assertStatus(422)->assertJsonPath('errors.url.0', trans('404.replaced.body'));
+    expect($draw->fresh()->organizer_email)->toBe('orga@exampel.com');
+
+    $fix($participant->pageUrl())->assertSuccessful();
+    expect($draw->fresh()->organizer_email)->toBe('orga@example.com');
+});

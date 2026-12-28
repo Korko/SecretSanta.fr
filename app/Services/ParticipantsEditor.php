@@ -58,6 +58,7 @@ final class ParticipantsEditor
             $participant->report = null;
             $participant->name = $name;
             $participant->email = $email;
+            $participant->replaceLink();
             $participant->save();
 
             return $participant;
