@@ -9,7 +9,7 @@
 
 {!! __('emails.hello', ['name' => $organizerName]) !!}
 
-{!! __('emails.organizer_email_changed.body', ['app' => config('app.name'), 'email' => $newEmail]) !!}
+{!! __('emails.organizer_email_changed.body', ['app' => config('app.name'), 'email' => $newEmail, 'minutes' => $minutes]) !!}
 
 {!! __('emails.organizer_email_changed.ignore') !!}
 
