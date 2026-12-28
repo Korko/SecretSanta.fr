@@ -37,6 +37,7 @@ function everyMail(string $typed): array
     [$santa, $target, , $other] = $draw->participants;
     // The emails about a target hold what they wrote and were given
     writeToSanta($target, $typed);
+    test()->travelTo('2026-12-02 09:05');
     giveIdea($other, $target, $typed);
 
     $mails = [
@@ -89,9 +90,9 @@ it('writes every email in the language of the request, its text part too', funct
         expect(mailParts($mails[0])['text'])->toContain($line);
     }
 })->with([
-    'fr' => ['fr', 'Secrètement vôtre,', ["Le jour J : jeudi 24 décembre 2026\n", "Budget par cadeau : 15,50\u{A0}€\n", "1 décembre 2026 18:30\n"]],
-    'en' => ['en', 'Secretly yours,', ["Thursday December 24, 2026\n", "€15.50\n", "December 1, 2026 6:30 PM\n"]],
-    'de' => ['de', 'Geheimnisvoll Ihr', ["Donnerstag 24. Dezember 2026\n", "15,50\u{A0}€\n", "1. Dezember 2026 18:30\n"]],
+    'fr' => ['fr', 'Secrètement vôtre,', ["Le jour J : jeudi 24 décembre 2026\n", "Budget par cadeau : 15,50\u{A0}€\n", "1 décembre 2026 18:30\n", "2 décembre 2026 09:05\n"]],
+    'en' => ['en', 'Secretly yours,', ["Thursday December 24, 2026\n", "€15.50\n", "December 1, 2026 6:30 PM\n", "December 2, 2026 9:05 AM\n"]],
+    'de' => ['de', 'Geheimnisvoll Ihr', ["Donnerstag 24. Dezember 2026\n", "15,50\u{A0}€\n", "1. Dezember 2026 18:30\n", "2. Dezember 2026 09:05\n"]],
 ]);
 
 it('shows what people typed as they typed it', function (): void {
