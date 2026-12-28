@@ -2,185 +2,116 @@
 
 declare(strict_types=1);
 
-it('fails if nothing sent', function (): void {
-    ajaxPost('/', ['a' => 'b'])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors([
-            'organizer.name', 'organizer.email', 'participants', 'data-expiration', 'title', 'content-email',
-        ]);
+use App\Models\Draw;
+use Illuminate\Support\Facades\Notification;
+
+// The rules of the home form, one at a time: the rest of the form is valid (drawForm)
+
+// Three participants, the first one changed
+function firstParticipant(array $changes): array
+{
+    return ['participants' => [
+        [...['name' => 'Alice', 'email' => 'alice@example.com'], ...$changes],
+        ['name' => 'Bob', 'email' => 'bob@example.com'],
+        ['name' => 'Carol', 'email' => 'carol@example.com'],
+    ]];
+}
+
+it('says everything an empty form lacks', function (): void {
+    ajaxPost('/')->assertStatus(422)->assertJsonPath('errors', [
+        'organizer.name' => [trans('validation.custom.randomform.organizer.name.required')],
+        'organizer.email' => [trans('validation.custom.randomform.organizer.email.required')],
+        'participants' => [trans('validation.required', ['attribute' => 'participants'])],
+        'title' => [trans('validation.custom.randomform.title.required')],
+        'content-email' => [trans('validation.custom.randomform.content.required')],
+        'data-expiration' => [trans('validation.custom.randomform.expiration.required')],
+    ]);
 });
 
-it('needs at least three names', function (): void {
-    ajaxPost('/', ['participants' => [
-        ['name' => 'toto'],
-    ]])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors([
-            'organizer.name', 'organizer.email', 'participants', 'participants.0.email', 'title', 'content-email', 'data-expiration',
-        ]);
+it('refuses the form, only for what is wrong and says why', function (array $changes, array $errors): void {
+    Notification::fake();
+    $this->travelTo('2026-12-01 18:30');
 
-    ajaxPost('/', ['participants' => [
-        ['name' => 'toto'],
-        ['name' => 'tata'],
-    ]])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors([
-            'organizer.name', 'organizer.email',
-            'participants', 'participants.0.email', 'participants.1.email',
-            'title', 'content-email', 'data-expiration',
-        ]);
-});
+    $response = ajaxPost('/', drawForm(['data-expiration' => '2026-12-24', ...$changes]))->assertStatus(422);
 
-it('fails if names are duplicates', function (): void {
-    ajaxPost('/', ['participants' => [
-        ['name' => 'toto'],
-        ['name' => 'toto'],
-    ]])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors([
-            'organizer.name', 'organizer.email', 'participants',
-            'participants.0.name', 'participants.0.email',
-            'participants.1.name', 'participants.1.email',
-            'title', 'content-email', 'data-expiration',
-        ]);
-});
+    // The page shows the first reason of each field
+    expect(array_map(fn (array $reasons): string => $reasons[0], $response->json('errors')))
+        ->toBe(array_map(fn (string $error): string => trans('validation.custom.randomform.'.$error), $errors))
+        ->and(Draw::query()->count())->toBe(0);
+    Notification::assertNothingSent();
+})->with([
+    'two participants' => [
+        ['participants' => array_slice(firstParticipant([])['participants'], 0, 2)],
+        ['participants' => 'participants.length'],
+    ],
+    'a participant without a name' => [firstParticipant(['name' => ' ']), ['participants.0.name' => 'participant.name.required']],
+    'a participant without an address' => [firstParticipant(['email' => '']), ['participants.0.email' => 'participant.email.required']],
+    'a malformed address' => [firstParticipant(['email' => 'alice@gmail,com']), ['participants.0.email' => 'participant.email.format']],
+    // Both are pointed out
+    'two participants of the same name' => [
+        firstParticipant(['name' => 'Carol ']),
+        ['participants.0.name' => 'participant.name.distinct', 'participants.2.name' => 'participant.name.distinct'],
+    ],
+    'an organizer without a name' => [
+        ['participant-organizer' => '0', 'organizer' => ['name' => '', 'email' => 'orga@example.com']],
+        ['organizer.name' => 'organizer.name.required'],
+    ],
+    'an organizer without an address' => [
+        ['participant-organizer' => '0', 'organizer' => ['name' => 'Orga', 'email' => '']],
+        ['organizer.email' => 'organizer.email.required'],
+    ],
+    'a malformed address of the organizer' => [
+        ['participant-organizer' => '0', 'organizer' => ['name' => 'Orga', 'email' => 'orga']],
+        ['organizer.email' => 'organizer.email.format'],
+    ],
+    'no title' => [['title' => ' '], ['title' => 'title.required']],
+    'no message' => [['content-email' => ''], ['content-email' => 'content.required']],
+    'a message that does not name the target' => [['content-email' => 'Hello {SANTA}'], ['content-email' => 'content.contains_text']],
+    'no date' => [['data-expiration' => ''], ['data-expiration' => 'expiration.required']],
+    'a date written another way' => [['data-expiration' => '24/12/2026'], ['data-expiration' => 'expiration.format']],
+    'today' => [['data-expiration' => '2026-12-01'], ['data-expiration' => 'expiration.min']],
+    'in more than a year' => [['data-expiration' => '2027-12-02'], ['data-expiration' => 'expiration.max']],
+    'a place over 255 characters' => [['data-location' => str_repeat('é', 256)], ['data-location' => 'location.max']],
+    'a budget in words' => [['data-budget' => 'vingt'], ['data-budget' => 'budget.format']],
+    'a negative budget' => [['data-budget' => '-1'], ['data-budget' => 'budget.format']],
+    'a budget over 100 000 euros' => [['data-budget' => '100000.01'], ['data-budget' => 'budget.max']],
+]);
 
-it('requires emails', function (): void {
-    ajaxPost('/', ['participants' => [
-        ['name' => 'toto'],
-        ['name' => 'tata'],
-        ['name' => 'tutu'],
-    ]])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors([
-            'organizer.name', 'organizer.email',
-            'participants.0.email', 'participants.1.email', 'participants.2.email',
-            'title', 'content-email', 'data-expiration',
-        ]);
+it('accepts the form up to its limits', function (array $changes): void {
+    Notification::fake();
+    $this->travelTo('2026-12-01 18:30');
 
-    ajaxPost('/', ['participants' => [
-        ['name' => 'toto'],
-        ['name' => 'tata', 'email' => 'test@test.com'],
-        ['name' => 'tutu'],
-    ]])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors([
-            'organizer.name', 'organizer.email',
-            'participants.0.email', 'participants.2.email',
-            'title', 'content-email', 'data-expiration',
-        ]);
-});
+    ajaxPost('/', drawForm(['data-expiration' => '2026-12-24', ...$changes]))->assertSuccessful();
 
-it('needs valid email format', function (): void {
-    ajaxPost('/', ['participants' => [
-        ['name' => 'toto', 'email' => 'invalidformat'],
-        ['name' => 'tata', 'email' => 'test@test.com'],
-        ['name' => 'tutu', 'email' => 'tata@test.com'],
-    ]])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors([
-            'organizer.name', 'organizer.email',
-            'participants.0.email',
-            'title', 'content-email', 'data-expiration',
-        ]);
-});
+    expect(Draw::query()->count())->toBe(1);
+})->with([
+    'tomorrow' => [['data-expiration' => '2026-12-02']],
+    'in a year' => [['data-expiration' => '2027-12-01']],
+    'the longest texts' => [[
+        'title' => str_repeat('é', 255),
+        'content-email' => '{TARGET}'.str_repeat('é', 9992),
+        'data-location' => str_repeat('é', 255),
+        ...firstParticipant(['name' => str_repeat('é', 255)]),
+    ]],
+    'the highest budget' => [['data-budget' => '100000']],
+    'no budget to spend' => [['data-budget' => '0']],
+    // Hidden, but still there: left empty when the organizer takes part
+    'the organizer taking part, their own fields empty' => [['organizer' => ['name' => '', 'email' => '']]],
+    'participants sharing an address' => [firstParticipant(['email' => 'bob@example.com'])],
+]);
 
-it('needs email body', function (): void {
-    ajaxPost('/', ['participants' => [
-        ['name' => 'toto', 'email' => 'test@est.com'],
-        ['name' => 'tata', 'email' => 'test@test.com'],
-        ['name' => 'tutu', 'email' => 'test@test.com'],
-    ]])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors([
-            'organizer.name', 'organizer.email', 'title', 'content-email', 'data-expiration',
-        ]);
-});
+// Too long a text, or someone who is not listed: it has no words of its own for them, so only the field is checked
+it('refuses what the page does not check itself', function (array $changes, string $field): void {
+    $response = ajaxPost('/', drawForm($changes))->assertStatus(422);
 
-it('fails if exclusion does not exist', function (): void {
-    ajaxPost('/', ['participants' => [
-        ['name' => 'toto', 'exclusions' => ['87']],
-        ['name' => 'tata'],
-        ['name' => 'tutu'],
-    ]])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors([
-            'organizer.name', 'organizer.email',
-            'participants.0.exclusions.0', 'participants.0.email',
-            'participants.1.email',
-            'participants.2.email',
-        ]);
-});
-
-it('works with valid exclusion', function (): void {
-    ajaxPost('/', ['participants' => [
-        ['name' => 'toto', 'exclusions' => ['1']],
-        ['name' => 'tata'],
-        ['name' => 'tutu'],
-    ]])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors([
-            'organizer.name', 'organizer.email',
-            'participants.0.email',
-            'participants.1.email',
-            'participants.2.email',
-            'title', 'content-email', 'data-expiration',
-        ]);
-});
-
-it('needs a date in specific format', function (): void {
-    ajaxPost('/', ['participants' => [
-        ['name' => 'toto', 'email' => 'test@test.com'],
-        ['name' => 'tata', 'email' => 'test@test.com'],
-        ['name' => 'tutu', 'email' => 'test@test.com'],
-    ], 'participant-organizer' => '1', 'data-expiration' => date('Ymd', strtotime('+3 day'))])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors(['title', 'content-email', 'data-expiration']);
-});
-
-it('fails if the expiration is past', function (): void {
-    ajaxPost('/', ['participants' => [
-        ['name' => 'toto', 'email' => 'test@test.com'],
-        ['name' => 'tata', 'email' => 'test@test.com'],
-        ['name' => 'tutu', 'email' => 'test@test.com'],
-    ], 'participant-organizer' => '1', 'data-expiration' => '1970-08-22'])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors(['title', 'content-email', 'data-expiration']);
-});
-
-it('fails if the expiration is too soon', function (): void {
-    ajaxPost('/', ['participants' => [
-        ['name' => 'toto', 'email' => 'test@test.com'],
-        ['name' => 'tata', 'email' => 'test@test.com'],
-        ['name' => 'tutu', 'email' => 'test@test.com'],
-    ], 'participant-organizer' => '1', 'data-expiration' => date('Y-m-d')])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors(['title', 'content-email', 'data-expiration']);
-});
-
-it('works if the expiration is far enough', function (): void {
-    ajaxPost('/', ['participants' => [
-        ['name' => 'toto', 'email' => 'test@test.com'],
-        ['name' => 'tata', 'email' => 'test@test.com'],
-        ['name' => 'tutu', 'email' => 'test@test.com'],
-    ], 'data-expiration' => date('Y-m-d', strtotime('+3 day'))])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors(['organizer.name', 'organizer.email']);
-});
-
-it('bounds the names, the title and the email content', function (): void {
-    ajaxPost('/', [
-        'organizer' => ['name' => str_repeat('a', 256)],
-        'participants' => [['name' => str_repeat('b', 256)]],
-        'title' => str_repeat('c', 256),
-        'content-email' => str_repeat('d', 10001).'{TARGET}',
-    ])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors(['organizer.name', 'participants.0.name', 'title', 'content-email']);
-});
-
-it('explains that the email content must name the target', function (): void {
-    ajaxPost('/', ['content-email' => 'no target here'])
-        ->assertStatus(422)
-        ->assertJsonPath('errors.content-email.0', __('validation.custom.randomform.content.contains_text'));
-});
+    expect(array_keys($response->json('errors')))->toBe([$field])
+        ->and(Draw::query()->count())->toBe(0);
+})->with([
+    'a name over 255 characters' => [firstParticipant(['name' => str_repeat('é', 256)]), 'participants.0.name'],
+    "an organizer's name over 255 characters" => [['participant-organizer' => '0', 'organizer' => ['name' => str_repeat('é', 256), 'email' => 'orga@example.com']], 'organizer.name'],
+    'a title over 255 characters' => [['title' => str_repeat('é', 256)], 'title'],
+    'a message over 10 000 characters' => [['content-email' => '{TARGET}'.str_repeat('é', 9993)], 'content-email'],
+    'the exclusion of someone unknown' => [firstParticipant(['exclusions' => ['1', '3']]), 'participants.0.exclusions.1'],
+    'an exclusion by name' => [firstParticipant(['exclusions' => ['Bob']]), 'participants.0.exclusions.0'],
+    'something else than participants' => [['participants' => 'Alice, Bob, Carol'], 'participants'],
+]);
