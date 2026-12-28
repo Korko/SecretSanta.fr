@@ -225,7 +225,9 @@
             purge() {
                 return fetch(this.routes.deleteUrl, 'DELETE')
                     .then(data => success({ title: this.$t('common.notify.deleted'), body: data.message, ok: this.$t('common.notify.home') }))
-                    .then(() => window.location.pathname = '/');
+                    .then(() => window.location.pathname = '/')
+                    // Nothing was deleted: past an hour, this link has expired and the server says to load the page again
+                    .catch(error => failed(this, error instanceof Error ? null : error.message));
             },
             renameParticipant(k) {
                 const oldName = this.participants[k].name;

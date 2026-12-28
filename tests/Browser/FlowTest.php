@@ -255,6 +255,20 @@ test('the full flow: draw, dearSanta report, organizer panel with their particip
         ->assertNoJavaScriptErrors();
 });
 
+test('a panel left open for more than an hour says that nothing was deleted', function (): void {
+    Notification::fake();
+    $draw = createServiceDraw(generateParticipants(3));
+    $page = visit(URL::signedRoute('organizerPanel', ['draw' => $draw->hash]).'#'.base64_encode(DrawCrypt::getSecret()))
+        ->click('.purge-open')
+        ->type('.k-dlg-word', trans('pages.purge.word'));
+
+    // The link it deletes with has expired
+    $this->travel(61)->minutes();
+    $page->click('.k-dlg-ok')
+        ->assertSeeIn('.pq--error[role=dialog]', trans('error.signature'));
+    expect($draw->fresh())->not->toBeNull();
+});
+
 test('withdrawing takes typing your own name, and the organizer can bring them back', function (): void {
     Notification::fake();
     // No exclusions: nothing keeps them from leaving
