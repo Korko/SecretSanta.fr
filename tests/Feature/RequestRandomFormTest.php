@@ -252,6 +252,17 @@ it('limits the number of participants and says who to contact', function (): voi
     Notification::assertNothingSent();
 });
 
+it('refuses a form another site makes its visitors send', function (): void {
+    Notification::fake();
+
+    ajaxPost('/', drawForm(), ['Sec-Fetch-Site' => 'cross-site'])->assertForbidden();
+    expect(Draw::query()->count())->toBe(0);
+
+    ajaxPost('/', drawForm(), ['Sec-Fetch-Site' => 'same-origin'])->assertSuccessful();
+    // Following a link from another site is fine
+    $this->get('/', ['Sec-Fetch-Site' => 'cross-site'])->assertSuccessful();
+});
+
 // What the page tells its form: how many participants, the code to send with them, and whether the link is no good
 function formLimit(?string $code): array
 {

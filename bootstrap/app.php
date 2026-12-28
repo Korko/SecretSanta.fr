@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Exceptions\DrawEnded;
 use App\Http\Middleware\HandleDrawSecret;
 use App\Http\Middleware\Language;
+use App\Http\Middleware\RefuseCrossSite;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
@@ -51,7 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // before the middleware of the web routes. Locale from the domain (APP_DOMAIN_*), APP_LOCALE otherwise
         $middleware->append([Language::class, SecurityHeaders::class]);
         // Before the draw or the participant of a link is looked for: a link leading nowhere counts in the limit too
-        $middleware->web(prepend: [ThrottleRequests::using('global')]);
+        $middleware->web(prepend: [RefuseCrossSite::class, ThrottleRequests::using('global')]);
 
         $middleware->priority([
             // Before the bindings: the answer to a link without its signature must not tell whether its draw exists
