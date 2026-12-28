@@ -43,6 +43,7 @@ return [
         'understood' => 'Compris',
         'enter_code' => 'Saisir le code',
         'fixed_organizer' => 'Adresse corrigée',
+        'fix_requested' => 'Correction demandée',
         'resent_organizer' => 'E-mail renvoyé',
         'code_sent' => 'Code envoyé',
         'email_changed' => 'Adresse modifiée',

@@ -166,6 +166,23 @@ test('an organizer who mistyped their address corrects it from the browser that 
     $page->navigate('/fix')->assertPresent('#url')->assertNoJavaScriptErrors();
 });
 
+test('from another browser, the organizer corrects their address with the link of a participant, for later', function (): void {
+    Notification::fake();
+    $draw = createServiceDraw(generateParticipants(3));
+    // The form only takes the link of a site, not the one of the local server
+    URL::useOrigin('https://secretsanta.fr');
+    $link = participantLink($draw);
+    URL::useOrigin(null);
+
+    visit('/fix')->type('#url', $link)
+        ->type('#email', $corrected = $draw->organizer_email.'x')
+        ->click('button[type=submit]')
+        ->assertSeeIn('[role=dialog]', trans('common.notify.fix_requested'))
+        ->assertSeeIn('[role=dialog]', strtr(trans('message.fixOrganizerLater', ['email' => $corrected, 'minutes' => 30]), ['**' => '']))
+        ->assertNoJavaScriptErrors();
+    expect($draw->fresh()->pending_organizer_email)->toBe($corrected);
+});
+
 test('the browser only keeps a draw that was made, until its event', function (): void {
     Notification::fake();
     $keeps = 'Object.keys(localStorage).includes("madeDraw")';
