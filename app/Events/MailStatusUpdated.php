@@ -33,6 +33,14 @@ final class MailStatusUpdated implements ShouldBroadcast, ShouldDispatchAfterCom
     /** @return array<string, mixed> */
     public function broadcastWith(): array
     {
+        // Read again when it leaves the queue: the mail may have got there, been read or bounced since
+        if ($this->writtenByParticipant() !== null) {
+            return [
+                'id' => $this->mail->id,
+                'delivery_status' => $this->mail->delivery_status->forSender(),
+            ];
+        }
+
         return [
             'id' => $this->mail->id,
             'delivery_status' => $this->mail->delivery_status,
@@ -41,17 +49,13 @@ final class MailStatusUpdated implements ShouldBroadcast, ShouldDispatchAfterCom
         ];
     }
 
-    // The sender of a message or a gift idea only learns whether it was sent (see DearSantaController::senderMail)
     public function broadcastWhen(): bool
     {
-        $mailable = $this->mail->mailable;
-
-        if (! $mailable instanceof DearSanta && ! $mailable instanceof GiftSuggestion) {
-            return true;
-        }
+        $written = $this->writtenByParticipant();
 
         // Nobody to tell either once its sender left the draw
-        return $mailable->sender !== null && $this->mail->delivery_status->isVisibleToSender();
+        return $written === null
+            || ($written->sender !== null && $this->mail->delivery_status->isVisibleToSender());
     }
 
     /**
@@ -84,5 +88,13 @@ final class MailStatusUpdated implements ShouldBroadcast, ShouldDispatchAfterCom
                 default => throw new LogicException('Mail without a participant, dearSanta, gift suggestion or draw'),
             }),
         ];
+    }
+
+    // Its sender only learns whether it was sent (see DearSantaController::senderMail)
+    private function writtenByParticipant(): DearSanta|GiftSuggestion|null
+    {
+        $mailable = $this->mail->mailable;
+
+        return $mailable instanceof DearSanta || $mailable instanceof GiftSuggestion ? $mailable : null;
     }
 }

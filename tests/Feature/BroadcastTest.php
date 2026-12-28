@@ -72,7 +72,7 @@ test('a participant follows their messages and gift ideas, on a channel their UR
         ->and(mailChannels($participant->sentSuggestions->sole()->mail))->toBe(['private-'.$channel]);
 });
 
-test('the sender of a message or of a gift idea only learns that it left and got there', function (DeliveryStatus $status, bool $told): void {
+test('the sender of a message or of a gift idea only learns that it left', function (DeliveryStatus $status, bool $told): void {
     Notification::fake();
     $participant = Draw::factory()->hasParticipants(3)->create()->participants->first();
     writeToSanta($participant, 'Hello');
@@ -86,13 +86,30 @@ test('the sender of a message or of a gift idea only learns that it left and got
     [DeliveryStatus::Created, true],
     [DeliveryStatus::Sending, true],
     [DeliveryStatus::Sent, true],
-    [DeliveryStatus::Received, true],
-    // Who just opened their page would be their santa
+    // Whose email arrived, was read or failed would be their santa
+    [DeliveryStatus::Received, false],
     [DeliveryStatus::Read, false],
-    // Only the organizer can fix these
     [DeliveryStatus::Error, false],
     [DeliveryStatus::Delayed, false],
 ]);
+
+// The news waits in the queue, then reads the mail as it is by then
+test('the sender of a message or of a gift idea is not told what happened while the news waited', function (): void {
+    Notification::fake();
+    $participant = Draw::factory()->hasParticipants(3)->create()->participants->first();
+    writeToSanta($participant, 'Hello');
+    giveIdea($participant, $participant->santa, 'A scarf');
+
+    foreach ([$participant->dearSantas->sole()->mail, $participant->sentSuggestions->sole()->mail] as $mail) {
+        $mail->markAsSending();
+        $mail->markAsSent();
+        $news = new MailStatusUpdated($mail);
+        $this->travel(1)->minutes();
+        $mail->markAsError('5.1.1');
+
+        expect(unserialize(serialize($news))->broadcastWith())->toBe(['id' => $mail->id, 'delivery_status' => DeliveryStatus::Sent]);
+    }
+});
 
 test('nobody is told about a gift idea once its sender left the draw', function (): void {
     Notification::fake();

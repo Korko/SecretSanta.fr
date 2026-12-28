@@ -123,16 +123,14 @@
                     const tracked = this.emails[data.id] || this.suggestions[data.id];
                     if(tracked) {
                         tracked.mail.delivery_status = data.delivery_status;
-                        tracked.mail.updated_at = data.updated_at;
                     }
                 },
                 // Something new (sent from another tab, an idea received for the target): the event carries
                 // no content, it is fetched through this page's own secret link
                 '.participant.update': () => this.refresh()
             }, () => this.refresh(), () =>
-                Object.values(this.emails).some(email => email.mail.delivery_status !== 'received')
-                // A gift idea's sender never sees it received: sent is as far as it goes
-                || Object.values(this.suggestions).some(sent => !['sent', 'received'].includes(sent.mail.delivery_status))
+                // Its sender never learns whether it got there: sent is as far as it goes
+                [...Object.values(this.emails), ...Object.values(this.suggestions)].some(sent => sent.mail.delivery_status !== 'sent')
             );
         },
         validations: {
