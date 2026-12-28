@@ -269,7 +269,7 @@ test('withdrawing takes typing your own name, and the organizer can bring them b
     // Another word doesn't do
     $page->type('.k-dlg-word', 'Me désister')
         ->assertButtonDisabled('.k-dlg-ok');
-    expect($participant->fresh())->not->toBeNull();
+    expect($participant->fresh()->withdrawn_at)->toBeNull();
 
     $page->type('.k-dlg-word', $participant->name)
         ->click('.k-dlg-ok')
