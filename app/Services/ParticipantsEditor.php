@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Collections\ParticipantsCollection;
 use App\Events\ParticipantUpdated;
 use App\Jobs\ComputeNextSolvable;
 use App\Models\Draw;
@@ -98,11 +99,22 @@ final class ParticipantsEditor
                 $this->insert('new'.$i);
             }
 
-            // Back from a withdrawal: with their exclusions, which the pairs must respect
+            // Back from a withdrawal: saved before reading the exclusions, theirs and those towards them, which the
+            // pairs must respect (Participant::exclusions() leaves out the ones who withdrew)
             $restored = [];
             foreach ($restore as $participant) {
-                $restored[$participant->id] = $participants[$participant->id] = $this->draw->withdrawnParticipants()->with('exclusions')->findOrFail($participant->id);
-                $this->insertExisting($restored[$participant->id], $participants);
+                $participant = $this->draw->withdrawnParticipants()->findOrFail($participant->id);
+                $participant->withdrawn_at = null;
+                $participant->save();
+                $restored[$participant->id] = $participants[$participant->id] = $participant;
+            }
+
+            if ($restored !== []) {
+                new ParticipantsCollection($participants)->load('exclusions');
+            }
+
+            foreach ($restored as $participant) {
+                $this->insertExisting($participant, $participants);
             }
 
             throw_if(count($this->targets) < 3, ValidationException::withMessages(['participants' => trans('error.withdraw')]));
@@ -129,12 +141,8 @@ final class ParticipantsEditor
                 }
             }
 
-            foreach ($restored as $id => $participant) {
-                $participant->withdrawn_at = null;
-                $participant->save();
-                // Their target email again, like a new participant (see below)
-                $created[$id] = $participant;
-            }
+            // Their target email again, like a new participant (see below)
+            $created += $restored;
 
             $model = fn (int|string $id): Participant => $created[$id] ?? $participants[$id];
             foreach ($this->targets as $santa => $target) {
