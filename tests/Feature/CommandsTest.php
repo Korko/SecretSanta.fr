@@ -12,9 +12,11 @@ use App\Notifications\TargetDrawn;
 use App\Notifications\TargetWithdrawn;
 use App\Services\EmailClient;
 use Illuminate\Mail\Mailer;
+use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
 use Symfony\Component\Mailer\SentMessage;
 use Webklex\PHPIMAP\Message;
@@ -44,6 +46,8 @@ function resendToExampleDotCom(Message ...$bounces): array
         $deleted[] = array_search($bounce, $bounces, true);
     });
 
+    // Nobody gives the command the secret of the draws: it finds it in the emails
+    DrawCrypt::setSecret(random_bytes(16));
     test()->artisan('secretsanta:post-blacklist', ['folder' => 'Blacklisted', 'domains' => ['example.com'], '--force' => true])->assertSuccessful();
 
     return $deleted;
@@ -51,7 +55,7 @@ function resendToExampleDotCom(Message ...$bounces): array
 
 it('shows a draw and the delivery of its emails, from any of its links', function (): void {
     Notification::fake();
-    $draw = drawInCircle(3, ['mail_title' => 'Christmas at home', 'expires_at' => '2030-12-24']);
+    $draw = drawInCircle(3, ['mail_title' => 'Christmas at home', 'mail_body' => 'Something nice for {TARGET}', 'expires_at' => '2030-12-24']);
     [$a, $b, $c] = $draw->participants;
     $b->mail->markAsError('5.1.1');
     $c->mail->updateDeliveryStatus(DeliveryStatus::Received);
@@ -69,7 +73,7 @@ it('shows a draw and the delivery of its emails, from any of its links', functio
         ->expectsOutputToContain("Draw #{$draw->id} - Christmas at home (2030-12-24 00:00:00)")
         ->expectsOutputToContain("Organizer: {$draw->organizer_name} <{$draw->organizer_email}>")
         ->expectsOutputToContain($draw->panelUrl())
-        ->doesntExpectOutputToContain('Body: ')
+        ->doesntExpectOutputToContain('Something nice for {TARGET}')
         ->assertSuccessful();
 });
 
@@ -87,7 +91,7 @@ it('shows the targets, the messages and the body of a draw on demand', function 
         [(string) $c->id, $c->name, $c->email, 'created', "{$a->id} ({$a->name})", '0', '0'],
     ]);
 
-    $this->artisan('secretsanta:list-draw', ['url' => participantLink($draw), '--body' => true])->expectsOutputToContain('Body: Something nice for {TARGET}');
+    $this->artisan('secretsanta:list-draw', ['url' => participantLink($draw), '--body' => true])->expectsOutputToContain('Something nice for {TARGET}')->assertSuccessful();
 });
 
 it('finds no draw from a link without its secret, or to a draw that is gone', function (): void {
@@ -120,10 +124,24 @@ it('only changes the participants of the draw the link belongs to', function (st
     ['change-participant', ['name' => 'Someone else', 'email' => 'else@example.com']],
 ]);
 
-it('counts the emails of the draws to come in each delivery status', function (DeliveryStatus $status, string $column): void {
+it('lists the draws until the end of their event day', function (): void {
+    $this->travelTo('2026-12-24 23:59');
+    Draw::factory()->create(['expires_at' => '2026-12-23']);
+    $today = Draw::factory()->create(['expires_at' => '2026-12-24']);
+    $later = Draw::factory()->create(['expires_at' => '2027-01-06']);
+
+    Artisan::call('secretsanta:list-draws');
+
+    preg_match_all('/Draw #.*/', Artisan::output(), $lines);
+    expect($lines[0])->toBe([
+        "Draw #{$today->id} (2026-12-24 23:59:00 - 2026-12-24 00:00:00)",
+        "Draw #{$later->id} (2026-12-24 23:59:00 - 2027-01-06 00:00:00)",
+    ]);
+});
+
+it('counts the emails of a draw in each delivery status', function (DeliveryStatus $status, string $column): void {
     Notification::fake();
-    $draw = drawInCircle(4, ['expires_at' => today()]);
-    drawInCircle(3, ['expires_at' => today()->subDay()]);
+    $draw = drawInCircle(4);
     foreach ($draw->participants->take(2) as $participant) {
         $participant->mail->updateDeliveryStatus(DeliveryStatus::Received);
     }
@@ -269,6 +287,17 @@ it('asks for the address of the organizer when not given, and sends their recap 
     Notification::assertSentTo($draw, OrganizerRecap::class, fn (OrganizerRecap $notification, array $channels, Draw $notifiable): bool => $notifiable->organizer_email === 'orga@example.com');
 });
 
+it('does not take anything for the address of the organizer', function (): void {
+    Notification::fake();
+    $draw = drawInCircle(3, ['organizer_email' => 'orga@exampel.com', 'organizer_participates' => false]);
+
+    $this->artisan('secretsanta:fix-organizer', ['url' => participantLink($draw)])
+        ->expectsQuestion('What is the correct email of the organizer?', 'orga@example,com')
+        ->assertFailed();
+
+    expect($draw->fresh()->organizer_email)->toBe('orga@exampel.com');
+});
+
 it('sends an organizer taking part their target, which holds the recap', function (?string $email, string $theirs): void {
     Notification::fake();
     $draw = drawInCircle(3, ['organizer_email' => 'orga@exampel.com', 'organizer_participates' => true]);
@@ -338,6 +367,27 @@ it('replaces a participant without touching the pairs, nor giving the newcomer a
     ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $santa]))->assertJsonPath('targetMessages', [])->assertJsonPath('receivedSuggestions', []);
     ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $target]))->assertJsonPath('receivedSuggestions.0.mail_body', 'A board game');
 });
+
+// Whoever runs them reads the error of a mail server that refuses, instead of being told that it is done
+it('has sent the emails when it ends, without leaving them to a worker', function (string $command, Closure $arguments, int $emails): void {
+    $draw = drawInCircle(3, ['organizer_participates' => true]);
+    $draw->organizer_participant_id = $draw->participants->first()->id;
+    $draw->save();
+
+    $mailbox = resolve(Mailer::class)->getSymfonyTransport();
+    $mailbox->flush();
+    Queue::fake();
+
+    $this->artisan('secretsanta:'.$command, ['url' => participantLink($draw), '--force' => true, ...$arguments($draw->participants->last())])->assertSuccessful();
+
+    expect($mailbox->messages())->toHaveCount($emails);
+    Queue::assertNotPushed(SendQueuedNotifications::class);
+})->with([
+    'a participant replaced, and their santa' => ['change-participant', fn (Participant $participant): array => ['id' => $participant->id, 'name' => 'Someone else', 'email' => 'else@example.com'], 2],
+    'a participant' => ['fix-participant', fn (Participant $participant): array => ['id' => $participant->id], 1],
+    'an organizer taking part' => ['fix-organizer', fn (Participant $participant): array => ['email' => $participant->draw->organizer_email], 1],
+    'a whole draw' => ['fix-draw', fn (): array => [], 3],
+]);
 
 it('sends a whole draw again', function (): void {
     Notification::fake();
