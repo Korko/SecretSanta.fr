@@ -220,6 +220,9 @@ test('a link is refused like an unknown one', function (Closure $link): void {
     // The part after # is the draw secret
     'without its secret' => fn (Draw $draw): string => explode('#', participantLink($draw))[0],
     'with another secret' => fn (Draw $draw): string => explode('#', participantLink($draw))[0].'#'.base64_encode(random_bytes(16)),
+    // Everyone's page holds the hashes of the others (gift ideas), and the secret is the same for the whole draw
+    'without its signature' => fn (Draw $draw): string => URL::route('dearSanta', ['participant' => $draw->participants->last()->hash]).'#'.base64_encode(DrawCrypt::getSecret()),
+    'with the hash of someone else' => fn (Draw $draw): string => str_replace($draw->participants->last()->hash, $draw->participants[1]->hash, participantLink($draw)),
     'of a participant who left' => function (Draw $draw): string {
         $link = participantLink($draw);
         $draw->participants->last()->delete();
@@ -233,3 +236,14 @@ test('a link is refused like an unknown one', function (Closure $link): void {
     },
     'to something else' => fn (Draw $draw): string => 'https://example.com/#'.base64_encode(DrawCrypt::getSecret()),
 ]);
+
+// Behind a proxy, the app may sign in http what the address bar shows in https
+test('a link is taken in http or in https', function (): void {
+    Notification::fake();
+    $draw = createServiceDraw(generateParticipants(3));
+    $this->travel(10)->minutes();
+
+    $link = str_replace('http://', 'https://', participantLink($draw), $count);
+    expect($count)->toBe(1);
+    ajaxPost(URL::route('fixOrganizer.handle'), ['url' => $link, 'email' => $draw->organizer_email.'x'])->assertSuccessful();
+});
