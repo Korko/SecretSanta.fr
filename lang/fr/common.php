@@ -5,14 +5,6 @@ declare(strict_types=1);
 return [
     'internal' => 'Une erreur est survenue',
 
-    'copy_failed' => 'Copie impossible : copiez :text à la main',
-    'copied' => 'Copié dans le presse papier',
-
-    'fetcher' => [
-        'load' => 'Charger',
-        'loading' => 'Chargement en cours...',
-    ],
-
     'form' => [
         'send' => 'Envoyer',
         'sending' => 'Envoi en cours',
@@ -25,16 +17,6 @@ return [
     ],
 
     'email' => [
-        'redo' => 'Ré-envoyer',
-        'status' => [
-            'created' => 'En attente d\'envoi',
-            'sending' => 'Envoi en cours',
-            'sent' => 'Envoyé',
-            'error' => 'Erreur',
-            'delayed' => 'Retardé, nouvel essai en cours',
-            'received' => 'Reçu',
-            'read' => 'Lu',
-        ],
         'recent' => 'Vous ne pouvez pas relancer un même email trop rapidement',
         // Why it bounced, when the delivery report says (BounceReason)
         'bounce' => [

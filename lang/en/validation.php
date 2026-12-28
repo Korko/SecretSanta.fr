@@ -183,10 +183,6 @@ return [
     */
 
     'custom' => [
-        'g-recaptcha-response' => [
-            'required' => 'The captcha is required',
-            'recaptcha' => 'The captcha is invalid',
-        ],
         'randomform' => [
             'participant-organizer' => [
                 'required' => 'You must specify whether the organizer takes part in the event.',
@@ -279,8 +275,6 @@ return [
     |
     */
 
-    'attributes' => [
-        'g-recaptcha-response' => 'Recaptcha',
-    ],
+    'attributes' => [],
 
 ];

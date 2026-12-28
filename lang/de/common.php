@@ -5,14 +5,6 @@ declare(strict_types=1);
 return [
     'internal' => 'Ein Fehler ist aufgetreten',
 
-    'copy_failed' => 'Kopieren nicht möglich: Kopieren Sie :text von Hand',
-    'copied' => 'In die Zwischenablage kopiert',
-
-    'fetcher' => [
-        'load' => 'Laden',
-        'loading' => 'Ladevorgang läuft...',
-    ],
-
     'form' => [
         'send' => 'Senden',
         'sending' => 'Wird versendet...',
@@ -25,16 +17,6 @@ return [
     ],
 
     'email' => [
-        'redo' => 'Erneut senden',
-        'status' => [
-            'created' => 'Warten auf die Versendung',
-            'sending' => 'Senden in Bearbeitung',
-            'sent' => 'Gesendet',
-            'error' => 'Fehler',
-            'delayed' => 'Verzögert, neuer Versuch läuft',
-            'received' => 'Erhalten',
-            'read' => 'Gelesen',
-        ],
         'recent' => 'Sie können dieselbe E-Mail nicht zu schnell erneut versenden',
         // Why it bounced, when the delivery report says (BounceReason)
         'bounce' => [

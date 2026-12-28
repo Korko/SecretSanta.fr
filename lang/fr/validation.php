@@ -79,8 +79,6 @@ return [
     'unique' => 'La valeur du champ :attribute est déjà utilisée.',
     'url' => "Le format de l'URL de :attribute n'est pas valide.",
 
-    'recaptcha' => 'Le captcha n\'a pas pu être validé.',
-
     /*
     |--------------------------------------------------------------------------
     | Custom Validation Language Lines
@@ -93,10 +91,6 @@ return [
     */
 
     'custom' => [
-        'g-recaptcha-response' => [
-            'required' => 'Le captcha est obligatoire',
-            'recaptcha' => 'Le captcha est invalide',
-        ],
         'randomform' => [
             'participant-organizer' => [
                 'required' => 'Vous devez spécifier si l\'organisateur participe ou non à l\'évènement.',
@@ -219,7 +213,6 @@ return [
         'time' => 'Heure',
         'available' => 'Disponible',
         'size' => 'Taille',
-        'g-recaptcha-response' => 'Recaptcha',
     ],
 
 ];
