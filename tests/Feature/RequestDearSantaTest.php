@@ -369,6 +369,13 @@ it('moves the organizer of the draw along with the participant they are', functi
     expect($draw->fresh()->organizer_email)->toBe('new@example.com');
 });
 
+it('always sends six digits, zeros at the start included', function (): void {
+    $participant = Participant::factory()->create();
+
+    // One code out of ten starts with a zero
+    expect(array_map(fn (): string => $participant->requestEmailChange('new@example.com'), range(1, 300)))->each->toMatch('/^\d{6}$/');
+});
+
 it('takes a code typed with spaces, and only once', function (): void {
     Notification::fake();
     $participant = Draw::factory()->hasParticipants(3)->create()->participants->first();

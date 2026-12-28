@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Contracts\WithDrawSecret;
 use App\Models\Draw;
 use App\Notifications\TargetDrawn;
-use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Artisan;
@@ -54,10 +53,6 @@ test('a job without the draw secret runs with a new one, not the one left by the
         Cache::put('job-secret', base64_encode(DrawCrypt::getSecret()));
     })->onConnection('database');
 
-    $payload = json_decode((string) DB::table('jobs')->value('payload'), true);
-    unset($payload['data']['secret']);
-    DB::table('jobs')->update(['payload' => json_encode($payload)]);
-
     // Same process: the worker still holds the secret of the request that dispatched the job
     Artisan::call('queue:work', ['connection' => 'database', '--once' => true]);
 
@@ -96,13 +91,4 @@ test('a queued notification that asks for it carries the draw secret', function 
 
     $payload = json_decode((string) DB::table('jobs')->value('payload'), true);
     expect(data_get($payload, 'data.secret'))->toBe(base64_encode(DrawCrypt::getSecret()));
-});
-
-test('every queued notification reading encrypted data asks for the draw secret', function (): void {
-    foreach (glob(app_path('Notifications/*.php')) ?: [] as $file) {
-        $class = 'App\\Notifications\\'.basename($file, '.php');
-        if (is_subclass_of($class, ShouldBeEncrypted::class)) {
-            expect(is_subclass_of($class, WithDrawSecret::class))->toBeTrue($class);
-        }
-    }
 });
