@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\BounceReason;
+use App\Enums\DeliveryStatus;
 use App\Enums\TrackingState;
 use App\Http\Requests\FixFromSameBrowserRequest;
 use App\Http\Requests\FixOrganizerRequest;
+use App\Jobs\ChangeOrganizerEmail;
 use App\Models\Draw;
 use App\Models\DrawTracking;
+use App\Models\Mail;
 use App\Notifications\OrganizerEmailChanged;
 use App\Notifications\OrganizerLinkReplaced;
 use App\Services\OrganizerEditor;
 use App\Services\URLParser;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,8 +30,6 @@ use Illuminate\Validation\ValidationException;
 
 final class FixOrganizerController extends Controller
 {
-    public const int LOCK_MINUTES = 10;
-
     // From the browser that made the draw, how long whoever opened the panel is taken for someone else
     public const int SAME_BROWSER_MINUTES = 60;
 
@@ -52,55 +55,55 @@ final class FixOrganizerController extends Controller
         throw_unless($parser->setSecretFromUrl($url) && $parser->hasValidSignature($url), $notFound);
         $participant = $parser->participant($url) ?? throw $notFound;
         throw_unless($participant->isCurrentLink(Request::create($url)), ValidationException::withMessages(['url' => trans('404.replaced.body')]));
-        $draw = $participant->draw;
 
         try {
             // A wrong secret in the link can't decrypt the draw
-            $organizerEmail = $draw->organizer_email;
-            // @phpstan-ignore catch.neverThrown (reading an encrypted attribute decrypts it)
+            $participant->draw->getAttribute('organizer_email');
         } catch (DecryptException) {
             throw $notFound;
         }
 
-        // Right after the draw, the organizer hasn't had time to open their email yet: a participant could redirect
-        // it before anything proves it works. The message gives no unlock time on purpose
-        throw_if($draw->created_at?->isAfter(Date::now()->subMinutes(self::LOCK_MINUTES)) ?? false, ValidationException::withMessages([
-            'email' => trans('error.fixOrganizer.tooEarly', ['minutes' => self::LOCK_MINUTES]),
-        ]));
-
         $email = $request->string('email')->toString();
-        // The address already given: nothing to fix, the organizer only asks for their emails again
-        $sameEmail = $email === $organizerEmail;
-
-        // Only for an address that never worked: otherwise anyone with a dearSanta link could take the panel over
-        throw_if(! $sameEmail && $draw->organizerReceived(), ValidationException::withMessages(['email' => trans('error.fixOrganizer.alreadyReceived')]));
-
-        throw_if(levenshtein($email, $organizerEmail) > 3, ValidationException::withMessages(['email' => trans('error.fixOrganizer.distanceEmailTooBig')]));
 
         // All or nothing: the emails only go once everything is saved (queued after the commit)
-        return DB::transaction(function () use ($draw, $organizerEmail, $email, $sameEmail): JsonResponse {
-            $this->waitBeforeResending($draw);
+        return DB::transaction(function () use ($participant, $email, $notFound): JsonResponse {
+            // One request at a time
+            $draw = $participant->draw()->lockForUpdate()->first() ?? throw $notFound;
 
-            if ($sameEmail) {
+            // The address already given: nothing to fix, the organizer only asks for their emails again
+            if ($email === $draw->organizer_email) {
+                $this->waitBeforeResending($this->mail($draw)->updated_at);
+
                 return $this->sendAgain($draw);
             }
 
-            Notification::route('mail', [$organizerEmail => $draw->organizer_name])
-                ->notify(new OrganizerEmailChanged($draw, $email));
+            // Only for an address that never worked: otherwise anyone with a dearSanta link could take the panel over
+            throw_if($draw->organizerReceived(), ValidationException::withMessages(['email' => trans('error.fixOrganizer.alreadyReceived')]));
+            throw_if(levenshtein($email, $draw->organizer_email) > 3, ValidationException::withMessages(['email' => trans('error.fixOrganizer.distanceEmailTooBig')]));
+            throw_if($draw->refusesEmail($email), ValidationException::withMessages(['email' => trans('organizer.report.refused_email')]));
 
-            $organizer = $draw->organizer;
+            if ($this->reachedNobody($this->mail($draw))) {
+                $editor = new OrganizerEditor($draw);
+                $editor->change($email);
+                $editor->send();
 
-            $draw->organizer_email = $email;
-            $draw->save();
-
-            if ($organizer !== null) {
-                $organizer->email = $email;
-                $organizer->save();
+                return $this->sent($draw, trans('common.notify.fixed_organizer'));
             }
 
-            new OrganizerEditor($draw)->send();
+            // Nothing proves yet that the current address is wrong. Asked twice, it only waits once
+            if (! $draw->organizerEmailWaits() || $email !== $draw->pending_organizer_email) {
+                $this->waitBeforeResending($draw->pending_organizer_email_at);
 
-            return $this->sent($draw, trans('common.notify.fixed_organizer'));
+                $draw->requestOrganizerEmail($email);
+                Notification::route('mail', [$draw->organizer_email => $draw->organizer_name])
+                    ->notify(new OrganizerEmailChanged($draw, $email));
+                dispatch(new ChangeOrganizerEmail($draw->id));
+            }
+
+            return response()->json([
+                'title' => trans('common.notify.fix_requested'),
+                'message' => trans('message.fixOrganizerLater', ['email' => $email, 'minutes' => ChangeOrganizerEmail::DELAY_MINUTES]),
+            ]);
         });
     }
 
@@ -121,7 +124,7 @@ final class FixOrganizerController extends Controller
             throw_if(! $draw instanceof Draw || $draw->expired, self::noDraw());
 
             if ($email === $draw->organizer_email) {
-                $this->waitBeforeResending($draw);
+                $this->waitBeforeResending($this->mail($draw)->updated_at);
 
                 return $this->sendAgain($draw);
             }
@@ -144,11 +147,22 @@ final class FixOrganizerController extends Controller
         });
     }
 
-    private function waitBeforeResending(Draw $draw): void
+    // The organizer's own email: their target email when taking part, else the recap
+    private function mail(Draw $draw): Mail
     {
-        // The organizer's own email: their target email when taking part, else the recap
-        $mail = $draw->organizer->mail ?? $draw->recapMail();
-        throw_if(($mail->updated_at?->diffInSeconds(Date::now()) ?? PHP_INT_MAX) <= config('mail.resend_delay'), ValidationException::withMessages([
+        return $draw->organizer->mail ?? $draw->recapMail();
+    }
+
+    // Its address does not exist, unless the bounce tells otherwise
+    private function reachedNobody(Mail $mail): bool
+    {
+        return $mail->delivery_status === DeliveryStatus::Error
+            && ! in_array($mail->bounce_reason, [BounceReason::MailboxFull, BounceReason::Refused], true);
+    }
+
+    private function waitBeforeResending(?CarbonImmutable $previous): void
+    {
+        throw_if(($previous?->diffInSeconds(Date::now()) ?? PHP_INT_MAX) <= config('mail.resend_delay'), ValidationException::withMessages([
             'email' => trans('error.fixOrganizer.resendDelayTooShort'),
         ]));
     }
@@ -158,8 +172,11 @@ final class FixOrganizerController extends Controller
         // Sending again resets the delivery statuses: keep the proof of reception, it locks /fix
         if ($draw->organizer_received_at === null && $draw->organizerReceived()) {
             $draw->organizer_received_at = Date::now();
-            $draw->save();
         }
+
+        // Whoever asked for another address meanwhile
+        $draw->clearPendingOrganizerEmail();
+        $draw->save();
 
         new OrganizerEditor($draw)->send();
 
