@@ -15,7 +15,7 @@
         </section>
         <section class="pg-card">
             <h2 class="pg-h2">Durées de stockage de vos données</h2>
-            <p class="pg-p">Quelques jours après la date indiquée lors de la création de l'évènement, toutes les données associées sont supprimées.</p>
+            <p class="pg-p">Un mois après la date de l'évènement, toutes les données associées sont supprimées. Ce délai permet à l'organisateur de revoir qui a pioché qui, par exemple si la date était erronée ou a changé.</p>
         </section>
         <section class="pg-card">
             <h2 class="pg-h2">Les droits que vous avez sur vos données</h2>
