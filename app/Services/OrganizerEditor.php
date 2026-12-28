@@ -17,21 +17,29 @@ final readonly class OrganizerEditor
     // part it holds
     public function correct(string $email): void
     {
+        $organizer = $this->draw->organizer;
+        $organizer?->replaceLink();
+        $this->draw->link_version++;
+        $this->draw->organizer_received_at = null; // whoever opened the panel, not from this address
+        $this->change($email);
+
+        ($organizer->mail ?? $this->draw->recapMail())->markAsCreated();
+    }
+
+    // Same links: whoever asks only has the one of a participant, they must not be able to cut the organizer's
+    public function change(string $email): void
+    {
         // Before changing organizer_email, by which the organizer of an older draw is known
         $organizer = $this->draw->organizer;
 
         $this->draw->organizer_email = $email;
-        $this->draw->organizer_received_at = null; // whoever opened the panel, not from this address
-        $this->draw->link_version++;
+        $this->draw->clearPendingOrganizerEmail();
         $this->draw->save();
 
         if ($organizer !== null) {
             $organizer->email = $email;
-            $organizer->replaceLink();
             $organizer->save();
         }
-
-        ($organizer->mail ?? $this->draw->recapMail())->markAsCreated();
     }
 
     // Like at the draw: taking part, the organizer gets the recap within their target email only

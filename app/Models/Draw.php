@@ -9,6 +9,7 @@ use App\Collections\ParticipantsCollection;
 use App\Enums\DeliveryStatus;
 use App\Exceptions\DrawEnded;
 use App\Facades\DrawCrypt;
+use App\Jobs\ChangeOrganizerEmail;
 use Carbon\CarbonImmutable;
 use Database\Factories\DrawFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -50,6 +51,8 @@ use STS\Metrics\Metric;
  * @property list<string>|null $refused_emails
  * @property int|null $max_participants
  * @property int $link_version raised to replace the links of the panel (see OrganizerEditor::correct)
+ * @property string|null $pending_organizer_email address asked for on /fix, for later (see ChangeOrganizerEmail)
+ * @property CarbonImmutable|null $pending_organizer_email_at
  */
 #[Fillable(['mail_title', 'mail_body', 'expires_at', 'next_solvable', 'organizer_name', 'organizer_email', 'organizer_participant_id', 'location', 'budget'])]
 final class Draw extends Model
@@ -207,6 +210,25 @@ final class Draw extends Model
             || $this->organizer?->mail->delivery_status === DeliveryStatus::Read;
     }
 
+    public function requestOrganizerEmail(string $email): void
+    {
+        $this->pending_organizer_email = $email;
+        $this->pending_organizer_email_at = Date::now();
+        $this->save();
+    }
+
+    // Whoever reads the current address still has time to open the panel (see ChangeOrganizerEmail)
+    public function organizerEmailWaits(): bool
+    {
+        return $this->pending_organizer_email_at?->addMinutes(ChangeOrganizerEmail::DELAY_MINUTES)->isFuture() ?? false;
+    }
+
+    public function clearPendingOrganizerEmail(): void
+    {
+        $this->pending_organizer_email = null;
+        $this->pending_organizer_email_at = null;
+    }
+
     // Addresses that reported the target email ("not me" / "not taking part") can't be used again in this draw,
     // even after removing and re-adding the person: only an HMAC is kept, the address itself is purged with the participant
     public function refusesEmail(string $email): bool
@@ -320,6 +342,8 @@ final class Draw extends Model
             'refused_emails' => 'array',
             'organizer_name' => EncryptedString::class,
             'organizer_email' => EncryptedString::class,
+            'pending_organizer_email' => EncryptedString::class,
+            'pending_organizer_email_at' => 'immutable_datetime',
             'location' => EncryptedString::class,
             'budget' => EncryptedString::class,
         ];
