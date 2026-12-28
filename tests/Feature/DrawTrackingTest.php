@@ -10,6 +10,7 @@ use App\Models\DrawTracking;
 use App\Models\Participant;
 use App\Models\ParticipantLimit;
 use App\Notifications\TargetDrawn;
+use Illuminate\Mail\Mailer;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -112,18 +113,35 @@ it('keeps a draw already made when its job fails afterwards', function (): void 
         ->failure_reason->toBeNull();
 });
 
-it('fails the tracking when the limit code was used by another draw in the meantime', function (): void {
-    Notification::fake();
+it('undoes the draw, emails included, when its administrator link is gone in the meantime', function (Closure $meanwhile): void {
+    Bus::fake([SolveDraw::class]);
+    [$id, $code] = ParticipantLimit::generate(6);
+    ajaxPost('/', drawForm(['limit' => $code]))->assertStatus(202);
+
+    $meanwhile(ParticipantLimit::query()->findOrFail($id));
+    Bus::dispatched(SolveDraw::class)->sole()->handle();
+
+    expect(DrawTracking::query()->sole())
+        ->state->toBe(TrackingState::Failed)
+        ->failure_reason->toBe(DrawTracking::REASON_LIMIT)
+        ->and(Participant::query()->count())->toBe(0)
+        ->and(resolve(Mailer::class)->getSymfonyTransport()->messages())->toBeEmpty();
+})->with([
+    'used by another draw' => fn (ParticipantLimit $limit): bool => $limit->consume(Draw::factory()->create()),
+    'revoked' => fn (ParticipantLimit $limit): ?bool => $limit->delete(),
+]);
+
+it('makes no draw once its tracking is gone: nobody waits for it anymore', function (): void {
     Bus::fake();
-    [, $code] = ParticipantLimit::generate(6);
+    ajaxPost('/', drawForm())->assertStatus(202);
+    $job = Bus::dispatched(SolveDraw::class)->sole();
 
-    ajaxPost('/', drawForm(['limit' => $code, 'participants' => generateParticipants(5, false)]))->assertStatus(202);
-    ajaxPost('/', drawForm(['limit' => $code, 'participants' => generateParticipants(5, false)]))->assertStatus(202);
+    // Pruned, the queue having been stopped for a day
+    DrawTracking::query()->delete();
+    $job->handle();
+    $job->failed();
 
-    Bus::dispatched(SolveDraw::class)->each(fn (SolveDraw $job) => $job->handle());
-
-    expect(Draw::query()->count())->toBe(1)
-        ->and(DrawTracking::query()->where('state', 'failed')->sole()->failure_reason)->toBe(DrawTracking::REASON_LIMIT);
+    expect(Draw::query()->count())->toBe(0);
 });
 
 it('only tells whether the draw went through without the token', function (): void {
