@@ -26,9 +26,9 @@ use function PHPUnit\Framework\assertEquals;
 
 // What can't be sent, neither as a message nor as a gift idea
 dataset('refused contents', [
-    'empty' => '',
-    'only spaces' => '   ',
-    'over 2000 characters' => str_repeat('a', 2001),
+    'empty' => ['', 'validation.custom.dearSanta.content.required'],
+    'only spaces' => ['   ', 'validation.custom.dearSanta.content.required'],
+    'over 2000 characters' => [str_repeat('a', 2001), 'validation.max.string'],
 ]);
 
 it('send to each participant a link to write to their santa', function (): void {
@@ -75,12 +75,12 @@ it('lets each participant write to their santa', function (): void {
     }
 });
 
-it('refuses to send such a message to the santa', function (string $content): void {
+it('refuses to send such a message to the santa', function (string $content, string $error): void {
     Notification::fake();
     $participant = Draw::factory()->hasParticipants(3)->create()->participants->first();
 
     ajaxPost(URL::signedRoute('dearSanta.contact', ['participant' => $participant]), ['content' => $content])
-        ->assertStatus(422)->assertJsonValidationErrors('content');
+        ->assertStatus(422)->assertJsonValidationErrors(['content' => trans($error, ['attribute' => trans('validation.attributes.content'), 'max' => 2000])]);
 
     // The draw itself sent the target emails: only the message must not have gone
     Notification::assertNotSentTo($participant->santa, DearSanta::class);
@@ -173,25 +173,25 @@ it('lets a participant suggest a gift idea to the santa of someone else than the
         ->and(ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $santa]))->json('receivedSuggestions.*.mail_body'))->toBe(['A board game']);
 });
 
-it("refuses a gift idea for oneself, one's own target or someone of another draw", function (): void {
+it("refuses a gift idea for nobody, oneself, one's own target or someone of another draw", function (): void {
     Notification::fake();
     [$sender, $target] = drawInCircle(4)->participants;
     $stranger = Draw::factory()->hasParticipants(3)->create()->participants->first();
 
-    foreach ([$sender, $target, $stranger] as $recipient) {
-        ajaxPost(URL::signedRoute('dearSanta.suggest', ['participant' => $sender]), ['recipient' => $recipient->hash, 'content' => 'Socks'])
+    foreach ([[], ['recipient' => $sender->hash], ['recipient' => $target->hash], ['recipient' => $stranger->hash]] as $recipient) {
+        ajaxPost(URL::signedRoute('dearSanta.suggest', ['participant' => $sender]), ['content' => 'Socks', ...$recipient])
             ->assertStatus(422)->assertJsonValidationErrors(['recipient' => trans('validation.custom.dearSanta.recipient.required')]);
     }
 
     expect(GiftSuggestionModel::query()->count())->toBe(0);
 });
 
-it('refuses to send such a gift idea', function (string $content): void {
+it('refuses to send such a gift idea', function (string $content, string $error): void {
     Notification::fake();
     [$sender, , , $recipient] = drawInCircle(4)->participants;
 
     ajaxPost(URL::signedRoute('dearSanta.suggest', ['participant' => $sender]), ['recipient' => $recipient->hash, 'content' => $content])
-        ->assertStatus(422)->assertJsonValidationErrors('content');
+        ->assertStatus(422)->assertJsonValidationErrors(['content' => trans($error, ['attribute' => trans('validation.attributes.content'), 'max' => 2000])]);
 
     expect(GiftSuggestionModel::query()->count())->toBe(0);
 })->with('refused contents');
@@ -286,7 +286,7 @@ function requestEmailChange(Participant $participant, string $email): string
 {
     ajaxPost(URL::signedRoute('dearSanta.request_email_change', ['participant' => $participant]), ['email' => $email])
         ->assertSuccessful()
-        ->assertJson(['pendingEmail' => $email]);
+        ->assertExactJson(['message' => trans('dearsanta.email.code_sent', ['email' => $email]), 'pendingEmail' => $email]);
 
     $code = null;
     Notification::assertSentOnDemand(ParticipantEmailCode::class, function (ParticipantEmailCode $notification, array $channels, object $notifiable) use ($email, &$code): bool {
@@ -317,7 +317,8 @@ it('lets a participant move to another address once they typed the code sent the
     expect($participant->fresh()->email)->toBe($previous);
 
     Notification::fake(); // only what the change sends
-    typeEmailCode($participant, $code)->assertSuccessful()->assertJson(['email' => 'new@example.com']);
+    typeEmailCode($participant, $code)->assertSuccessful()
+        ->assertExactJson(['message' => trans('dearsanta.email.changed', ['email' => 'new@example.com']), 'email' => 'new@example.com']);
 
     $participant = $participant->fresh();
     expect($participant->email)->toBe('new@example.com')
@@ -420,6 +421,28 @@ it('still takes the right code after four wrong ones', function (): void {
     expect($participant->fresh()->email)->toBe('new@example.com');
 });
 
+// Each try is counted before its code is checked: here, five others are being checked at the same time
+it('does not take more codes from requests sent together', function (): void {
+    Notification::fake();
+    $participant = Draw::factory()->hasParticipants(3)->create()->participants->first();
+    $code = requestEmailChange($participant, 'new@example.com');
+    $participant->fresh()->forceFill(['pending_email_attempts' => 5])->save();
+
+    typeEmailCode($participant, $code)->assertStatus(422)->assertJsonValidationErrors(['code' => trans('dearsanta.email.expired')]);
+
+    expect($participant->fresh()->email)->not->toBe('new@example.com');
+});
+
+it('asks for the code when none was typed, which is not a try', function (): void {
+    Notification::fake();
+    $participant = Draw::factory()->hasParticipants(3)->create()->participants->first();
+    requestEmailChange($participant, 'new@example.com');
+
+    typeEmailCode($participant, '')->assertStatus(422)->assertJsonValidationErrors(['code' => trans('validation.custom.dearSanta.code.required')]);
+
+    expect($participant->fresh()->pending_email_attempts)->toBe(0);
+});
+
 it('keeps a code for an hour', function (): void {
     Notification::fake();
     $this->freezeSecond();
@@ -489,7 +512,7 @@ it('lets a participant withdraw: their santa gets a new target and the organizer
 
     ajaxPost(URL::signedRoute('dearSanta.withdraw', ['participant' => $participant]))
         ->assertSuccessful()
-        ->assertJsonStructure(['message']);
+        ->assertExactJson(['message' => trans('dearsanta.withdraw.done', ['organizer' => $draw->organizer_name])]);
 
     // Kept aside, for the organizer to bring them back: out of the draw, their page gone
     expect($participant->fresh()->withdrawn_at)->not->toBeNull()

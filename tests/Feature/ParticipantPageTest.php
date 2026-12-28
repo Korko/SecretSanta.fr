@@ -9,23 +9,86 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 
-// What the participant page shows besides the messages: their target, the event and the gift ideas
+// What the participant page shows, and the links it uses. What each one does: see RequestDearSantaTest
 
-it('gives the participant page their target and the event', function (): void {
+it('gives the participant page what it shows of them, their target and the event', function (): void {
     Notification::fake();
     App::setLocale('fr');
+    $this->travelTo('2026-12-01');
     [$participant, $target] = drawInCircle(3, [
         'mail_title' => 'Noël chez {target}, {SANTA}',
-        'expires_at' => now()->addDays(10)->startOfDay(),
+        'organizer_name' => 'Camille',
+        'expires_at' => '2026-12-24',
         'location' => 'Chez Martin',
         'budget' => '15',
     ])->participants;
 
     ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))
         ->assertSuccessful()
+        ->assertJsonPath('participant', ['hash' => $participant->hash, 'name' => $participant->name])
+        ->assertJsonPath('email', $participant->email)
+        ->assertJsonPath('organizer', 'Camille')
         ->assertJsonPath('target', $target->name)
         ->assertJsonPath('title', "Noël chez {$target->name}, {$participant->name}")
-        ->assertJsonPath('event', ['expires_at' => now()->addDays(10)->toDateString(), 'location' => 'Chez Martin', 'budget' => "15\u{A0}€"]);
+        ->assertJsonPath('event', ['expires_at' => '2026-12-24', 'location' => 'Chez Martin', 'budget' => "15\u{A0}€"])
+        // When the organizer gets to see every target: once the day is over, in France
+        ->assertJsonPath('ends_at', '2026-12-24T23:00:00.000000Z');
+});
+
+it('shows what was written, and when, on opening the page and whenever there is news', function (string $route): void {
+    Notification::fake();
+    $this->travelTo('2026-12-01 18:30');
+    [$participant, $target, $other] = drawInCircle(4)->participants;
+    writeToSanta($target, 'What size are you?');
+    giveIdea($other, $target, 'A board game');
+    writeToSanta($participant, 'I love blue');
+    giveIdea($participant, $other, 'A scarf');
+
+    $message = $participant->dearSantas()->sole()->mail->id;
+    $idea = $participant->sentSuggestions()->sole()->mail->id;
+    ajaxGet(URL::signedRoute($route, ['participant' => $participant]))
+        ->assertSuccessful()
+        // Nothing about their delivery: that is for who wrote them to see
+        ->assertJsonPath('targetMessages', [['id' => $target->dearSantas()->sole()->id, 'mail_body' => 'What size are you?', 'created_at' => '2026-12-01T17:30:00.000000Z']])
+        ->assertJsonPath('receivedSuggestions', [['id' => $target->receivedSuggestions()->sole()->mail->id, 'mail_body' => 'A board game', 'created_at' => '2026-12-01T17:30:00.000000Z']])
+        // Theirs, by the email the page follows
+        ->assertJsonPath("emails.{$message}.mail_body", 'I love blue')
+        ->assertJsonPath("suggestions.{$idea}.mail_body", 'A scarf')
+        ->assertJsonPath("suggestions.{$idea}.recipient", $other->name);
+})->with(['on opening it' => 'dearSanta.fetch', 'on news' => 'dearSanta.fetchState']);
+
+// The page offers to send them the recap again once that is 5 minutes old
+it('tells the page when their target last wrote', function (): void {
+    Notification::fake();
+    [$participant, $target] = drawInCircle(3)->participants;
+    $last = fn (): ?string => ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->json()['targetDearSantaLastUpdate'];
+    expect($last())->toBeNull();
+
+    $this->travelTo('2026-12-01 18:30');
+    writeToSanta($target, 'What size are you?');
+    $this->travelTo('2026-12-02 09:05');
+    writeToSanta($target, 'And your shoes?');
+
+    expect($last())->toBe('2026-12-02T08:05:00.000000Z');
+});
+
+it('gives the page a working link for each thing it does', function (): void {
+    Notification::fake();
+    [$participant, $target, $other] = drawInCircle(4)->participants;
+    writeToSanta($target, 'What size are you?');
+
+    $links = $this->get(URL::signedRoute('dearSanta', ['participant' => $participant]))->assertSuccessful()->viewData('routes');
+
+    $page = ajaxGet($links['fetchUrl'])->assertJsonPath('participant.hash', $participant->hash);
+    ajaxGet($links['fetchStateUrl'])->assertSuccessful();
+    ajaxPost($page->json('resendTargetEmailsUrl'))->assertSuccessful();
+    ajaxPost($links['contactUrl'], ['content' => 'I love blue'])->assertSuccessful();
+    ajaxPost($links['suggestUrl'], ['recipient' => $other->hash, 'content' => 'A scarf'])->assertSuccessful();
+    ajaxPost($links['reportUrl'], ['reason' => 'not_me'])->assertSuccessful();
+    ajaxPost($links['requestEmailChangeUrl'], ['email' => 'new@example.com'])->assertSuccessful();
+    ajaxPost($links['changeEmailUrl'], ['code' => 'not it'])->assertJsonValidationErrors(['code' => trans('dearsanta.email.wrong_code')]);
+    ajaxPost($links['broadcastAuthUrl'], ['socket_id' => 'not one'])->assertJsonValidationErrors('socket_id');
+    ajaxPost($links['withdrawUrl'])->assertSuccessful();
 });
 
 it('leaves the location and the budget out when not given', function (): void {
@@ -63,7 +126,6 @@ it('never tells the santa who gave a gift idea', function (): void {
             ->not->toContain($sender->email);
     }
 
-    // Nothing more than the idea itself, on the page and in the recap
-    expect(array_keys(ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $santa]))->json('receivedSuggestions.0')))->toBe(['id', 'mail_body', 'created_at'])
-        ->and(array_keys(TargetMessages::viewData($santa)['giftSuggestions'][0]))->toBe(['date', 'content']);
+    // Nothing more than the idea itself in the recap, as on their page (see above)
+    expect(array_keys(TargetMessages::viewData($santa)['giftSuggestions'][0]))->toBe(['date', 'content']);
 });
