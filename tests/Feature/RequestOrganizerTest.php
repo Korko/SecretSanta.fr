@@ -433,6 +433,15 @@ test('the targets cannot be downloaded until the event is over or they are revea
     ajaxGet(URL::signedRoute('organizerPanel.csvFinal', ['draw' => $draw]))->assertForbidden();
 });
 
+test('an address with an escaped quote stays in its CSV cell', function (): void {
+    $draw = Draw::factory()->hasParticipants(3)->create();
+    $participant = $draw->participants->first();
+    // A valid address, whose \" used to end the cell: what follows made its own
+    $participant->update(['email' => '"a\\",=1+1,\\"b"@example.com']);
+
+    expect(csvRows($draw->fresh()->initialCsv()))->toContain([$participant->name, $participant->email, '']);
+});
+
 test('the CSV comments follow the locale', function (string $locale, string $today): void {
     $this->travelTo('2026-12-01');
     $draw = Draw::factory()->hasParticipants(3)->create();
