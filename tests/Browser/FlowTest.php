@@ -22,8 +22,8 @@ test('the draw form edits participants, imports a CSV and suggests email fixes',
     // ISO-8859-15 file, the 2nd participant excludes the 1st
     $page->click('.participants-import')
         ->attach('#uploadCsv input[type=file]', __DIR__.'/latin15.csv')
-        ->click('button:has-text("Importer") >> nth=-1')
-        ->assertSeeIn('.ts[role=status]', 'Liste importée')
+        ->click('button:has-text("'.trans('form.csv.import').'") >> nth=-1')
+        ->assertSeeIn('.ts[role=status]', trans('form.csv.importSuccess'))
         ->assertValue('[name="participants[0][name]"]', 'Zoé')
         ->assertValue('[name="participants[1][name]"]', 'Cœur')
         // An imported exclusion keeps the file's direction: one way
@@ -62,8 +62,8 @@ test('a CSV with a single participant still leaves three rows to fill', function
     visit('/')
         ->click('.participants-import')
         ->attach('#uploadCsv input[type=file]', __DIR__.'/one-participant.csv')
-        ->click('button:has-text("Importer") >> nth=-1')
-        ->assertSeeIn('.ts[role=status]', 'Liste importée')
+        ->click('button:has-text("'.trans('form.csv.import').'") >> nth=-1')
+        ->assertSeeIn('.ts[role=status]', trans('form.csv.importSuccess'))
         ->assertValue('[name="participants[0][name]"]', 'Ana')
         ->assertCount('.participant', 3)
         ->assertNoJavaScriptErrors();
@@ -140,7 +140,7 @@ test('the full flow: draw, dearSanta report, organizer panel with their particip
     $aliceDearSanta = URL::signedRoute('dearSanta', ['participant' => $alice->hash]).$secret;
 
     $santa = visit($dearSanta)
-        ->assertSeeIn('.targets-revealed', "n'a pas consulté")
+        ->assertSeeIn('.targets-revealed', trans('pages.participant.secret.secret'))
         ->click('.santa-compose button[type=submit]')
         ->assertPresent('textarea.is-invalid')
         ->assertPresent('.no-email')
@@ -172,12 +172,12 @@ test('the full flow: draw, dearSanta report, organizer panel with their particip
         ->assertSeeIn('#panel-participation .email', 'Des chaussettes ?')
         ->click('#tab-organization')
         ->assertSee('Alice')
-        // "À traiter": the report, the bounce with its reason
+        // To deal with: the report, the bounce with its reason
         ->assertCount('.pg-table .pg-status--warn', 1)
-        ->assertSeeIn('.pg-table .pg-status--warn', 'Mauvais destinataire')
+        ->assertSeeIn('.pg-table .pg-status--warn', trans('organizer.report.not_me'))
         // Bob's report comes before his bounce: only Chloe shows the failure
         ->assertCount('.pg-table .pg-status--err', 1)
-        ->assertSeeIn('.todo-error', 'Adresse inexistante');
+        ->assertSeeIn('.todo-error', trans('common.email.bounce.address'));
     $org->click('.pg-table tr.participant-row >> nth=2 >> .participant-actions')
         ->click('.pg-table tr.participant-row >> nth=2 >> .participant-resend')
         // Sent again: no more failure for the one retried
@@ -205,7 +205,8 @@ test('the full flow: draw, dearSanta report, organizer panel with their particip
 
     // Add one, then two added and one removed at once
     $org->click('button.participant-add')
-        ->assertSeeIn('[role=dialog]', 'a eu lieu aujourd')
+        // How long ago the targets were drawn, in the browser's own words
+        ->assertSeeIn('[role=dialog]', 'aujourd')
         ->type('[role=dialog] input >> nth=0', 'Dan')
         ->type('[role=dialog] input >> nth=1', 'dan@example.com')
         ->click('.k-dlg-ok')
@@ -238,17 +239,17 @@ test('the full flow: draw, dearSanta report, organizer panel with their particip
         ->assertButtonDisabled('.k-dlg-ok')
         ->type('.k-dlg-word', 'oui')
         ->assertButtonDisabled('.k-dlg-ok')
-        ->type('.k-dlg-word', 'révéler')
+        ->type('.k-dlg-word', trans('pages.reveal.word'))
         ->click('.k-dlg-ok')
         ->assertCount('.pg-table td.target:not(:has(.pg-secret))', 5)
         ->assertButtonEnabled('.csv-final');
-    visit($dearSanta)->assertSeeIn('.targets-revealed', 'a consulté');
+    visit($dearSanta)->assertSeeIn('.targets-revealed', trans('pages.participant.secret.revealed'));
 
     // Purge needs the confirmation word
     $org->click('.purge-open')
         ->type('.k-dlg-word', 'nope')
         ->assertButtonDisabled('.k-dlg-ok')
-        ->type('.k-dlg-word', 'supprimer')
+        ->type('.k-dlg-word', trans('pages.purge.word'))
         ->click('.k-dlg-ok')
         ->assertPresent('.pq--success[role=dialog]')
         ->assertNoJavaScriptErrors();
@@ -267,7 +268,7 @@ test('withdrawing takes typing your own name, and the organizer can bring them b
         ->assertSeeIn('[role=dialog]', $participant->name);
 
     // Another word doesn't do
-    $page->type('.k-dlg-word', 'Me désister')
+    $page->type('.k-dlg-word', trans('pages.withdraw.ok'))
         ->assertButtonDisabled('.k-dlg-ok');
     expect($participant->fresh()->withdrawn_at)->toBeNull();
 

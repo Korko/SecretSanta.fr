@@ -411,15 +411,16 @@ test('the targets cannot be downloaded until the event is over or they are revea
     ajaxGet(URL::signedRoute('organizerPanel.csvFinal', ['draw' => $draw]))->assertForbidden();
 });
 
-test('the CSV comments follow the locale', function (): void {
+test('the CSV comments follow the locale', function (string $locale, string $today): void {
+    $this->travelTo('2026-12-01');
     $draw = Draw::factory()->hasParticipants(3)->create();
+    App::setLocale($locale);
 
-    App::setLocale('en');
-    expect($draw->initialCsv())->toContain('# This file can be used to prefill the participants');
-
-    App::setLocale('fr');
-    expect($draw->initialCsv())->toContain('# Ce fichier peut être utilisé pour préremplir les participants');
-});
+    expect(csvRows($draw->initialCsv(), comments: true))->toBe([
+        ['# '.trans('common.csv.generated', ['date' => $today, 'app' => config('app.name'), 'url' => config('app.url')], $locale)],
+        ['# '.trans('common.csv.usage', locale: $locale)],
+    ]);
+})->with([['fr', '01/12/2026'], ['en', '12/01/2026']]);
 
 test('the organizer recap dates follow the email locale', function (): void {
     $draw = Draw::factory()->create(['expires_at' => '2026-12-24']);

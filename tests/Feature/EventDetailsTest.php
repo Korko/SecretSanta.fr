@@ -33,8 +33,8 @@ it('shows the date, the location and the budget in the draw email', function ():
 
     foreach (mailParts(new TargetDrawn()->toMail($participant)) as $part) {
         expect($part)->toContain('jeudi 24 décembre 2026')
-            ->toContain('Lieu')->toContain("Chez l'oncle")
-            ->toContain('Budget par cadeau')->toContain("20\u{A0}€");
+            ->toContain(trans('emails.event.location'))->toContain("Chez l'oncle")
+            ->toContain(trans('emails.event.budget'))->toContain("20\u{A0}€");
     }
 });
 
@@ -44,9 +44,9 @@ it('leaves the location and the budget out of the draw email when not given', fu
     $participant = Draw::factory()->hasParticipants(3)->create(['location' => null, 'budget' => null])->participants->first();
 
     foreach (mailParts(new TargetDrawn()->toMail($participant)) as $part) {
-        expect($part)->toContain('Le jour J')
-            ->not->toContain('Lieu')
-            ->not->toContain('Budget');
+        expect($part)->toContain(trans('emails.event.heading'))
+            ->not->toContain(trans('emails.event.location'))
+            ->not->toContain(trans('emails.event.budget'));
     }
 });
 
