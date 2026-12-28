@@ -340,6 +340,7 @@ it('gives an organizer taking part another link to their panel when fixing their
         ->and($organizer->fresh()->email)->toBe('fixed@example.com');
     $this->get($replaced)->assertGone();
     $this->get($draw->fresh()->panelUrl())->assertSuccessful();
+    Notification::assertSentTo($organizer, TargetDrawn::class, fn (TargetDrawn $notification, array $channels, Participant $notifiable): bool => str_contains(mailParts($notification->toMail($notifiable))['text'], (string) $draw->fresh()->panelUrl()));
 
     // The administrator still finds the draw of whoever writes to them with the old link
     expect(commandTables('secretsanta:list-draw', ['url' => $replaced]))->not->toBeEmpty();
