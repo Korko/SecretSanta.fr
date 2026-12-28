@@ -11,10 +11,13 @@ use App\Notifications\OrganizerRecap;
 use App\Notifications\TargetDrawn;
 use Illuminate\Contracts\Mail\Factory as MailFactory;
 use Illuminate\Contracts\Mail\Mailer;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Symfony\Component\Mailer\Exception\UnexpectedResponseException;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mime\Address;
 
@@ -152,3 +155,17 @@ it('forgets why a mail bounced once it is sent again or read after all', functio
 
     expect($mail->fresh()->error_code)->toBeNull();
 })->with(['markAsCreated', 'markAsSending', 'markAsRead']);
+
+it('keeps the address refused by the mail server out of the log', function (): void {
+    $logged = [];
+    Log::listen(function (MessageLogged $log) use (&$logged): void {
+        $logged[] = $log;
+    });
+
+    report(new UnexpectedResponseException('Expected response code "250" but got code "550", with message "550 5.1.1 <someone@example.com>: User unknown".', 550));
+
+    expect($logged)->toHaveCount(1)
+        ->and($logged[0]->message.$logged[0]->context['exception'])->not->toContain('someone@example.com')
+        // The rest says what happened
+        ->and($logged[0]->message)->toContain('User unknown');
+});
