@@ -291,6 +291,18 @@ test('the organizer cannot go over the participants limit, and is told who to co
     Notification::assertNothingSent();
 });
 
+test('the organizer changing far too many participants is refused without checking each one', function (array $change): void {
+    config(['app.max_participants' => 4, 'app.email' => 'admin@example.com']);
+    $draw = Draw::factory()->hasParticipants(3)->create();
+
+    changeParticipants($draw, $change)
+        ->assertStatus(422)
+        ->assertJsonPath('errors', ['participants' => [trans('validation.custom.randomform.participants.max', ['max' => 4, 'email' => 'admin@example.com'])]]);
+})->with([
+    'added' => [['add' => array_fill(0, 5, ['name' => '', 'email' => 'not an email'])]],
+    'removed' => [['remove' => array_fill(0, 5, 'unknown')]],
+]);
+
 test('a draw over the participants limit can still lose someone', function (): void {
     Notification::fake();
     config(['app.max_participants' => 4]);
