@@ -13,24 +13,3 @@ dataset('invalid participants list', fn (): array => [
         ['name' => uniqid(), 'email' => 'test3@test.com', 'exclusions' => [1]],
     ]],
 ]);
-
-// Valid list where a solution is possible
-dataset('valid participants list', fn (): array => [
-    [[
-        ['name' => uniqid(), 'email' => 'test@test.com', 'exclusions' => []],
-        ['name' => uniqid(), 'email' => 'test2@test.com', 'exclusions' => []],
-        ['name' => uniqid(), 'email' => 'test3@test.com', 'exclusions' => []],
-    ]],
-]);
-
-// Valid list where there's only one solution
-dataset('unique participants list', fn (): array => [
-    [
-        [
-            ['name' => uniqid(), 'email' => 'test@test.com', 'exclusions' => [2]],
-            ['name' => uniqid(), 'email' => 'test2@test.com', 'exclusions' => [0]],
-            ['name' => uniqid(), 'email' => 'test3@test.com', 'exclusions' => [1]],
-        ],
-        [1, 2, 0],
-    ],
-]);

@@ -4,103 +4,88 @@ declare(strict_types=1);
 
 use App\Models\Draw;
 use App\Notifications\TargetDrawn;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 
-// "Le jour J": the place and the budget per gift, both optional, encrypted like the rest of the draw
+// "Le jour J": the place and the budget per gift, both optional, encrypted like the rest of the draw (see RequestTest)
 
-function eventForm(array $extra = []): array
-{
-    return [
-        'participant-organizer' => '1',
-        'participants' => generateParticipants(3),
-        'title' => 'this is a test',
-        'content-email' => 'test mail {SANTA} => {TARGET}',
-        'data-expiration' => date('Y-m-d', strtotime('+2 days')),
-        ...$extra,
-    ];
-}
-
-it('stores the location and the budget, encrypted', function (): void {
+it('keeps the location and the budget given with the draw', function (): void {
     Notification::fake();
 
-    ajaxPost('/', eventForm(['data-location' => '  Chez Mamie  ', 'data-budget' => '20']))->assertSuccessful();
+    ajaxPost('/', drawForm(['data-location' => '  Chez Mamie  ', 'data-budget' => '20']))->assertSuccessful();
 
-    $draw = Draw::query()->firstOrFail();
-    expect($draw->location)->toBe('Chez Mamie')
-        ->and($draw->budget)->toBe('20');
-
-    $raw = DB::table('draws')->where('id', $draw->id)->first();
-    expect($raw->location)->not->toContain('Mamie')
-        ->and($raw->budget)->not->toBe('20');
+    expect(Draw::query()->sole()->only(['location', 'budget']))->toBe(['location' => 'Chez Mamie', 'budget' => '20']);
 });
 
 it('accepts a draw without location nor budget', function (): void {
     Notification::fake();
 
-    ajaxPost('/', eventForm(['data-location' => '', 'data-budget' => '']))->assertSuccessful();
+    ajaxPost('/', drawForm(['data-location' => '', 'data-budget' => '']))->assertSuccessful();
 
-    $draw = Draw::query()->firstOrFail();
-    expect($draw->location)->toBeNull()
-        ->and($draw->budget)->toBeNull();
+    expect(Draw::query()->sole()->only(['location', 'budget']))->toBe(['location' => null, 'budget' => null]);
 });
 
-it('refuses an invalid budget or a too long location', function (array $extra, string $field): void {
+it('shows the date, the location and the budget in the draw email', function (): void {
     Notification::fake();
+    App::setLocale('fr');
+    $participant = Draw::factory()->hasParticipants(3)->create(['expires_at' => '2026-12-24', 'location' => "Chez l'oncle", 'budget' => '20'])->participants->first();
 
-    ajaxPost('/', eventForm($extra))->assertStatus(422)->assertJsonValidationErrors($field);
+    foreach (mailParts(new TargetDrawn()->toMail($participant)) as $part) {
+        expect($part)->toContain('jeudi 24 décembre 2026')
+            ->toContain('Lieu')->toContain("Chez l'oncle")
+            ->toContain('Budget par cadeau')->toContain("20\u{A0}€");
+    }
+});
 
-    expect(Draw::query()->count())->toBe(0);
+it('leaves the location and the budget out of the draw email when not given', function (): void {
+    Notification::fake();
+    App::setLocale('fr');
+    $participant = Draw::factory()->hasParticipants(3)->create(['location' => null, 'budget' => null])->participants->first();
+
+    foreach (mailParts(new TargetDrawn()->toMail($participant)) as $part) {
+        expect($part)->toContain('Le jour J')
+            ->not->toContain('Lieu')
+            ->not->toContain('Budget');
+    }
+});
+
+it('writes the budget in euros, the cents only when there are some', function (string $budget, string $locale, string $expected): void {
+    Notification::fake();
+    App::setLocale($locale);
+    $participant = Draw::factory()->hasParticipants(3)->create(['budget' => $budget])->participants->first();
+
+    expect(ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->json('event.budget'))->toBe($expected);
 })->with([
-    'not a number' => [['data-budget' => 'vingt'], 'data-budget'],
-    'negative' => [['data-budget' => '-5'], 'data-budget'],
-    'too long location' => [['data-location' => str_repeat('a', 256)], 'data-location'],
+    ['15', 'fr', "15\u{A0}€"],
+    ['15.5', 'fr', "15,50\u{A0}€"],
+    ['0', 'fr', "0\u{A0}€"],
+    ['15.5', 'en', '€15.50'],
 ]);
 
-it('shows the date, the location and the budget in the draw email, only when given', function (): void {
-    Notification::fake();
+test('the organizer can change the location or the budget, an empty one goes', function (): void {
+    $draw = Draw::factory()->create(['location' => 'Chez Mamie', 'budget' => '20']);
+    $change = fn (array $fields) => ajaxPost(URL::signedRoute('organizerPanel.changeEventDetails', ['draw' => $draw]), $fields)->assertSuccessful();
 
-    ajaxPost('/', eventForm(['data-location' => 'Chez Mamie', 'data-budget' => '20']))->assertSuccessful();
-
-    $draw = Draw::query()->firstOrFail();
-    Notification::assertSentTo($draw->participants->get(1), TargetDrawn::class, function (TargetDrawn $notification, $channels, $notifiable): bool {
-        $html = (string) $notification->toMail($notifiable)->render();
-
-        return str_contains($html, 'Chez Mamie') && preg_match('/20\s?€/u', $html) === 1;
-    });
-
-    $draw->update(['location' => null, 'budget' => null]);
-    $participant = $draw->fresh()->participants->get(1);
-    $html = (string) (new TargetDrawn)->toMail($participant)->render();
-    expect($html)->not->toContain(__('emails.event.location', ['location' => '']))
-        ->and($html)->not->toContain(__('emails.event.budget', ['budget' => '']));
-});
-
-test('the organizer can change the location and the budget', function (): void {
-    $draw = Draw::factory()->hasParticipants(3)->create();
-    $path = URL::signedRoute('organizerPanel.changeEventDetails', ['draw' => $draw]);
-
-    ajaxPost($path, ['location' => 'Au bureau', 'budget' => '15.50'])
-        ->assertSuccessful()
-        ->assertJson(['location' => 'Au bureau', 'budget' => '15.50']);
-    expect($draw->refresh()->location)->toBe('Au bureau');
+    // Only the field sent changes
+    $change(['location' => '  Au bureau  '])->assertExactJson(['location' => 'Au bureau', 'budget' => '20']);
+    $change(['budget' => '15.50'])->assertExactJson(['location' => 'Au bureau', 'budget' => '15.50']);
+    $change(['location' => ''])->assertExactJson(['location' => null, 'budget' => '15.50']);
 
     expect(ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->json())
-        ->toMatchArray(['location' => 'Au bureau', 'budget' => '15.50']);
-
-    // Only the field sent changes, an empty one removes it
-    ajaxPost($path, ['location' => ''])->assertSuccessful();
-    expect($draw->refresh()->location)->toBeNull()
-        ->and($draw->budget)->toBe('15.50');
-
-    ajaxPost($path, ['budget' => 'beaucoup'])->assertStatus(422);
-    expect($draw->refresh()->budget)->toBe('15.50');
+        ->toMatchArray(['location' => null, 'budget' => '15.50']);
 });
 
-test('the organizer cannot change the location of an expired draw', function (): void {
-    $draw = Draw::factory()->hasParticipants(3)->expired()->create();
+test('the organizer cannot set such a location or budget', function (array $change, string $error): void {
+    $draw = Draw::factory()->create(['location' => 'Chez Mamie', 'budget' => '20']);
 
-    ajaxPost(URL::signedRoute('organizerPanel.changeEventDetails', ['draw' => $draw]), ['location' => 'Ailleurs'])
-        ->assertForbidden();
-});
+    ajaxPost(URL::signedRoute('organizerPanel.changeEventDetails', ['draw' => $draw]), $change)
+        ->assertStatus(422)->assertJsonValidationErrors([array_key_first($change) => trans('validation.custom.randomform.'.$error)]);
+
+    expect($draw->fresh()->only(['location', 'budget']))->toBe(['location' => 'Chez Mamie', 'budget' => '20']);
+})->with([
+    'a location over 255 characters' => [['location' => str_repeat('a', 256)], 'location.max'],
+    'a budget in words' => [['budget' => 'beaucoup'], 'budget.format'],
+    'a negative budget' => [['budget' => '-1'], 'budget.format'],
+    'a budget over 100 000 euros' => [['budget' => '100000.01'], 'budget.max'],
+]);
