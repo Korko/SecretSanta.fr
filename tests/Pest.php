@@ -3,12 +3,15 @@
 declare(strict_types=1);
 
 use App\Models\Draw;
+use App\Models\Participant;
 use App\Services\DrawFormHandler;
 use DG\BypassFinals;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\TestCase;
 
@@ -55,21 +58,6 @@ uses(DatabaseMigrations::class, DatabaseTransactions::class)->in('Feature');
 |
 */
 
-function assertHasMailPushed($class, $recipient = null, ?Closure $callback = null): void
-{
-    Mail::assertSent($class, function ($mail) use ($recipient, $callback): bool {
-        if ($recipient === null || $mail->hasTo($recipient)) {
-            if ($callback instanceof Closure) {
-                $callback($mail);
-            }
-
-            return true;
-        }
-
-        return false;
-    });
-}
-
 function prepareAjax($headers = []): TestCase
 {
     $headers += [
@@ -96,6 +84,71 @@ function ajaxDelete($url, $headers = []): TestResponse
     return prepareAjax($headers)->json('DELETE', $url);
 }
 
+// The home page form, valid: a test only gives what it is about
+function drawForm(array $overrides = []): array
+{
+    return [
+        'participant-organizer' => '1',
+        'participants' => generateParticipants(3),
+        'title' => 'this is a test',
+        'content-email' => 'test mail {SANTA} => {TARGET}',
+        'data-expiration' => now()->addDays(2)->toDateString(),
+        ...$overrides,
+    ];
+}
+
+// The same, sent by an organizer who doesn't take part
+function outsiderForm(array $overrides = []): array
+{
+    return drawForm([
+        'participant-organizer' => '0',
+        'organizer' => ['name' => 'foo', 'email' => 'foo@foobar.com'],
+        ...$overrides,
+    ]);
+}
+
+// Draws whose pairs a test knows
+
+// The first participant gives to the second, and so on, the last one to the first
+function drawInCircle(int $count, array $attributes = []): Draw
+{
+    return drawAs([...range(1, $count - 1), 0], $attributes);
+}
+
+// The first two give to each other, and so do the last two
+function drawInPairs(): Draw
+{
+    return drawAs([1, 0, 3, 2]);
+}
+
+/** @param  list<int>  $targets  who each participant gives to, by their positions */
+function drawAs(array $targets, array $attributes = []): Draw
+{
+    $draw = Draw::factory()->hasParticipants(count($targets))->create($attributes);
+    foreach ($targets as $santa => $target) {
+        $draw->participants[$target]->santa()->associate($draw->participants[$santa])->save();
+    }
+
+    return $draw->fresh();
+}
+
+// From their page: a message to their santa, a gift idea for someone else than their target, their withdrawal
+
+function writeToSanta(Participant $participant, string $content): void
+{
+    ajaxPost(URL::signedRoute('dearSanta.contact', ['participant' => $participant]), ['content' => $content])->assertSuccessful();
+}
+
+function giveIdea(Participant $sender, Participant $recipient, string $content): void
+{
+    ajaxPost(URL::signedRoute('dearSanta.suggest', ['participant' => $sender]), ['recipient' => $recipient->hash, 'content' => $content])->assertSuccessful();
+}
+
+function withdraw(Participant $participant): void
+{
+    ajaxPost(URL::signedRoute('dearSanta.withdraw', ['participant' => $participant]))->assertSuccessful();
+}
+
 function createServiceDraw($participants): Draw
 {
     return (new DrawFormHandler)
@@ -104,6 +157,48 @@ function createServiceDraw($participants): Draw
         ->withTitle('test mail {SANTA} => {TARGET} title')
         ->withBody('test mail {SANTA} => {TARGET} body')
         ->save();
+}
+
+// What the recipient reads: the HTML part, its entities decoded, then the text one
+function mailParts(MailMessage $mail): array
+{
+    return [
+        'html' => html_entity_decode((string) $mail->render(), ENT_QUOTES),
+        'text' => view($mail->view[1], $mail->data())->render(),
+    ];
+}
+
+// The cells of the tables written by a command: a row per line, the headers included
+function commandTables(string $command, array $arguments = []): array
+{
+    expect(Artisan::call($command, $arguments))->toBe(0);
+
+    $lines = explode("\n", (string) preg_replace('/\e\[[\d;]*m/', '', Artisan::output()));
+
+    return array_values(array_map(
+        fn (string $line): array => array_map(mb_trim(...), array_slice(explode('|', $line), 1, -1)),
+        array_filter(str_replace('│', '|', $lines), fn (string $line): bool => str_contains($line, '|'))
+    ));
+}
+
+// The rows of a CSV sent or downloaded: it starts with a BOM, for Excel, and its lines starting with # are comments
+function csvRows(string $csv): array
+{
+    expect($csv)->toStartWith("\xEF\xBB\xBF");
+
+    return array_values(array_filter(
+        array_map(fn (string $line): array => str_getcsv($line, escape: '\\'), explode("\n", mb_substr($csv, 1))),
+        fn (array $row): bool => ! str_starts_with((string) $row[0], '#')
+    ));
+}
+
+// Everyone gives to one other person and is given to by one
+function expectValidPairs(Draw $draw, int $count): void
+{
+    $participants = $draw->participants()->with('target')->get();
+    expect($participants)->toHaveCount($count)
+        ->and($participants->map(fn (Participant $participant): int => $participant->target->id)->unique())->toHaveCount($count)
+        ->and($participants->every(fn (Participant $participant): bool => $participant->target->isNot($participant)))->toBeTrue();
 }
 
 function generateParticipants(int $totalParticipants, bool $withExclusions = true): array
