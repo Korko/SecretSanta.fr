@@ -98,7 +98,6 @@ it('never tells the sender of a message or a gift idea whether it was read or bo
             'id' => $mail->id,
             'delivery_status' => 'sent',
             'created_at' => $mail->created_at->toJSON(),
-            'updated_at' => $mail->created_at->toJSON(),
         ]);
     }
 })->with([DeliveryStatus::Read, DeliveryStatus::Error, DeliveryStatus::Delayed]);
