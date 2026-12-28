@@ -79,16 +79,17 @@ it('gives the page a working link for each thing it does', function (): void {
 
     $links = $this->get(URL::signedRoute('dearSanta', ['participant' => $participant]))->assertSuccessful()->viewData('routes');
 
+    // Each answer tells that the link did its own job
     $page = ajaxGet($links['fetchUrl'])->assertJsonPath('participant.hash', $participant->hash);
-    ajaxGet($links['fetchStateUrl'])->assertSuccessful();
-    ajaxPost($page->json('resendTargetEmailsUrl'))->assertSuccessful();
-    ajaxPost($links['contactUrl'], ['content' => 'I love blue'])->assertSuccessful();
-    ajaxPost($links['suggestUrl'], ['recipient' => $other->hash, 'content' => 'A scarf'])->assertSuccessful();
-    ajaxPost($links['reportUrl'], ['reason' => 'not_me'])->assertSuccessful();
-    ajaxPost($links['requestEmailChangeUrl'], ['email' => 'new@example.com'])->assertSuccessful();
+    ajaxGet($links['fetchStateUrl'])->assertJsonCount(1, 'targetMessages');
+    ajaxPost($page->json('resendTargetEmailsUrl'))->assertExactJson(['message' => trans('message.sent')]);
+    ajaxPost($links['contactUrl'], ['content' => 'I love blue'])->assertJsonPath('email.mail_body', 'I love blue');
+    ajaxPost($links['suggestUrl'], ['recipient' => $other->hash, 'content' => 'A scarf'])->assertJsonPath('suggestion.recipient', $other->name);
+    ajaxPost($links['reportUrl'], ['reason' => 'not_me'])->assertJsonPath('report', 'not_me');
+    ajaxPost($links['requestEmailChangeUrl'], ['email' => 'new@example.com'])->assertJsonPath('pendingEmail', 'new@example.com');
     ajaxPost($links['changeEmailUrl'], ['code' => 'not it'])->assertJsonValidationErrors(['code' => trans('dearsanta.email.wrong_code')]);
     ajaxPost($links['broadcastAuthUrl'], ['socket_id' => 'not one'])->assertJsonValidationErrors('socket_id');
-    ajaxPost($links['withdrawUrl'])->assertSuccessful();
+    ajaxPost($links['withdrawUrl'])->assertJsonPath('message', trans('dearsanta.withdraw.done', ['organizer' => $participant->draw->organizer_name]));
 });
 
 it('leaves the location and the budget out when not given', function (): void {

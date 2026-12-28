@@ -71,9 +71,9 @@ test('the organizer can change the location or the budget, an empty one goes', f
     $change(['location' => '  Au bureau  '])->assertExactJson(['location' => 'Au bureau', 'budget' => '20']);
     $change(['budget' => '15.50'])->assertExactJson(['location' => 'Au bureau', 'budget' => '15.50']);
     $change(['location' => ''])->assertExactJson(['location' => null, 'budget' => '15.50']);
+    expect($draw->fresh()->only(['location', 'budget']))->toBe(['location' => null, 'budget' => '15.50']);
 
-    expect(ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->json())
-        ->toMatchArray(['location' => null, 'budget' => '15.50']);
+    $change(['budget' => ''])->assertExactJson(['location' => null, 'budget' => null]);
 });
 
 test('the organizer cannot set such a location or budget', function (array $change, string $error): void {

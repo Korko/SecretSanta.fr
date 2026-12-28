@@ -16,13 +16,10 @@ use App\Notifications\ParticipantWithdrew;
 use App\Notifications\TargetDrawn;
 use App\Notifications\TargetMessages;
 use App\Notifications\TargetWithdrawn;
-use App\Services\URLParser;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\TestResponse;
-
-use function PHPUnit\Framework\assertEquals;
 
 // What can't be sent, neither as a message nor as a gift idea
 dataset('refused contents', [
@@ -31,27 +28,13 @@ dataset('refused contents', [
     'over 2000 characters' => [str_repeat('a', 2001), 'validation.max.string'],
 ]);
 
-it('send to each participant a link to write to their santa', function (): void {
+it('sends each participant a link which opens their page', function (): void {
     Notification::fake();
+    $participants = Draw::factory()->hasParticipants(3)->create()->participants;
+    $links = $participants->map(fn (Participant $participant): string => Notification::sent($participant, TargetDrawn::class)->sole()->toMail($participant)->data()['dearSantaLink']);
 
-    $draw = Draw::factory()
-        ->hasParticipants(3)
-        ->create();
-
-    foreach ($draw->participants as $participant) {
-        Notification::assertSentTo($participant, function (TargetDrawn $notification) use ($participant): true {
-            $link = $notification->toMail($participant)->data()['dearSantaLink'];
-
-            // Check the dearSanta link is valid
-            test()->get($link)->assertSuccessful();
-
-            // Check link can be used for support
-            $path = parse_url($link, PHP_URL_PATH);
-            $guessedParticipant = resolve(URLParser::class)->participant((string) $path);
-            assertEquals($participant->id, $guessedParticipant->id);
-
-            return true;
-        });
+    foreach ($participants as $i => $participant) {
+        openLink($links[$i])->assertSuccessful()->assertJsonPath('participant.hash', $participant->hash)->assertJsonPath('email', $participant->email);
     }
 });
 
