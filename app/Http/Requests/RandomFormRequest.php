@@ -48,8 +48,8 @@ final class RandomFormRequest extends Request
         return [
             'participant-organizer.required' => __('validation.custom.randomform.participant-organizer.required'),
             'organizer.name.required' => __('validation.custom.randomform.organizer.name.required'),
-            'organizer.email.required' => __('validation.custom.randomform.organizer.email.required'),
-            'organizer.email.email' => __('validation.custom.randomform.organizer.email.format'),
+            'organizer.email.required' => __('validation.custom.randomform.participant.email.required'),
+            'organizer.email.email' => __('validation.custom.randomform.participant.email.format'),
             'participants.min' => __('validation.custom.randomform.participants.length'),
             'participants.max' => __('validation.custom.randomform.participants.max', ['max' => $this->maxParticipants(), 'email' => config()->string('app.email')]),
             'participants.*.name.required' => __('validation.custom.randomform.participant.name.required'),

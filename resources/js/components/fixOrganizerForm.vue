@@ -64,7 +64,7 @@
                 <input id="email" name="email" type="email" class="field" :class="{'is-invalid': v$.email.$error || fieldError('email')}" :aria-invalid="v$.email.$error || !!fieldError('email')" v-model.trim="v$.email.$model" placeholder="moi@gmail.com" />
                 <div class="invalid-tooltip" v-if="v$.email.$error || fieldError('email')">
                     <div v-if="v$.email.required.$invalid">{{ $t('validation.custom.fixOrganizer.email.required') }}</div>
-                    <div v-else-if="v$.email.format.$invalid">{{ $t('validation.custom.fixOrganizer.email.format') }}</div>
+                    <div v-else-if="v$.email.format.$invalid">{{ $t('validation.custom.organizer.email.format') }}</div>
                     <div v-else-if="fieldError('email')">{{ fieldError('email') }}</div>
                 </div>
             </div>

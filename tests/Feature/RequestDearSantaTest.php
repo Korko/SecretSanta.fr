@@ -473,8 +473,8 @@ it('refuses to move a participant to an address', function (string $email, strin
 })->with([
     'theirs already' => ['MINE@example.com', 'dearsanta.email.same'],
     'that reported this draw' => ['Refused@example.com', 'organizer.report.refused_email'],
-    'that is not one' => ['not an email', 'validation.custom.dearSanta.email.format'],
-    'left empty' => ['', 'validation.custom.dearSanta.email.required'],
+    'that is not one' => ['not an email', 'validation.custom.organizer.email.format'],
+    'left empty' => ['', 'validation.custom.organizer.email.required'],
 ]);
 
 it('refuses an address that reported the draw since the code was sent there', function (): void {

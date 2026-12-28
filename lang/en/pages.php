@@ -165,8 +165,6 @@ return [
     ],
     'day' => [
         'title' => 'The big day',
-        'location' => 'Location',
-        'budget' => 'Budget per gift, in €',
         'save' => 'Save',
         'help' => 'The participants see this information on their page. All the data will be deleted on {date}.',
         'deletion' => 'All the data will be deleted on {date}.',

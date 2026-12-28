@@ -658,9 +658,9 @@
                     <section class="pg-card pg-card--side" aria-labelledby="t-day">
                         <h2 id="t-day" class="pg-h3"><span class="pg-ico pg-ico--red"><icon name="calendar" :size="18" /></span>{{ $t('pages.day.title') }}</h2>
                         <form v-if="!expired" class="pg-stack" @submit.prevent="saveDay">
-                            <div class="pg-field"><label for="expires_at">{{ $t('organizer.date.label') }}</label><input id="expires_at" v-model="day.date" class="field" type="date" :min="tomorrow" required /></div>
-                            <div class="pg-field"><label for="event_location">{{ $t('pages.day.location') }} <span class="pg-small pg-inline">{{ $t('form.k.optional') }}</span></label><input id="event_location" v-model="day.location" class="field" type="text" maxlength="255" :placeholder="$t('organizer.eventDetails.locationPlaceholder')" /></div>
-                            <div class="pg-field"><label for="event_budget">{{ $t('pages.day.budget') }} <span class="pg-small pg-inline">{{ $t('form.k.optional') }}</span></label><input id="event_budget" v-model="day.budget" class="field" type="number" min="0" step="any" inputmode="decimal" /></div>
+                            <div class="pg-field"><label for="expires_at">{{ $t('form.k.date') }}</label><input id="expires_at" v-model="day.date" class="field" type="date" :min="tomorrow" required /></div>
+                            <div class="pg-field"><label for="event_location">{{ $t('form.k.location') }} <span class="pg-small pg-inline">{{ $t('form.k.optional') }}</span></label><input id="event_location" v-model="day.location" class="field" type="text" maxlength="255" :placeholder="$t('organizer.eventDetails.locationPlaceholder')" /></div>
+                            <div class="pg-field"><label for="event_budget">{{ $t('form.k.budget') }} <span class="pg-small pg-inline">{{ $t('form.k.optional') }}</span></label><input id="event_budget" v-model="day.budget" class="field" type="number" min="0" step="any" inputmode="decimal" /></div>
                             <span class="tag-wrap tag-wrap--kraft pg-self-start"><button type="submit" class="tag-kraft day-save">{{ $t('pages.day.save') }}</button></span>
                         </form>
                         <p class="pg-small">{{ expired ? $t('pages.day.deletion', { date: deletionDateLong }) : $t('pages.day.help', { date: deletionDateLong }) }}</p>

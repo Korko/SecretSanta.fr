@@ -123,10 +123,6 @@ return [
                 'name' => [
                     'required' => 'Der Name des Organisators/der Organisatorin ist erforderlich.',
                 ],
-                'email' => [
-                    'required' => 'Diese E-Mail-Adresse ist erforderlich.',
-                    'format' => 'Das Format dieser Adresse ist ungültig.',
-                ],
             ],
             'participant' => [
                 'name' => [
@@ -142,10 +138,6 @@ return [
         'dearSanta' => [
             'content' => [
                 'required' => 'Der Inhalt der Nachricht ist erforderlich.',
-            ],
-            'email' => [
-                'required' => 'Die neue Adresse ist erforderlich.',
-                'format' => 'Das Adressformat ist ungültig.',
             ],
             'code' => [
                 'required' => 'Der Code ist erforderlich.',
@@ -167,7 +159,6 @@ return [
             ],
             'email' => [
                 'required' => 'Die E-Mail-Adresse ist erforderlich.',
-                'format' => 'Das Format der Adresse ist ungültig.',
             ],
         ],
     ],

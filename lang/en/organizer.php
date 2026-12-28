@@ -10,9 +10,6 @@ return [
         'locationPlaceholder' => 'E.g. at Grandma\'s',
         'saved' => 'Event day details saved',
     ],
-    'date' => [
-        'label' => 'Event date',
-    ],
     'reveal' => [
         'done' => 'Targets revealed to you only on :date. Participants only see that you viewed them.',
         'expired' => 'The event is over: every participant\'s target is now visible.',

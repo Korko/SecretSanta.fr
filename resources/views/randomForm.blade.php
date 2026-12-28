@@ -35,10 +35,10 @@
                     <div class="kt-card carte-etiquette">
                         <span class="kt-hole" aria-hidden="true"></span>
                         @include('partials/illustrations/ficelle-boucle')
-                        <label class="carte-etiquette__label" for="hero-title">@lang('home.hero.event_label')</label>
+                        <label class="carte-etiquette__label" for="hero-title">@lang('form.k.eventLabel')</label>
                         <div class="carte-etiquette__ligne">
-                            <input id="hero-title" class="field field--haut" type="text" autocomplete="off" placeholder="@lang('home.hero.event_placeholder')">
-                            <span class="tag-wrap"><a class="tag-action" href="#form" data-focus-form>@lang('home.hero.go')</a></span>
+                            <input id="hero-title" class="field field--haut" type="text" autocomplete="off" placeholder="@lang('form.k.eventPlaceholder')">
+                            <span class="tag-wrap"><a class="tag-action" href="#form" data-focus-form>@lang('home.nav.go')</a></span>
                         </div>
                         <p class="carte-etiquette__note">@lang('home.hero.no_account')</p>
                     </div>

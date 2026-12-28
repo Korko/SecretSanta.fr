@@ -10,9 +10,6 @@ return [
         'locationPlaceholder' => 'Z. B. bei Oma',
         'saved' => 'Angaben zum großen Tag gespeichert',
     ],
-    'date' => [
-        'label' => 'Datum der Veranstaltung',
-    ],
     'reveal' => [
         'done' => 'Empfänger am :date nur Ihnen angezeigt. Die Teilnehmer sehen nur, dass Sie die Liste eingesehen haben.',
         'expired' => 'Die Veranstaltung ist vorbei: der Empfänger jedes Teilnehmers ist jetzt sichtbar.',

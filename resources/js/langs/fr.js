@@ -201,9 +201,6 @@ export default {
                 "locationPlaceholder": "Par exemple : chez Mamie",
                 "saved": "Infos du jour J enregistrées"
             },
-            "date": {
-                "label": "Date de l'évènement"
-            },
             "reveal": {
                 "done": "Cibles révélées à vous seul(e) le {date}. Les participant(e)s voient seulement que vous les avez consultées.",
                 "expired": "Évènement terminé : la cible de chaque participant(e) est maintenant visible.",
@@ -437,8 +434,6 @@ export default {
             },
             "day": {
                 "title": "Le jour J",
-                "location": "Lieu",
-                "budget": "Budget par cadeau, en €",
                 "save": "Enregistrer",
                 "help": "Les participant(e)s voient ces informations sur leur page. Toutes les données seront supprimées le {date}.",
                 "deletion": "Toutes les données seront supprimées le {date}."
@@ -489,10 +484,6 @@ export default {
                     "organizer": {
                         "name": {
                             "required": "Le nom de l'organisateur/organisatrice est requis."
-                        },
-                        "email": {
-                            "required": "Cette adresse email est requise.",
-                            "format": "Le format de cette adresse est invalide."
                         }
                     },
                     "participant": {
@@ -509,10 +500,6 @@ export default {
                 "dearSanta": {
                     "content": {
                         "required": "Le contenu du message est requis."
-                    },
-                    "email": {
-                        "required": "La nouvelle adresse est requise.",
-                        "format": "Le format de l'adresse n'est pas valide."
                     },
                     "code": {
                         "required": "Le code est requis."
@@ -533,8 +520,7 @@ export default {
                         "format": "L'URL n'est pas valide."
                     },
                     "email": {
-                        "required": "L'adresse email est requise.",
-                        "format": "Le format de l'adresse n'est pas valide."
+                        "required": "L'adresse email est requise."
                     }
                 }
             }
