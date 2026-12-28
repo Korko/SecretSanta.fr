@@ -478,15 +478,19 @@ test('the targets show on the organizer panel once the event is over, without re
         ->assertJsonCount(3, 'targets');
 });
 
-test('the organizer can move the event from tomorrow to a year ahead', function (string $day): void {
+test('the organizer can move the event from tomorrow to a year ahead', function (string $day, string $end, string $deletion): void {
     $this->travelTo('2026-12-01 15:00');
     $draw = Draw::factory()->create();
 
+    // The panel then shows when it ends, and when its data goes
     ajaxPost(URL::signedRoute('organizerPanel.changeDate', ['draw' => $draw]), ['expires_at' => $day])
-        ->assertSuccessful()->assertJsonPath('expires_at', $day);
+        ->assertSuccessful()->assertExactJson(['expires_at' => $day, 'ends_at' => $end, 'deleted_at' => $deletion]);
 
     expect($draw->fresh()->expires_at->toDateString())->toBe($day);
-})->with(['2026-12-02', '2027-12-01']);
+})->with([
+    ['2026-12-02', '2026-12-02T23:00:00.000000Z', '2027-01-02'],
+    ['2027-12-01', '2027-12-01T23:00:00.000000Z', '2028-01-01'],
+]);
 
 test('the organizer cannot move the event', function (string $day, string $error): void {
     $this->travelTo('2026-12-01 15:00');
