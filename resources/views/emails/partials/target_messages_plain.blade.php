@@ -5,7 +5,7 @@
 
 @foreach ($targetMessages as $targetMessage)
 {!! $targetMessage['date'] !!}
-> {!! $targetMessage['content'] !!}
+@include('emails/partials/quote_plain', ['text' => $targetMessage['content']])
 
 @endforeach
 @endif
@@ -16,7 +16,7 @@
 
 @foreach ($giftSuggestions as $giftSuggestion)
 {!! __('emails.gift.from') !!} : {!! ($giftSuggestion['sender'] ?? null) ?: __('emails.gift.anonymous') !!} - {!! $giftSuggestion['date'] !!}
-> {!! $giftSuggestion['content'] !!}
+@include('emails/partials/quote_plain', ['text' => $giftSuggestion['content']])
 
 @endforeach
 @endif

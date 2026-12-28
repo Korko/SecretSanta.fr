@@ -164,3 +164,22 @@ it('tells the organizer how to delete a draw they did not make, or report it', f
 
     expect((string) new TargetDrawn()->toMail($other)->render())->not->toContain('abuse@example.com');
 });
+
+it('quotes every line of what people wrote in the text part of the emails', function (): void {
+    Notification::fake();
+    // Unquoted, the end of a message could pass for a text of the site
+    $typed = "Hello\r\n\r\nYour draw\nis cancelled\u{2028}bye";
+    $quoted = "> Hello\n> \n> Your draw\n> is cancelled\n> bye";
+
+    $draw = drawInCircle(4, ['mail_body' => $typed]);
+    [$santa, $target, , $other] = $draw->participants;
+    writeToSanta($target, $typed);
+    giveIdea($other, $target, $typed);
+
+    foreach ([new TargetDrawn, new TargetMessages, new DearSanta($target->dearSantas()->sole()), new GiftSuggestion($target->receivedSuggestions()->sole())] as $notification) {
+        $text = mailParts($notification->toMail($santa->fresh()))['text'];
+
+        // As many times as it was written: the target email comes with what the target wrote and was given
+        expect(mb_substr_count($text, $quoted))->toBe(mb_substr_count($text, 'Hello'))->toBeGreaterThan(0);
+    }
+});
