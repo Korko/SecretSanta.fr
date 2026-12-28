@@ -4,7 +4,7 @@
     @parent
 
     @javascript([
-        'alert' => $limitInvalid ? __('error.participantLimit') : session('message', ''),
+        'alert' => $limitInvalid ? __('form.k.failed.limit') : session('message', ''),
         'alertTitle' => $limitInvalid ? __('common.notify.link_used') : __('common.notify.good_to_know'),
         'alertOk' => __('common.notify.understood'),
         'maxParticipants' => $maxParticipants,

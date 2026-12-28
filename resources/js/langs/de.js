@@ -145,7 +145,7 @@ export default {
                 "failed": {
                     "title": "Die Auslosung konnte nicht durchgeführt werden",
                     "no_solution": "Keine Auslosung erfüllt alle Ausschlüsse. Entfernen Sie einige davon und starten Sie die Auslosung erneut.",
-                    "limit": "Die Auslosung hat mit so vielen Teilnehmern und Ausschlüssen zu lange gedauert. Entfernen Sie einige Ausschlüsse und starten Sie die Auslosung erneut.",
+                    "limit": "Dieser Link für eine größere Auslosung wurde bereits verwendet oder ist ungültig. Es gilt die übliche Teilnehmergrenze.",
                     "error": "Bei uns ist ein Fehler aufgetreten. Ihre Teilnehmer sind noch da: Starten Sie die Auslosung in ein paar Minuten erneut."
                 },
                 "stepsNav": "Zu einem Schritt des Formulars",
