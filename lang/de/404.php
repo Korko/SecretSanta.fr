@@ -11,7 +11,7 @@ return [
     'caption' => 'Die Katze war hier…',
     'alt' => 'Ein umgekippter Weihnachtsbaum auf dem Wohnzimmerparkett und eine schwarze Katze, die sich unschuldig davonmacht.',
     'go' => 'Auslosung organisieren',
-    // A participant's link from before their address was corrected (RefuseReplacedLink). body: also what an action
+    // A link from before the address it was sent to was corrected (RefuseReplacedLink). body: also what an action
     // answers, with U+2011 not to cut "E-Mail" at its hyphen
     'replaced' => [
         'title' => 'Dieser Link wurde ersetzt',

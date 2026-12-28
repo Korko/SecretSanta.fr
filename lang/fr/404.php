@@ -11,7 +11,7 @@ return [
     'caption' => 'Le chat est passé par là…',
     'alt' => 'Un sapin de Noël renversé sur le parquet du salon, et un chat noir qui s\'éloigne l\'air de rien.',
     'go' => 'Organiser un tirage',
-    // A participant's link from before their address was corrected (RefuseReplacedLink). body: also what an action
+    // A link from before the address it was sent to was corrected (RefuseReplacedLink). body: also what an action
     // answers, with U+2011 not to cut "e-mail" at its hyphen
     'replaced' => [
         'title' => 'Ce lien a été remplacé',

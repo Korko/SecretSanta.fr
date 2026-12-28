@@ -11,7 +11,7 @@ return [
     'caption' => 'The cat was here…',
     'alt' => 'A Christmas tree knocked over on the living room floor, and a black cat walking away as if nothing happened.',
     'go' => 'Organize a draw',
-    // A participant's link from before their address was corrected (RefuseReplacedLink). body: also what an action answers
+    // A link from before the address it was sent to was corrected (RefuseReplacedLink). body: also what an action answers
     'replaced' => [
         'title' => 'This link has been replaced',
         'eyebrow' => 'Previous link',
