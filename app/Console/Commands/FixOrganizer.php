@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Notifications\OrganizerRecap;
 use App\Notifications\TargetDrawn;
+use App\Services\OrganizerEditor;
 use Exception;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -34,9 +35,6 @@ final class FixOrganizer extends Command
             return;
         }
 
-        // Before changing organizer_email, which the legacy organizer detection compares
-        $organizer = $draw->organizer;
-
         // Keeping the current address only sends the emails again
         $email = $this->stringArgument('email') ?? text(
             label: 'What is the correct email of the organizer?',
@@ -54,22 +52,17 @@ final class FixOrganizer extends Command
         }
 
         if ($changed) {
-            $draw->organizer_email = $email;
-            $draw->save();
+            new OrganizerEditor($draw)->correct($email);
         }
 
         // Like at the draw: taking part, the organizer gets the recap within their target email only
+        $organizer = $draw->organizer;
         if ($organizer === null) {
             $draw->recapMail()->markAsCreated();
             $draw->notify(new OrganizerRecap($draw));
             $this->info('Organizer Recap sent');
 
             return;
-        }
-
-        if ($changed) {
-            $organizer->email = $email;
-            $organizer->save();
         }
 
         $organizer->notifyNow(new TargetDrawn);

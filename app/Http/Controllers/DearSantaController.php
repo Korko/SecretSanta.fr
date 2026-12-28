@@ -61,7 +61,7 @@ final class DearSantaController extends Controller
         // Taking part, the organizer has a single page: their panel, with their participant part in it.
         // Their earlier emails link here: the browser keeps the #secret through the redirect
         if ($participant->isOrganizer()) {
-            return redirect()->to(URL::signedRoute('organizerPanel', ['draw' => $participant->draw->hash]));
+            return redirect()->to(URL::signedRoute('organizerPanel', ['draw' => $participant->draw]));
         }
 
         return response()->view('dearSanta', [

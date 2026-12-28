@@ -28,7 +28,7 @@ final class OrganizerController extends Controller
     public function view(Draw $draw): Response
     {
         return response()->view('organizer', [
-            'draw' => $draw->hash,
+            'draw' => $draw,
             // Taking part, the organizer's participant page is part of their panel, until the event is over
             // like the participant pages (see Participant::resolveRouteBinding)
             'participantRoutes' => $draw->organizer instanceof Participant && ! $draw->expired ? DearSantaController::routes($draw->organizer) : null,

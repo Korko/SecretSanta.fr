@@ -5,13 +5,13 @@ declare(strict_types=1);
 use App\Models\Draw;
 use App\Models\Participant;
 use App\Notifications\TargetDrawn;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 
-// The organizer corrects a participant's address: the links sent before stop working, whoever got them, and say to
-// open the latest email
+// An address was corrected: the links sent there before stop working, whoever got them, and say to open the latest email
 
 beforeEach(fn () => Notification::fake());
 
@@ -100,3 +100,101 @@ test('the organizer correcting their own address keeps their panel and their par
     expect(receivedLink($draw->fresh()->organizer))->toBe($panel);
     ajaxGet($participation['fetchUrl'])->assertSuccessful()->assertJsonPath('email', 'orga@example.com');
 })->with(['recorded with the draw' => true, 'a draw from before it was' => false]);
+
+// The organizer's own address was the wrong one: whoever got the link of their panel could do everything they can
+
+function correctOrganizer(Draw $draw, string $email): Draw
+{
+    test()->artisan('secretsanta:fix-organizer', ['url' => participantLink($draw), 'email' => $email, '--force' => true])->assertSuccessful();
+
+    return $draw->fresh();
+}
+
+test('the link of a panel sent to a wrong address says to open the new one', function (bool $takesPart, bool $recorded): void {
+    $draw = $takesPart ? createServiceDraw(generateParticipants(3)) : drawInCircle(3, ['organizer_participates' => false]);
+    if (! $recorded) {
+        $draw->update(['organizer_participant_id' => null]);
+        $draw->organizer_participates = null;
+        $draw->save();
+    }
+
+    $first = $draw->panelUrl();
+    openLink($first)->assertSuccessful();
+
+    $second = correctOrganizer($draw, 'wrong.again@example.com')->panelUrl();
+    $third = ($draw = correctOrganizer($draw, 'orga@example.com'))->panelUrl();
+
+    foreach ([$first, $second] as $link) {
+        $this->flushHeaders()->get($link)->assertGone()->assertSee(trans('404.replaced.body'), false);
+    }
+
+    openLink($third)->assertSuccessful()->assertJsonPath('organizerName', $draw->organizer_name);
+
+    // Taking part, a link to their participant page leads there too
+    expect($draw->organizer instanceof Participant)->toBe($takesPart);
+    if ($takesPart) {
+        $this->get($draw->organizer->signedRoute('dearSanta'))->assertRedirect(explode('#', $third)[0]);
+    }
+})->with([
+    'taking part' => [true, true],
+    'taking part, in a draw from before the organizer was recorded' => [true, false],
+    'not taking part' => [false, true],
+]);
+
+test('a panel opened with a replaced link can do nothing anymore, nor can the participant part it holds', function (): void {
+    $draw = createServiceDraw(generateParticipants(3));
+    $parameters = ['draw' => $draw, 'participant' => $draw->organizer];
+    $routes = collect(Route::getRoutes()->getRoutes())
+        ->filter(fn (RoutingRoute $route): bool => array_intersect(['draw', 'participant'], $route->parameterNames()) !== [])
+        ->keyBy(fn (RoutingRoute $route): string => $route->getName());
+    expect($routes)->toHaveKeys(['organizerPanel.fetch', 'organizerPanel.delete', 'organizerPanel.changeEmail', 'organizerPanel.broadcastAuth', 'dearSanta', 'dearSanta.fetch']);
+    // The deletion needs a deadline, the others don't mind
+    $links = $routes->map(fn (RoutingRoute $route, string $name): string => URL::temporarySignedRoute($name, 3600, array_intersect_key($parameters, array_flip($route->parameterNames()))));
+
+    correctOrganizer($draw, 'orga@example.com');
+
+    foreach ($links as $name => $link) {
+        prepareAjax()->json($routes[$name]->methods()[0], $link)->assertGone()->assertJsonPath('message', trans('404.replaced.body'));
+    }
+});
+
+test('every link of the new panel works', function (): void {
+    $draw = correctOrganizer(createServiceDraw(generateParticipants(3)), 'orga@example.com');
+
+    $page = html_entity_decode($this->get($draw->panelUrl())->assertSuccessful()->getContent()).openLink($draw->panelUrl())->getContent();
+    preg_match_all('~https?://[^"]+signature=\w+~', str_replace('\/', '/', $page), $links);
+
+    // Called with each method they take, whatever they answer to an empty request. The one that deletes comes last
+    $called = [];
+    foreach (collect($links[0])->unique()->sortBy(fn (string $link): bool => str_contains($link, 'expires=')) as $link) {
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            if ($route->matches(Request::create($link), includingMethod: false)) {
+                $called[] = $route->getName();
+                expect(prepareAjax()->json($route->methods()[0], $link)->status())->not->toBeIn([404, 410], $route->getName());
+            }
+        }
+    }
+
+    expect($called)->toContain('organizerPanel.fetch', 'organizerPanel.delete', 'organizerPanel.changeEmail', 'organizerPanel.broadcastAuth', 'dearSanta.fetch')
+        ->and($draw->fresh())->toBeNull();
+});
+
+test('whoever opened the panel from a wrong address proves nothing about the new one', function (bool $takesPart): void {
+    $draw = $takesPart ? createServiceDraw(generateParticipants(3)) : drawInCircle(3, ['organizer_participates' => false]);
+    openLink($draw->panelUrl())->assertSuccessful();
+    expect($draw->fresh()->organizerReceived())->toBeTrue();
+
+    $draw = correctOrganizer($draw, 'orga@example.com');
+    expect($draw->organizerReceived())->toBeFalse();
+
+    openLink($draw->panelUrl())->assertSuccessful();
+    expect($draw->fresh()->organizerReceived())->toBeTrue();
+})->with(['taking part' => true, 'not taking part' => false]);
+
+test('the email sent again to the organizer at the same address keeps the link of their panel', function (): void {
+    $draw = createServiceDraw(generateParticipants(3));
+    $link = $draw->panelUrl();
+
+    expect(correctOrganizer($draw, $draw->organizer_email)->panelUrl())->toBe($link);
+    openLink($link)->assertSuccessful();
+});

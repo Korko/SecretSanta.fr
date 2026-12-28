@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Notifications\TargetDrawn;
+use App\Services\OrganizerEditor;
 use Exception;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -44,14 +45,12 @@ final class FixParticipant extends Command
         }
 
         if ($email !== null) {
-            // As from the organizer panel: the organizer's address is the draw's too, and a fixed one answers a report
-            if ($participant->isOrganizer()) {
-                $draw->organizer_email = $email;
-                $draw->save();
-            } elseif ($email !== $participant->email) {
-                $participant->replaceLink();
+            if ($email !== $participant->email) {
+                // The organizer's address is the draw's too
+                $draw->organizer?->is($participant) ? new OrganizerEditor($draw)->correct($email) : $participant->replaceLink();
             }
 
+            // As from the organizer panel: a fixed address answers a report
             $participant->email = $email;
             $participant->report = null;
             $participant->save();
