@@ -142,6 +142,36 @@ it('sends the security headers', function (): void {
         ->assertHeader('X-Content-Type-Options', 'nosniff');
 });
 
+it('sends the security headers with the pages not found too', function (string $url): void {
+    $this->get($url)
+        ->assertNotFound()
+        ->assertHeader('Referrer-Policy', 'same-origin')
+        ->assertHeader('X-Frame-Options', 'DENY')
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('Content-Security-Policy');
+})->with([
+    'unknown page' => '/cette-page-n-existe-pas',
+    'link of a deleted draw' => fn (): string => URL::signedRoute('organizerPanel', ['draw' => 'zzzzz']),
+]);
+
+it('answers a link without its signature the same way whether its draw exists or not', function (): void {
+    $draw = Draw::factory()->hasParticipants(3)->create();
+
+    foreach (["/org/{$draw->hash}", '/org/zzzzz', "/dearSanta/{$draw->participants->first()->hash}", '/dearSanta/zzzzz'] as $url) {
+        $this->get($url)->assertForbidden()->assertViewIs('missingDraw');
+    }
+});
+
+it('counts the links leading nowhere in the limit of requests', function (): void {
+    $url = URL::signedRoute('organizerPanel', ['draw' => 'zzzzz']);
+
+    for ($i = 0; $i < 100; $i++) {
+        $this->get($url)->assertNotFound();
+    }
+
+    $this->get($url)->assertTooManyRequests();
+});
+
 it('only lets the site scripts run, the inline one through its nonce', function (): void {
     $response = $this->get('/')->assertSuccessful();
 
