@@ -46,8 +46,10 @@ return Application::configure(basePath: dirname(__DIR__))
             ShareErrorsFromSession::class,
             PreventRequestForgery::class,
         ]);
-        // Locale from the domain (APP_DOMAIN_*), APP_LOCALE otherwise
-        $middleware->web(append: [Language::class, SecurityHeaders::class, ThrottleRequests::using('global')]);
+        // Locale from the domain (APP_DOMAIN_*), APP_LOCALE otherwise. Global, not one of the web routes': an unknown page
+        // has no route, and the link of an ended or deleted draw is refused while binding it, before their own middleware
+        $middleware->append(Language::class);
+        $middleware->web(append: [SecurityHeaders::class, ThrottleRequests::using('global')]);
 
         $middleware->priority([
             SubstituteBindings::class,
