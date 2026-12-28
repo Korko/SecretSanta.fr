@@ -245,6 +245,16 @@ test('the organizer cannot add someone', function (array $add, string $field, st
     'at an address that reported this draw' => [[['name' => 'New', 'email' => 'Reported@example.com']], 'add.0.email', 'organizer.report.refused_email'],
 ]);
 
+test('the organizer cannot add someone under a name over 255 characters', function (): void {
+    Notification::fake();
+    $draw = Draw::factory()->hasParticipants(3)->create();
+
+    changeParticipants($draw, ['add' => [['name' => str_repeat('é', 256), 'email' => 'new@example.com']]])->assertStatus(422)->assertJsonValidationErrors('add.0.name');
+    expect($draw->participants()->count())->toBe(3);
+
+    changeParticipants($draw, ['add' => [['name' => str_repeat('é', 255), 'email' => 'new@example.com']]])->assertSuccessful();
+});
+
 test('the organizer cannot go under 3 participants, but can replace one of the last three', function (): void {
     Notification::fake();
     $draw = Draw::factory()->hasParticipants(3)->create();
@@ -327,7 +337,7 @@ test('the organizer can rename a participant, only their santa is told', functio
     Notification::fake(); // only what the change sends
 
     ajaxPost(URL::signedRoute('organizerPanel.changeName', ['draw' => $draw, 'participant' => $participant]), ['name' => '  Bobby  '])
-        ->assertSuccessful()->assertJsonPath('participant.name', 'Bobby');
+        ->assertSuccessful()->assertExactJson(['message' => trans('organizer.renamed'), 'participant' => ['hash' => $participant->hash, 'name' => 'Bobby']]);
 
     expect($participant->fresh()->name)->toBe('Bobby')
         ->and($draw->fresh()->organizer_name)->toBe($draw->organizer_name);
@@ -438,7 +448,7 @@ test('the organizer can delete all data', function (string $eventDay): void {
 
     ajaxDelete(URL::signedRoute('organizerPanel.delete', ['draw' => $draw]))
         ->assertSuccessful()
-        ->assertJsonStructure(['message']);
+        ->assertExactJson(['message' => trans('organizer.deleted')]);
 
     expect($draw->fresh())->toBeNull()
         ->and(Participant::query()->count())->toBe(0);
@@ -541,19 +551,22 @@ test('an ended draw refuses any change, and says it is over', function (string $
     ['restore', ['email' => 'new@example.com']],
 ]);
 
-test('a participant report shows on the organizer panel until they take it back', function (): void {
+test('a participant report shows on their page and on the organizer panel, until they take it back', function (): void {
     Notification::fake();
     $participant = Draw::factory()->hasParticipants(3)->create()->participants->first();
-    $reported = fn (): ?string => ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $participant->draw]))->json("participants.{$participant->hash}.report");
+    $reported = fn (): array => [
+        ajaxGet(URL::signedRoute('dearSanta.fetch', ['participant' => $participant]))->json('report'),
+        ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $participant->draw]))->json("participants.{$participant->hash}.report"),
+    ];
 
     sendReport($participant, 'whatever')->assertStatus(422);
-    expect($reported())->toBeNull();
+    expect($reported())->toBe([null, null]);
 
     sendReport($participant, 'not_me')->assertSuccessful()->assertJsonPath('report', 'not_me');
-    expect($reported())->toBe('not_me');
+    expect($reported())->toBe(['not_me', 'not_me']);
 
     sendReport($participant, null)->assertSuccessful()->assertJsonPath('report', null);
-    expect($reported())->toBeNull();
+    expect($reported())->toBe([null, null]);
     // The address is accepted again too
     changeEmail($participant, $participant->email)->assertSuccessful();
 });

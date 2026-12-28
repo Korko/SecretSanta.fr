@@ -84,24 +84,24 @@ function ajaxDelete($url, $headers = []): TestResponse
     return prepareAjax($headers)->json('DELETE', $url);
 }
 
-// The home page form, valid: a test only gives what it is about
+// What the home page sends, for the organizer taking part. A field given as null is left out, like a box left unticked
 function drawForm(array $overrides = []): array
 {
-    return [
+    return array_filter([
         'participant-organizer' => '1',
         'participants' => generateParticipants(3),
         'title' => 'this is a test',
         'content-email' => 'test mail {SANTA} => {TARGET}',
         'data-expiration' => now()->addDays(2)->toDateString(),
         ...$overrides,
-    ];
+    ], fn (mixed $value): bool => $value !== null);
 }
 
 // The same, sent by an organizer who doesn't take part
 function outsiderForm(array $overrides = []): array
 {
     return drawForm([
-        'participant-organizer' => '0',
+        'participant-organizer' => null,
         'organizer' => ['name' => 'foo', 'email' => 'foo@foobar.com'],
         ...$overrides,
     ]);

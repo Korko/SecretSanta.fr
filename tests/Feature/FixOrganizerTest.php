@@ -93,6 +93,13 @@ test('an address that works can no longer be corrected', function (bool $takesPa
     // A read receipt, or an auto-reply
     'the recap was confirmed received' => [false, fn (Draw $draw) => $draw->recapMail()->markAsRead()],
     'taking part, their target email was' => [true, fn (Draw $draw) => $draw->organizer->mail->markAsRead()],
+    // The delivery starts over, not what the panel proved
+    'the panel was opened, then their email sent again from there' => [true, function (Draw $draw): void {
+        ajaxGet(URL::signedRoute('organizerPanel.fetch', ['draw' => $draw]))->assertSuccessful();
+        test()->travel(10)->minutes();
+        ajaxPost(URL::signedRoute('organizerPanel.changeEmail', ['draw' => $draw, 'participant' => $draw->organizer]), ['email' => $draw->organizer_email])->assertSuccessful();
+        expect($draw->organizer->mail->fresh()->delivery_status)->toBe(DeliveryStatus::Created);
+    }],
 ]);
 
 test('the organizer has their email sent again to the same address', function (bool $received): void {

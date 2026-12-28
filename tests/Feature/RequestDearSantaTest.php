@@ -45,7 +45,7 @@ it('lets each participant write to their santa', function (): void {
     foreach ($participants as $i => $participant) {
         ajaxPost(URL::signedRoute('dearSanta.contact', ['participant' => $participant]), ['content' => "Message {$i}"])
             ->assertSuccessful()
-            ->assertJsonStructure(['message'])
+            ->assertJsonPath('message', trans('message.sent'))
             ->assertJsonPath('email.mail_body', "Message {$i}");
     }
 
@@ -144,6 +144,7 @@ it('lets a participant suggest a gift idea to the santa of someone else than the
 
     ajaxPost(URL::signedRoute('dearSanta.suggest', ['participant' => $sender]), ['recipient' => $recipient->hash, 'content' => 'A board game'])
         ->assertSuccessful()
+        ->assertJsonPath('message', trans('message.sent'))
         ->assertJsonPath('suggestion.recipient', $recipient->name);
 
     Notification::assertSentTimes(GiftSuggestion::class, 1);
@@ -218,7 +219,7 @@ it('sends again, in a single email, every message the target wrote to their sant
 
     ajaxPost(URL::signedRoute('dearSanta.resend_target', ['participant' => $participant]))
         ->assertSuccessful()
-        ->assertJsonStructure(['message']);
+        ->assertExactJson(['message' => trans('message.sent')]);
 
     // The messages and ideas themselves are not sent again: their status, on their senders' pages, stays as it was
     Notification::assertCount(1);

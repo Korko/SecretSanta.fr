@@ -62,7 +62,7 @@ test('the panel has a working link for each thing it does', function (): void {
     $nextMonth = now()->addMonth()->toDateString();
 
     // Each answer tells that the link did its own job
-    ajaxGet($links['fetchStateUrl'])->assertJsonPath('expired', false);
+    ajaxGet($links['fetchStateUrl'])->assertJsonPath("participants.{$participant->hash}.mail.delivery_status", 'created');
     ajaxPost($panel['changeNameUrls'][$participant->hash], ['name' => 'Zoé'])->assertJsonPath('participant.name', 'Zoé');
     ajaxPost($panel['changeEmailUrls'][$participant->hash], ['email' => 'zoe@example.com'])->assertJsonPath('message', trans('organizer.up_and_sent'));
     ajaxPost($links['changeDateUrl'], ['expires_at' => $nextMonth])->assertJsonPath('expires_at', $nextMonth);
@@ -128,12 +128,12 @@ test('the panel holds no participant page for an organizer who does not take par
         ->withTitle('test mail {SANTA} => {TARGET} title')
         ->withBody('test mail {SANTA} => {TARGET} body')
         ->save();
-    $this->get(organizerPanelUrl($notTakingPart))->assertOk()->assertViewHas('participantRoutes', null);
+    expect($this->get(organizerPanelUrl($notTakingPart))->assertOk()->viewData('participantRoutes'))->toBeNull();
 
     // Like the participant pages, which stop working then
     $ended = createServiceDraw(generateParticipants(3));
     $this->travelTo($ended->ends_at);
-    $this->get(organizerPanelUrl($ended))->assertOk()->assertViewHas('participantRoutes', null);
+    expect($this->get(organizerPanelUrl($ended))->assertOk()->viewData('participantRoutes'))->toBeNull();
 });
 
 test('the emails give the organizer a single link, to their panel', function (): void {
